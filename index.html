@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>ShariahOS — Murabaha pre-review readiness</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f7f4ec;
+      --surface: #ffffff;
+      --ink: #14211f;
+      --muted: #4a5754;
+      --hairline: #d9d3c4;
+      --green: #0f3d34;
+      --brass: #9a7b46;
+      --brass-text: #7a5f2e;
+      --link: var(--green);
+      --status-mark: var(--green);
+      --timeline-active: var(--green);
+      --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --content: 1120px;
+      --radius: 4px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --page: #0b1512;
+        --surface: #121d1a;
+        --ink: #e9eeea;
+        --muted: #aab5b0;
+        --hairline: #26352f;
+        --green: #1b5e50;
+        --brass: #c2a266;
+        --brass-text: #c2a266;
+        --link: var(--brass-text);
+        --status-mark: var(--brass-text);
+        --timeline-active: var(--brass);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding-top: 40px;
+      background: var(--page);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 17px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    a:focus-visible { outline: 2px solid var(--brass-text); outline-offset: 3px; }
+    .skip-link {
+      position: fixed;
+      z-index: 1100;
+      top: 48px;
+      left: 16px;
+      padding: 8px 12px;
+      transform: translateY(-160%);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      color: var(--ink);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .readiness-banner {
+      position: fixed;
+      z-index: 1000;
+      top: 0;
+      right: 0;
+      left: 0;
+      min-height: 40px;
+      padding: 8px 16px;
+      background: var(--green);
+      color: #ffffff;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 20px;
+      letter-spacing: 0.025em;
+    }
+    .site-header {
+      position: sticky;
+      z-index: 100;
+      top: 40px;
+      background: var(--page);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .nav-inner {
+      width: min(var(--content), calc(100% - 48px));
+      height: 72px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .wordmark {
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a { font-size: 14px; font-weight: 600; text-decoration: none; }
+    .nav-links a:not(.nav-cta):hover { text-decoration: underline; }
+    .nav-cta, .button-primary {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      border: 1px solid var(--green);
+      border-radius: var(--radius);
+      background: var(--green);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 650;
+      text-decoration: none;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+    .nav-cta:hover, .button-primary:hover { background: var(--ink); border-color: var(--ink); }
+
+    main { display: block; }
+    .container { width: min(var(--content), calc(100% - 48px)); margin-inline: auto; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      align-items: center;
+      gap: clamp(48px, 7vw, 96px);
+      padding-top: clamp(72px, 10vw, 128px);
+      padding-bottom: clamp(88px, 12vw, 152px);
+    }
+    .eyebrow {
+      margin: 0 0 16px;
+      color: var(--brass-text);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: var(--display); font-weight: 500; }
+    h1 {
+      max-width: 690px;
+      margin-bottom: 24px;
+      font-size: clamp(40px, 7vw, 88px);
+      letter-spacing: -0.055em;
+      line-height: 0.99;
+    }
+    .hero-copy { max-width: 620px; }
+    .hero-sub { max-width: 540px; margin-bottom: 32px; color: var(--muted); font-size: 17px; line-height: 1.65; }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; }
+    .hero-secondary { font-size: 14px; font-weight: 650; }
+
+    .sample-card {
+      min-width: 0;
+      margin: 0;
+      padding: clamp(24px, 4vw, 40px);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-top: 2px solid var(--brass);
+      border-radius: var(--radius);
+    }
+    .sample-card-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .sample-card-title { margin: 0; font-family: var(--display); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
+    .sample-card-note { margin: 0; color: var(--muted); font-size: 12px; }
+    .timeline {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      margin: 40px 0 32px;
+      padding: 0;
+      list-style: none;
+    }
+    .timeline::before {
+      position: absolute;
+      top: 5px;
+      right: 10%;
+      left: 10%;
+      height: 1px;
+      background: var(--hairline);
+      content: "";
+    }
+    .timeline-step { position: relative; z-index: 1; min-width: 0; text-align: center; }
+    .timeline-dot {
+      display: block;
+      width: 12px;
+      height: 12px;
+      margin: 0 auto 16px;
+      border: 2px solid var(--surface);
+      border-radius: 50%;
+      background: var(--hairline);
+      outline: 1px solid var(--hairline);
+      animation: node-light 420ms ease-out both;
+    }
+    .timeline-step:nth-child(2) .timeline-dot { animation-delay: 400ms; }
+    .timeline-step:nth-child(3) .timeline-dot { animation-delay: 800ms; }
+    .timeline-step:nth-child(4) .timeline-dot { animation-delay: 1200ms; }
+    .timeline-label { display: block; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.35; }
+    @keyframes node-light {
+      from { background: var(--hairline); outline-color: var(--hairline); }
+      to { background: var(--timeline-active); outline-color: var(--timeline-active); }
+    }
+    .status-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .status-chip {
+      display: inline-flex;
+      min-height: 32px;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--page);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .status-symbol { color: var(--status-mark); font-weight: 750; }
+    .status-chip:nth-child(2) .status-symbol { color: var(--brass-text); }
+    .sample-card figcaption {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .problem-section {
+      padding: clamp(80px, 10vw, 128px) 0 clamp(88px, 11vw, 144px);
+      background: var(--surface);
+      border-top: 1px solid var(--hairline);
+      scroll-margin-top: 128px;
+    }
+    .problem-heading { max-width: 760px; margin-bottom: 56px; }
+    .problem-heading .eyebrow { margin-bottom: 18px; }
+    h2 {
+      max-width: 760px;
+      margin-bottom: 0;
+      font-size: clamp(36px, 5vw, 60px);
+      letter-spacing: -0.045em;
+      line-height: 1.06;
+    }
+    .problem-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+    .problem-item { padding-top: 24px; border-top: 1px solid var(--brass); }
+    .problem-item h3 { margin-bottom: 8px; font-size: 23px; letter-spacing: -0.025em; }
+    .problem-item p { max-width: 320px; margin-bottom: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+
+    .site-footer { padding: 32px 0 40px; }
+    .site-footer p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    .motion-enabled main section[data-reveal] {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 500ms ease-out, transform 500ms ease-out;
+    }
+    .motion-enabled main section[data-reveal].in { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 48px; }
+      .hero-copy { max-width: 760px; }
+      .sample-card { width: min(100%, 680px); }
+    }
+    @media (max-width: 700px) {
+      body { padding-top: 40px; }
+      .nav-inner, .container { width: min(var(--content), calc(100% - 40px)); }
+      .nav-inner { height: 64px; }
+      .nav-links { gap: 0; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .nav-cta { min-height: 40px; padding: 9px 13px; font-size: 13px; }
+      .hero { gap: 40px; padding-top: 64px; padding-bottom: 88px; }
+      .eyebrow { margin-bottom: 16px; font-size: 11px; }
+      h1 { margin-bottom: 20px; }
+      .hero-sub { margin-bottom: 26px; }
+      .hero-actions { gap: 16px; }
+      .sample-card { padding: 24px 20px; }
+      .sample-card-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .timeline { display: flex; flex-direction: column; gap: 24px; margin: 32px 0; }
+      .timeline::before { top: 6px; bottom: 6px; left: 5px; right: auto; width: 1px; height: auto; }
+      .timeline-step { min-height: 24px; text-align: left; }
+      .timeline-dot { position: absolute; top: 0; left: 0; margin: 0; }
+      .timeline-label { margin-left: 24px; font-size: 13px; }
+      .status-list { gap: 8px; }
+      .problem-section { padding-top: 76px; padding-bottom: 84px; }
+      .problem-heading { margin-bottom: 40px; }
+      .problem-grid { grid-template-columns: 1fr; gap: 28px; }
+      .problem-item { padding-top: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .timeline-dot, .timeline-step:nth-child(2) .timeline-dot, .timeline-step:nth-child(3) .timeline-dot, .timeline-step:nth-child(4) .timeline-dot {
+        animation: none;
+        background: var(--timeline-active);
+        outline-color: var(--timeline-active);
+      }
+      .motion-enabled main section[data-reveal] { opacity: 1; transform: none; transition: none; }
+      .nav-cta, .button-primary { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="readiness-banner">Draft readiness check. Not a Shariah ruling.</div>
+  <header class="site-header" id="top">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <span class="wordmark">ShariahOS</span>
+      <div class="nav-links">
+        <a href="#problem">Problem</a>
+        <a class="nav-cta" href="demo.html">Try a deal</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <section class="hero" data-reveal aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Murabaha pre-review readiness</p>
+        <h1 id="hero-title">Every Islamic finance deal, checked step by step.</h1>
+        <p class="hero-sub">A readiness layer that shows your team what is met, what is missing and what needs a scholar, before review.</p>
+        <div class="hero-actions">
+          <a class="button-primary" href="demo.html">Try a deal</a>
+          <a class="hero-secondary" href="#problem">See how it works</a>
+        </div>
+      </div>
+
+      <figure class="sample-card" aria-label="Sample deal timeline and status overview">
+        <div class="sample-card-heading">
+          <p class="sample-card-title">Sample deal</p>
+          <p class="sample-card-note">Four-step sequence</p>
+        </div>
+        <ol class="timeline" aria-label="Four-step timeline">
+          <li class="timeline-step"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Promise</span></li>
+          <li class="timeline-step"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Bank buys</span></li>
+          <li class="timeline-step"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Bank owns</span></li>
+          <li class="timeline-step"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Sale</span></li>
+        </ol>
+        <div class="status-list" aria-label="Example statuses">
+          <span class="status-chip"><span class="status-symbol" aria-hidden="true">[✓]</span>Met</span>
+          <span class="status-chip"><span class="status-symbol" aria-hidden="true">[!]</span>Issue found</span>
+          <span class="status-chip"><span class="status-symbol" aria-hidden="true">[?]</span>Missing evidence</span>
+        </div>
+        <figcaption>Sample deal. Illustrative data.</figcaption>
+      </figure>
+    </section>
+
+    <section class="problem-section" id="problem" data-reveal aria-labelledby="problem-title">
+      <div class="problem-heading">
+        <p class="eyebrow">Today</p>
+        <h2 id="problem-title">Shariah review runs on email and spreadsheets.</h2>
+      </div>
+      <div class="problem-grid">
+        <article class="problem-item">
+          <h3>Fragmented</h3>
+          <p>Product structuring, review and approvals sit in separate tools.</p>
+        </article>
+        <article class="problem-item">
+          <h3>Slow</h3>
+          <p>Each step waits on a person and a file.</p>
+        </article>
+        <article class="problem-item">
+          <h3>Hard to explain</h3>
+          <p>Customers hear "this is Islamic" without the why.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Prototype. Rules are mapped from an unofficial source copy and await formal scholar and UAE legal review.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      try {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!("IntersectionObserver" in window)) return;
+        var sections = document.querySelectorAll("main section[data-reveal]");
+        var observer = new IntersectionObserver(function (entries, currentObserver) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in");
+              currentObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.14 });
+        document.documentElement.classList.add("motion-enabled");
+        sections.forEach(function (section) { observer.observe(section); });
+      } catch (error) {
+        document.documentElement.classList.remove("motion-enabled");
+        document.querySelectorAll("main section[data-reveal]").forEach(function (section) { section.classList.add("in"); });
+      }
+    }());
+  </script>
+</body>
+</html>
