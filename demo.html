@@ -169,6 +169,20 @@
     }
 
     :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+    .skip-link {
+      position: fixed;
+      z-index: 1100;
+      top: 48px;
+      left: 16px;
+      padding: 8px 12px;
+      transform: translateY(-160%);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 4px;
+      color: var(--text-primary);
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .skip-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
     .regulatory-banner {
       position: sticky;
@@ -1153,11 +1167,12 @@
       .scholar-actions .btn, .scholar-verdicts .btn { min-height: 44px; }
     }
     @media print {
-      .scholar-mode-toggle, .scholar-toolbar, .scholar-review-panel-row { display: none !important; }
+      .scholar-mode-toggle, .scholar-toolbar, .scholar-review-panel-row, .skip-link { display: none !important; }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="regulatory-banner" role="banner">Draft readiness check. Not a Shariah ruling.</div>
 
   <header class="app-header">
@@ -1185,7 +1200,7 @@
   </header>
 
   <div class="app-layout">
-    <main class="main-viewport">
+    <main id="main-content" class="main-viewport">
       <section id="view-home" class="view-section" aria-labelledby="homeHeading">
         <div class="view-header">
           <p class="view-kicker">Overview</p>
@@ -1200,7 +1215,7 @@
                 <h3 class="panel-title">Why This Tool Exists</h3>
               </div>
               <div class="panel-body home-prose">
-                <p>UAE Islamic financial institutions and Takaful operators must align contracts, fee schedules, and Murabaha workflows ahead of CBUAE Regulation No. 1/2026. Out-of-sequence execution or missing ownership proof creates Shariah and regulatory risk.</p>
+                <p>Regulation No. 1/2026 sets rules that Islamic institutions are expected to map their products against. Gaps may need scholar and legal review.</p>
                 <p>Shariah Step Checker provides a repeatable, article-cited pre-review readiness check—it flags missing evidence and sequence gaps before Shariah review, without certifying deals or replacing a scholar.</p>
                 <div class="home-cta-row">
                   <button type="button" class="btn btn-primary" data-nav-target="deal-check">Run a deal check</button>
@@ -1281,6 +1296,7 @@
 
         <section id="printExecutiveHeader" class="print-only-header" aria-label="Print report header">
           <h1 class="print-report-title">Shariah Step Checker — Pre-Review Readiness Report</h1>
+          <p>Prototype output. Sample deals use synthetic names and figures.</p>
           <div class="print-meta-grid">
             <div class="print-meta-item"><strong>Deal Reference:</strong> <span id="printDealRef"></span></div>
             <div class="print-meta-item"><strong>Check Timestamp:</strong> <span id="printTimestamp"></span></div>
