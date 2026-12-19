@@ -1701,6 +1701,7 @@
                     <th scope="col">Plain Wording</th>
                     <th scope="col">Required Evidence</th>
                     <th scope="col">Verification Status</th>
+                    <th scope="col">Source</th>
                   </tr>
                 </thead>
                 <tbody id="rulesLibraryTableBody"></tbody>
@@ -2114,7 +2115,13 @@
           evidence: "Purchase record, delivery or possession document, dates",
           verificationBadgeType: STATUS.UNCLEAR,
           verificationLabel: "Pending formal scholar & legal review",
-          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF.",
+          title: "Own and possess before sale",
+          sourceStatus: "Unofficial mirror. Official text not yet checked.",
+          officialArticleRef: "",
+          lastVerified: "Not verified",
+          scholarStatus: "Pending formal scholar and legal review",
+          readingDraft: ""
         },
         {
           id: "R2",
@@ -2124,7 +2131,13 @@
           evidence: "Signed sale contract, cost invoice",
           verificationBadgeType: STATUS.UNCLEAR,
           verificationLabel: "Pending formal scholar & legal review",
-          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF.",
+          title: "Fixed cost plus profit, no index",
+          sourceStatus: "Unofficial mirror. Official text not yet checked.",
+          officialArticleRef: "",
+          lastVerified: "Not verified",
+          scholarStatus: "Pending formal scholar and legal review",
+          readingDraft: ""
         },
         {
           id: "R3",
@@ -2134,7 +2147,13 @@
           evidence: "Supplier declaration, order history, termination notice if any",
           verificationBadgeType: STATUS.UNCLEAR,
           verificationLabel: "Pending formal scholar & legal review",
-          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF.",
+          title: "No live prior contract between client and supplier",
+          sourceStatus: "Unofficial mirror. Official text not yet checked.",
+          officialArticleRef: "",
+          lastVerified: "Not verified",
+          scholarStatus: "Pending formal scholar and legal review",
+          readingDraft: ""
         },
         {
           id: "R4",
@@ -2144,7 +2163,13 @@
           evidence: "Promise document, sale document, acceptance date",
           verificationBadgeType: STATUS.UNCLEAR,
           verificationLabel: "Pending formal scholar & legal review",
-          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF.",
+          title: "Sale separate from the promise",
+          sourceStatus: "Unofficial mirror. Official text not yet checked.",
+          officialArticleRef: "",
+          lastVerified: "Not verified",
+          scholarStatus: "Pending formal scholar and legal review",
+          readingDraft: ""
         },
         {
           id: "R5",
@@ -2154,7 +2179,13 @@
           evidence: "Promise document",
           verificationBadgeType: STATUS.UNCLEAR,
           verificationLabel: "Pending formal scholar & legal review",
-          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF.",
+          title: "Essential terms of the sale",
+          sourceStatus: "Unofficial mirror. Official text not yet checked.",
+          officialArticleRef: "",
+          lastVerified: "Not verified",
+          scholarStatus: "Pending formal scholar and legal review",
+          readingDraft: ""
         },
         {
           id: "R6",
@@ -2164,7 +2195,13 @@
           evidence: "Promise clauses",
           verificationBadgeType: STATUS.UNCLEAR,
           verificationLabel: "Pending formal scholar & legal review",
-          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF.",
+          title: "Compensation for actual damage only",
+          sourceStatus: "Unofficial mirror. Official text not yet checked.",
+          officialArticleRef: "",
+          lastVerified: "Not verified",
+          scholarStatus: "Pending formal scholar and legal review",
+          readingDraft: ""
         },
         {
           id: "R7",
@@ -2174,7 +2211,13 @@
           evidence: "Fee schedule, promise document",
           verificationBadgeType: STATUS.UNCLEAR,
           verificationLabel: "Pending formal scholar & legal review",
-          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF.",
+          title: "No fee for the promise",
+          sourceStatus: "Unofficial mirror. Official text not yet checked.",
+          officialArticleRef: "",
+          lastVerified: "Not verified",
+          scholarStatus: "Pending formal scholar and legal review",
+          readingDraft: ""
         },
         {
           id: "R8",
@@ -2184,7 +2227,13 @@
           evidence: "Contract late-payment clause",
           verificationBadgeType: STATUS.UNCLEAR,
           verificationLabel: "Pending formal scholar & legal review",
-          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF.",
+          title: "Late payment does not increase the debt",
+          sourceStatus: "Unofficial mirror. Official text not yet checked.",
+          officialArticleRef: "",
+          lastVerified: "Not verified",
+          scholarStatus: "Pending formal scholar and legal review",
+          readingDraft: ""
         },
         {
           id: "R9",
@@ -2194,7 +2243,13 @@
           evidence: "Purchase record, party ownership",
           verificationBadgeType: STATUS.MISSING,
           verificationLabel: "Scholar to confirm",
-          verificationNote: "Written under the instalment sale article; confirm applicability and official CBUAE Arabic PDF."
+          verificationNote: "Written under the instalment sale article; confirm applicability and official CBUAE Arabic PDF.",
+          title: "No sell-back to the client",
+          sourceStatus: "Unofficial mirror. Official text not yet checked.",
+          officialArticleRef: "",
+          lastVerified: "Not verified",
+          scholarStatus: "Scholar to confirm. Applicability of the cited article is unverified.",
+          readingDraft: ""
         }
       ];
 
@@ -2264,6 +2319,8 @@
         ]
       };
 
+      const RULE_R1_METADATA = RULE_METADATA.filter(function (meta) { return meta.id === "R1"; })[0];
+
       const SAMPLE_INTEGRATION_OUTPUT = {
         disclaimer: DISCLAIMER_TEXT,
         dealRef: "MRB-2026-002",
@@ -2278,10 +2335,10 @@
         findings: [
           {
             ruleId: "R1",
-            articles: "Articles 21(1), 1(p), 6(6)",
+            articles: RULE_R1_METADATA.articles,
             status: "Issue found",
             reason: "Sale occurred before ownership or possession: possession date (2026-03-25) is after sale date (2026-03-20).",
-            requiredEvidence: "Purchase record, delivery or possession document, dates",
+            requiredEvidence: RULE_R1_METADATA.evidence,
             sourceCitation: "PossessionReceipt p. 5; SaleContract p. 6",
             reviewerDecision: "Pending review"
           }
@@ -3057,8 +3114,14 @@
               decision: REVIEW_STATUS.PENDING,
               reason: ""
             };
+            const ruleMetadata = RULE_METADATA.filter(function (meta) { return meta.id === ruleResult.id; })[0];
             return {
               id: ruleResult.id,
+              title: ruleMetadata.title,
+              sourceStatus: ruleMetadata.sourceStatus,
+              officialArticleRef: ruleMetadata.officialArticleRef,
+              lastVerified: ruleMetadata.lastVerified,
+              scholarStatus: ruleMetadata.scholarStatus,
               articles: ruleResult.articles,
               scholarToConfirm: ruleResult.scholarToConfirm,
               plainRule: ruleResult.plainRule,
@@ -3391,7 +3454,7 @@
         if (matchingRules.length === 0) {
           const emptyRow = document.createElement("tr");
           const emptyCell = document.createElement("td");
-          emptyCell.colSpan = 5;
+          emptyCell.colSpan = 6;
           emptyCell.textContent = "No rules match your search filter.";
           emptyRow.appendChild(emptyCell);
           rulesLibraryTableBody.appendChild(emptyRow);
@@ -3434,6 +3497,23 @@
           verificationCell.appendChild(noteSpan);
 
           row.appendChild(verificationCell);
+
+          const sourceCell = document.createElement("td");
+          const titleLine = document.createElement("strong");
+          titleLine.textContent = meta.title;
+          sourceCell.appendChild(titleLine);
+          const sourceStatusLine = document.createElement("div");
+          sourceStatusLine.textContent = meta.sourceStatus;
+          sourceCell.appendChild(sourceStatusLine);
+          const verifiedLine = document.createElement("div");
+          verifiedLine.textContent = "Last verified: " + meta.lastVerified;
+          sourceCell.appendChild(verifiedLine);
+          if (meta.officialArticleRef) {
+            const officialRefLine = document.createElement("div");
+            officialRefLine.textContent = "Official ref: " + meta.officialArticleRef;
+            sourceCell.appendChild(officialRefLine);
+          }
+          row.appendChild(sourceCell);
           rulesLibraryTableBody.appendChild(row);
         });
       }
