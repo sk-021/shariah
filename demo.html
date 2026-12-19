@@ -1138,6 +1138,7 @@
     .scholar-review-cell { padding: 12px 14px !important; background-color: var(--bg-subtle); }
     .scholar-review-panel { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--border-default); border-radius: 4px; background-color: var(--bg-surface); color: var(--text-primary); }
     .scholar-draft { margin: 0; color: var(--text-secondary); }
+    .scholar-rule-meta { margin: 0; color: var(--text-muted); font-size: 13px; }
     .scholar-draft strong { color: var(--text-primary); }
     .scholar-draft-label { display: block; margin-bottom: 3px; color: var(--brass-text); font-size: 12px; }
     .scholar-verdicts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -2121,7 +2122,7 @@
           officialArticleRef: "",
           lastVerified: "Not verified",
           scholarStatus: "Pending formal scholar and legal review",
-          readingDraft: ""
+          readingDraft: "The bank must own the asset and hold it, physically or constructively, before it sells it to the client."
         },
         {
           id: "R2",
@@ -2137,7 +2138,7 @@
           officialArticleRef: "",
           lastVerified: "Not verified",
           scholarStatus: "Pending formal scholar and legal review",
-          readingDraft: ""
+          readingDraft: "The sale price is cost plus a fixed profit, agreed upfront. It is not linked to an index or rate."
         },
         {
           id: "R3",
@@ -2153,7 +2154,7 @@
           officialArticleRef: "",
           lastVerified: "Not verified",
           scholarStatus: "Pending formal scholar and legal review",
-          readingDraft: ""
+          readingDraft: "There must be no live contract between the client and the supplier for this asset before the bank buys it."
         },
         {
           id: "R4",
@@ -2169,7 +2170,7 @@
           officialArticleRef: "",
           lastVerified: "Not verified",
           scholarStatus: "Pending formal scholar and legal review",
-          readingDraft: ""
+          readingDraft: "The sale to the client is a separate contract from the promise to buy."
         },
         {
           id: "R5",
@@ -2185,7 +2186,7 @@
           officialArticleRef: "",
           lastVerified: "Not verified",
           scholarStatus: "Pending formal scholar and legal review",
-          readingDraft: ""
+          readingDraft: "The promise sets out the essential terms of the later sale."
         },
         {
           id: "R6",
@@ -2201,7 +2202,7 @@
           officialArticleRef: "",
           lastVerified: "Not verified",
           scholarStatus: "Pending formal scholar and legal review",
-          readingDraft: ""
+          readingDraft: "If the client breaches the promise, compensation covers actual damage only."
         },
         {
           id: "R7",
@@ -2217,7 +2218,7 @@
           officialArticleRef: "",
           lastVerified: "Not verified",
           scholarStatus: "Pending formal scholar and legal review",
-          readingDraft: ""
+          readingDraft: "The bank does not charge a fee for making the promise."
         },
         {
           id: "R8",
@@ -2233,7 +2234,7 @@
           officialArticleRef: "",
           lastVerified: "Not verified",
           scholarStatus: "Pending formal scholar and legal review",
-          readingDraft: ""
+          readingDraft: "Late payment does not increase the debt. Any amount charged for delay is handled outside the debt."
         },
         {
           id: "R9",
@@ -2249,9 +2250,11 @@
           officialArticleRef: "",
           lastVerified: "Not verified",
           scholarStatus: "Scholar to confirm. Applicability of the cited article is unverified.",
-          readingDraft: ""
+          readingDraft: "The bank does not sell the asset back to the client in a way that recreates a loan. Scholar to confirm which article applies."
         }
       ];
+
+      window.RULE_METADATA = RULE_METADATA;
 
       const DEAL_PACK_SPECS = [
         {
@@ -4598,17 +4601,7 @@
       "use strict";
 
       const STORAGE_KEY = "shariahos-scholar-review-v1";
-      const readingByRule = {
-        R1: "The bank must own the asset and hold it, physically or constructively, before it sells it to the client.",
-        R2: "The sale price is cost plus a fixed profit, agreed upfront. It is not linked to an index or rate.",
-        R3: "There must be no live contract between the client and the supplier for this asset before the bank buys it.",
-        R4: "The sale to the client is a separate contract from the promise to buy.",
-        R5: "The promise sets out the essential terms of the later sale.",
-        R6: "If the client breaches the promise, compensation covers actual damage only.",
-        R7: "The bank does not charge a fee for making the promise.",
-        R8: "Late payment does not increase the debt. Any amount charged for delay is handled outside the debt.",
-        R9: "The bank does not sell the asset back to the client in a way that recreates a loan. Scholar to confirm which article applies."
-      };
+      const RULE_METADATA = window.RULE_METADATA;
       const verdictLabels = {
         confirmed: "Confirmed",
         disputed: "Disputed",
@@ -4753,7 +4746,9 @@
           if (!cells || cells.length < 2) return;
           const id = cells[0].textContent.trim();
           if (!id) return;
-          ruleCatalog.set(id, { id: id, articles: cells[1].textContent.trim() });
+          const ruleMetadata = RULE_METADATA.filter(function (meta) { return meta.id === id; })[0];
+          if (!ruleMetadata) return;
+          ruleCatalog.set(id, { id: id, articles: ruleMetadata.articles });
           getEntry(id);
         });
         updateCounts();
@@ -4786,7 +4781,12 @@
         const entry = getEntry(rule.id);
         const panel = document.createElement("div");
         panel.className = "scholar-review-panel";
-        const draft = readingByRule[rule.id];
+        const ruleMetadata = RULE_METADATA.filter(function (meta) { return meta.id === rule.id; })[0];
+        const metadataLine = document.createElement("p");
+        metadataLine.className = "scholar-rule-meta";
+        metadataLine.textContent = ruleMetadata.title + " | " + ruleMetadata.articles + " | " + ruleMetadata.sourceStatus;
+        panel.appendChild(metadataLine);
+        const draft = ruleMetadata ? ruleMetadata.readingDraft : "";
         if (draft) {
           const draftBlock = document.createElement("div");
           const draftLabel = document.createElement("span");
@@ -4860,8 +4860,12 @@
       function allRules() {
         return Array.from(ruleCatalog.values()).map(function (rule) {
           const entry = getEntry(rule.id);
+          const ruleMetadata = RULE_METADATA.filter(function (meta) { return meta.id === rule.id; })[0];
           return {
             id: rule.id,
+            title: ruleMetadata.title,
+            sourceStatus: ruleMetadata.sourceStatus,
+            scholarStatusPack: ruleMetadata.scholarStatus,
             articles: rule.articles,
             verdict: entry.verdict,
             note: entry.note,
