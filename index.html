@@ -927,6 +927,16 @@
       .app-header { padding: 14px 16px; }
     }
 
+    @media (max-width: 899px) {
+
+      .table-wrap table { min-width: 720px; }
+
+      .table-wrap td:not(.mono-cell) { min-width: 200px; }
+
+      .panel-header-actions .inline-feedback { order: 3; flex: 1 0 100%; min-height: 1.4em; }
+
+    }
+
     @media print {
       @page { margin: 12mm; }
       :root, html[data-theme="dark"] {
