@@ -1,0 +1,4324 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shariah Step Checker — CBUAE Regulation 1/2026</title>
+  <style>
+    :root {
+      --bg-page: #f7f4ec;
+      --bg-surface: #ffffff;
+      --bg-elevated: #fbf8f0;
+      --bg-subtle: #f1ecdc;
+      --bg-banner: #efe9d8;
+      --sidebar-bg: #0f3d34;
+      --sidebar-text: #ece9dd;
+      --sidebar-text-muted: rgba(236, 233, 221, 0.68);
+      --sidebar-hover-bg: rgba(255, 255, 255, 0.07);
+      --sidebar-active-bg: rgba(255, 255, 255, 0.09);
+      --sidebar-marker: #c2a266;
+      --sidebar-focus-ring: #f3efe0;
+      --border-strong: #b6ac90;
+      --border-default: #d9d3c4;
+      --border-subtle: #e6e1d2;
+      --text-primary: #14211f;
+      --text-secondary: #4a5754;
+      --text-muted: #5c6763;
+      --accent: #0f3d34;
+      --accent-hover: #0a2e27;
+      --accent-text: #ffffff;
+      --accent-subtle-bg: #e7eeea;
+      --accent-subtle-border: #9a7b46;
+      --focus-ring: #0f3d34;
+
+      --status-met-bg: #e4f1e9;
+      --status-met-border: #8fbe9e;
+      --status-met-text: #0f4d33;
+
+      --status-issue-bg: #fbeaea;
+      --status-issue-border: #d99b9b;
+      --status-issue-text: #8a2323;
+
+      --status-missing-bg: #fbf1dc;
+      --status-missing-border: #d8b977;
+      --status-missing-text: #6e4a05;
+
+      --status-unclear-bg: #e9eff5;
+      --status-unclear-border: #a9c0d6;
+      --status-unclear-text: #1e3a5f;
+
+      --review-pending-bg: #edeae0;
+      --review-pending-border: #c7c2ae;
+      --review-pending-text: #39423e;
+
+      --tag-bg: #ece7d8;
+      --tag-border: #cfc9b2;
+      --tag-text: #39423e;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0b1512;
+      --bg-surface: #121d1a;
+      --bg-elevated: #16211d;
+      --bg-subtle: #1a2622;
+      --bg-banner: #15211c;
+      --sidebar-bg: #0f3d34;
+      --sidebar-text: #ece9dd;
+      --sidebar-text-muted: rgba(236, 233, 221, 0.68);
+      --sidebar-hover-bg: rgba(255, 255, 255, 0.07);
+      --sidebar-active-bg: rgba(255, 255, 255, 0.09);
+      --sidebar-marker: #c2a266;
+      --sidebar-focus-ring: #f3efe0;
+      --border-strong: #37473f;
+      --border-default: #26352f;
+      --border-subtle: #1e2b26;
+      --text-primary: #e9eeea;
+      --text-secondary: #9aa8a3;
+      --text-muted: #7e8c87;
+      --accent: #1b5e50;
+      --accent-hover: #236f5f;
+      --accent-text: #ffffff;
+      --accent-subtle-bg: #16302a;
+      --accent-subtle-border: #c2a266;
+      --focus-ring: #c2a266;
+
+      --status-met-bg: #122a1f;
+      --status-met-border: #2e6b4c;
+      --status-met-text: #8fd9ae;
+
+      --status-issue-bg: #2b1515;
+      --status-issue-border: #7a3434;
+      --status-issue-text: #f2a6a6;
+
+      --status-missing-bg: #2a2110;
+      --status-missing-border: #6e5527;
+      --status-missing-text: #e8c77a;
+
+      --status-unclear-bg: #16222f;
+      --status-unclear-border: #3e5c7e;
+      --status-unclear-text: #afc9e8;
+
+      --review-pending-bg: #1c2521;
+      --review-pending-border: #3a443e;
+      --review-pending-text: #cbd2cc;
+
+      --tag-bg: #1c241f;
+      --tag-border: #39443d;
+      --tag-text: #cbd2cc;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+    .regulatory-banner {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-banner);
+      border-bottom: 1px solid var(--accent-subtle-border);
+      color: var(--text-primary);
+      padding: 9px 24px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    .app-header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--accent-subtle-border);
+      padding: 16px 28px;
+    }
+
+    .header-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 0 0 4px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0;
+      color: var(--text-primary);
+    }
+
+    .brand-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    .app-layout {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      min-height: calc(100vh - 120px);
+    }
+
+    .app-sidebar {
+      width: 220px;
+      flex: 0 0 220px;
+      background-color: var(--sidebar-bg);
+      border-right: 0;
+      padding: 20px 12px;
+      align-self: stretch;
+    }
+
+    @media (min-width: 900px) {
+      .app-sidebar {
+        position: sticky;
+        top: 42px;
+        align-self: flex-start;
+        min-height: calc(100vh - 42px);
+        max-height: calc(100vh - 42px);
+        overflow-y: auto;
+        border-bottom: 0;
+      }
+    }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sidebar-text-muted);
+      padding: 0 12px 10px;
+      margin: 0;
+    }
+
+    .nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+
+    .nav-btn {
+      width: 100%;
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      border-left: 3px solid transparent;
+      background-color: transparent;
+      color: var(--sidebar-text-muted);
+      cursor: pointer;
+    }
+
+    .nav-btn:hover { background-color: var(--sidebar-hover-bg); color: var(--sidebar-text); }
+
+    .nav-btn[aria-current="page"] {
+      background-color: var(--sidebar-active-bg);
+      border-color: transparent;
+      border-left-color: var(--sidebar-marker);
+      color: var(--sidebar-text);
+      font-weight: 700;
+    }
+
+    .app-sidebar :focus-visible { outline-color: var(--sidebar-focus-ring); }
+
+    .main-viewport { flex: 1 1 auto; min-width: 0; padding: 28px; }
+    .view-section[hidden] { display: none; }
+    .view-header { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-default); }
+    .view-kicker { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 0 0 4px; }
+    .view-title { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--text-primary); line-height: 1.25; letter-spacing: 0; }
+    .view-lead { margin: 0; font-size: 14px; color: var(--text-secondary); max-width: 880px; }
+
+    .btn {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+      padding: 9px 14px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) { background-color: var(--bg-subtle); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background-color: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    .btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-small { font-size: 12px; padding: 6px 10px; }
+    .btn-active-choice { background-color: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    .btn-active-choice:hover:not(:disabled) { background-color: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .print-only-header { display: none; }
+    .stack-gap { display: flex; flex-direction: column; gap: 24px; }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.08fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .full-width-report-stack { margin-top: 24px; display: flex; flex-direction: column; gap: 24px; }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      min-width: 0;
+    }
+
+    .panel-header {
+      padding: 16px 20px 14px;
+      border-bottom: 1px solid var(--border-default);
+      background-color: transparent;
+      border-radius: 4px 4px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title-group { display: flex; flex-direction: column; gap: 2px; }
+    .panel-title { margin: 0; font-family: var(--font-serif); font-size: 15px; font-weight: 700; color: var(--text-primary); letter-spacing: 0; }
+    .panel-subtitle { margin: 0; font-size: 12px; color: var(--text-secondary); }
+    .panel-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .inline-feedback { font-size: 12px; font-weight: 600; color: var(--status-met-text); min-height: 1em; }
+    .panel-body { padding: 20px; }
+
+    .callout-box {
+      padding: 16px 20px;
+      border: 0;
+      border-top: 2px solid var(--accent-subtle-border);
+      border-radius: 4px;
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .callout-warning {
+      border-top-color: var(--status-missing-border);
+      background-color: var(--status-missing-bg);
+      color: var(--status-missing-text);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .callout-headline { margin: 0; font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--text-primary); }
+
+    .home-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr); gap: 24px; align-items: stretch; }
+    .home-prose p { margin: 0 0 13px; color: var(--text-primary); }
+    .home-prose p:last-child { margin-bottom: 0; }
+    .home-cta-row { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .countdown-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-top: 2px solid var(--accent-subtle-border);
+      border-radius: 4px;
+    }
+
+    .countdown-kicker { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 0 0 12px; }
+    .countdown-number { font-family: var(--font-serif); font-size: 32px; font-weight: 700; line-height: 1.1; color: var(--text-primary); margin: 0 0 12px; font-variant-numeric: tabular-nums; }
+    .countdown-label { margin: 0; font-size: 13px; color: var(--text-secondary); }
+    .countdown-asof { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+
+    .scope-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 9px; color: var(--text-primary); }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .roadmap-card {
+      background-color: transparent;
+      border: 1px solid var(--border-subtle);
+      border-top: 2px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .roadmap-card-active {
+      background-color: var(--accent-subtle-bg);
+      border-color: var(--accent-subtle-border);
+      border-top-color: var(--accent);
+    }
+
+    .roadmap-phase-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .roadmap-phase-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .roadmap-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .roadmap-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .search-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .rules-meta-strip { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 10px 2px 14px; margin-bottom: 14px; background-color: transparent; border: 0; border-bottom: 1px solid var(--border-default); border-radius: 0; font-size: 12.5px; color: var(--text-secondary); }
+    .rules-meta-strip strong { color: var(--text-primary); }
+    .search-input-wrap { flex: 1 1 320px; max-width: 560px; }
+    .search-count { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
+
+    .flow-diagram { display: grid; grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr) 34px minmax(0, 1fr); gap: 10px; align-items: stretch; }
+    .flow-step { background-color: transparent; border: 1px solid var(--border-subtle); border-top: 2px solid var(--accent-subtle-border); border-radius: 4px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .flow-step-tag { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .flow-step-title { margin: 0; font-family: var(--font-serif); font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .flow-step-desc { margin: 0; font-size: 13px; color: var(--text-secondary); }
+    .flow-arrow { display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: var(--text-secondary); }
+
+    .code-panels-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .code-block { margin: 0; padding: 16px; background-color: var(--bg-subtle); color: var(--text-primary); font-family: var(--font-mono); font-size: 12px; line-height: 1.5; overflow-x: auto; border-radius: 0 0 4px 4px; }
+
+    .sample-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+      padding: 0 0 16px;
+      margin-bottom: 16px;
+      background-color: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border-default);
+      border-radius: 0;
+    }
+
+    .sample-selector-group { flex: 0 1 360px; max-width: 100%; }
+
+    .deal-pack-strip {
+      margin-bottom: 20px;
+      padding: 0 0 16px;
+      background-color: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border-default);
+      border-radius: 0;
+    }
+
+    .deal-pack-strip-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .deal-pack-strip-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .deal-pack-strip-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .deal-pack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .doc-tile {
+      background-color: var(--bg-surface);
+      border: 0;
+      border-left: 2px solid var(--border-strong);
+      border-radius: 0;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .doc-tile[data-doc-state="Recorded"] { border-left-color: var(--border-strong); }
+    .doc-tile[data-doc-state="Missing"] { border-left-color: var(--status-missing-text); }
+    .doc-tile[data-doc-state="Unknown"] { border-left-color: var(--status-unclear-text); }
+
+    .doc-tile-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .doc-tile-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .doc-tile-rules {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .doc-tile-check {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--status-issue-text);
+    }
+
+    .workbench-group {
+      border: 0;
+      border-top: 1px solid var(--border-default);
+      border-radius: 0;
+      background-color: transparent;
+      margin: 0 0 16px 0;
+      padding: 14px 0 0;
+      overflow: visible;
+    }
+
+    .workbench-group:first-of-type { border-top: 0; padding-top: 0; }
+    .workbench-group:last-of-type { margin-bottom: 0; }
+
+    .workbench-group-header {
+      width: 100%;
+      padding: 0 0 10px;
+      background-color: transparent;
+      border-bottom: 0;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .workbench-group-body {
+      padding: 0;
+      background-color: transparent;
+    }
+
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-group-full { grid-column: 1 / -1; }
+    label { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+
+    input[type="text"], input[type="date"], input[type="number"], select {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      min-height: 36px;
+    }
+
+    input[type="date"], input[type="number"] { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+    .sequence-visualizer {
+      padding: 0 0 20px;
+      margin-bottom: 20px;
+      border: 0;
+      border-bottom: 1px solid var(--border-default);
+      border-radius: 0;
+      background-color: transparent;
+    }
+
+    .sequence-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .sequence-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .sequence-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr) 26px minmax(0, 1fr) 26px minmax(0, 1fr);
+      gap: 6px;
+      align-items: start;
+      padding-top: 18px;
+    }
+
+    .sequence-track::before {
+      content: "";
+      position: absolute;
+      top: 9px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background-color: var(--accent-subtle-border);
+      z-index: 0;
+    }
+
+    .seq-step {
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      background-color: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 3px;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .seq-step::before {
+      content: "";
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--border-strong);
+      border: 2px solid var(--bg-page);
+    }
+
+    .seq-step[data-seq-state="Met"]::before { background-color: var(--status-met-text); }
+    .seq-step[data-seq-state="Issue found"]::before { background-color: var(--status-issue-text); }
+    .seq-step[data-seq-state="Missing evidence"]::before { background-color: var(--status-missing-text); }
+    .seq-step[data-seq-state="Unclear"]::before { background-color: var(--status-unclear-text); }
+
+    .seq-step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .seq-step-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .seq-step-date {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seq-step-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .seq-connector {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      border: 0;
+      border-radius: 0;
+      background-color: transparent;
+      font-family: var(--font-mono);
+      font-size: 0;
+      line-height: 0;
+      color: var(--text-muted);
+    }
+
+    .seq-connector[data-seq-state="Met"] { color: var(--status-met-text); }
+    .seq-connector[data-seq-state="Issue found"] { color: var(--status-issue-text); }
+    .seq-connector[data-seq-state="Missing evidence"] { color: var(--status-missing-text); }
+    .seq-connector[data-seq-state="Unclear"] { color: var(--status-unclear-text); }
+
+    .sequence-alerts {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sequence-alert-bar {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+    }
+
+    .sequence-alert-bar[data-seq-state="Met"] {
+      background-color: var(--status-met-bg);
+      border-color: var(--status-met-border);
+      color: var(--status-met-text);
+    }
+
+    .sequence-alert-bar[data-seq-state="Issue found"] {
+      background-color: var(--status-issue-bg);
+      border-color: var(--status-issue-border);
+      color: var(--status-issue-text);
+    }
+
+    .sequence-alert-bar[data-seq-state="Missing evidence"] {
+      background-color: var(--status-missing-bg);
+      border-color: var(--status-missing-border);
+      color: var(--status-missing-text);
+    }
+
+    .sequence-alert-bar[data-seq-state="Unclear"] {
+      background-color: var(--status-unclear-bg);
+      border-color: var(--status-unclear-border);
+      color: var(--status-unclear-text);
+    }
+
+    .summary-box {
+      padding: 24px;
+      border-bottom: 1px solid var(--border-default);
+      border-left: 3px solid var(--accent-subtle-border);
+      background-color: transparent;
+    }
+    .deal-meta-line { font-size: 12.5px; color: var(--text-secondary); margin: 0 0 14px; font-family: var(--font-mono); }
+    .headline-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .headline-label { font-family: var(--font-sans); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); max-width: 60%; }
+    .headline-count { font-family: var(--font-serif); font-size: 56px; font-weight: 700; color: var(--text-primary); line-height: 1; font-variant-numeric: tabular-nums; }
+    .counts-strip { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .reviewer-bar { padding: 14px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background-color: transparent; }
+    .reviewer-bar label { white-space: nowrap; font-size: 13px; }
+    .reviewer-bar input[type="text"] { flex: 1 1 220px; max-width: 340px; min-height: 34px; padding: 6px 10px; font-size: 13px; }
+
+    .filter-bar { padding: 12px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background-color: transparent; }
+    .filter-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-right: 4px; }
+    .filter-btn { font-family: var(--font-sans); font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 4px; border: 1px solid var(--border-default); background-color: var(--bg-surface); color: var(--text-secondary); cursor: pointer; }
+    .filter-btn[aria-pressed="true"] { background-color: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    .filter-btn[data-filter="resolve"] { border-color: var(--accent-subtle-border); color: var(--text-primary); font-weight: 700; }
+    .filter-btn[data-filter="resolve"][aria-pressed="true"] { background-color: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    .filter-bar-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .rules-list { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 0; }
+
+    .rule-card {
+      border: 0;
+      border-left: 3px solid var(--border-strong);
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 0;
+      background-color: transparent;
+      overflow: hidden;
+    }
+
+    .rules-list > .rule-card:last-child { border-bottom: 0; }
+
+    .rule-card[data-status="Met"] { border-left-color: var(--status-met-text); }
+    .rule-card[data-status="Issue found"] { border-left-color: var(--status-issue-text); }
+    .rule-card[data-status="Missing evidence"] { border-left-color: var(--status-missing-text); }
+    .rule-card[data-status="Unclear"] { border-left-color: var(--status-unclear-text); }
+
+    .rule-card-toggle {
+      width: 100%;
+      appearance: none;
+      border: 0;
+      background-color: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      text-align: left;
+      padding: 13px 16px;
+      cursor: pointer;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rule-card-toggle:hover { background-color: var(--bg-elevated); }
+    .rule-card-toggle[aria-expanded="true"] { border-bottom: 1px solid var(--border-subtle); }
+    .rule-caret { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+    .rule-header-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rule-card-body[hidden] { display: none; }
+
+    .rule-card-main { padding: 14px 16px; }
+
+    .rule-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .rule-id-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .rule-code { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--text-primary); background-color: var(--bg-subtle); border: 0; padding: 2px 7px; border-radius: 3px; }
+    .rule-articles { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--text-secondary); background-color: var(--bg-elevated); border: 0; padding: 2px 7px; border-radius: 3px; }
+    .rule-tag { font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 3px; background-color: var(--tag-bg); border: 1px solid var(--tag-border); color: var(--tag-text); }
+
+    .status-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 3px; border: 1px solid transparent; white-space: nowrap; }
+    .status-symbol { font-family: var(--font-mono); font-weight: 700; }
+
+    .status-badge[data-status="Met"], .status-badge[data-review="Accepted"] { background-color: var(--status-met-bg); border-color: var(--status-met-border); color: var(--status-met-text); }
+    .status-badge[data-status="Issue found"], .status-badge[data-review="Overridden"] { background-color: var(--status-issue-bg); border-color: var(--status-issue-border); color: var(--status-issue-text); }
+    .status-badge[data-status="Missing evidence"], .status-badge[data-review="Flagged for scholar"] { background-color: var(--status-missing-bg); border-color: var(--status-missing-border); color: var(--status-missing-text); }
+    .status-badge[data-status="Unclear"] { background-color: var(--status-unclear-bg); border-color: var(--status-unclear-border); color: var(--status-unclear-text); }
+    .status-badge[data-review="Pending review"] { background-color: var(--review-pending-bg); border-color: var(--review-pending-border); color: var(--review-pending-text); }
+
+    .rule-plain-text { margin: 0 0 10px; font-size: 13.5px; color: var(--text-primary); }
+
+    .rule-finding-band {
+      padding: 10px 0 0;
+      background-color: transparent;
+      border: 0;
+      border-top: 1px solid var(--border-subtle);
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rule-reason { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .rule-evidence { margin: 0; font-size: 12px; color: var(--text-secondary); }
+
+    .human-review-bar {
+      padding: 12px 16px 2px;
+      background-color: transparent;
+      border-top: 1px solid var(--border-default);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .human-review-status-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .human-review-label-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .human-review-heading { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .human-review-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .human-review-note-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .human-review-note-input { flex: 1 1 200px; min-height: 32px !important; padding: 5px 9px !important; font-size: 13px !important; }
+    .human-review-recorded-note { margin: 0; font-size: 12px; color: var(--text-secondary); }
+    .human-review-cleared-notice { margin: 0; padding: 6px 10px; font-size: 12px; font-weight: 600; color: var(--status-unclear-text); background-color: var(--status-unclear-bg); border: 1px solid var(--status-unclear-border); border-radius: 4px; }
+    .human-review-error { margin: 0; font-size: 12px; font-weight: 600; color: var(--status-issue-text); }
+
+    .empty-filter-note, .audit-empty-state { margin: 0; padding: 16px; text-align: center; font-size: 13px; color: var(--text-secondary); background-color: transparent; border: 1px dashed var(--border-default); border-radius: 4px; }
+    .summary-table-body-wrap, .audit-log-body-wrap { padding: 18px 22px 22px; }
+    .summary-decision-note, .cell-subnote { display: block; margin-top: 4px; font-size: 11px; color: var(--text-secondary); font-weight: 400; white-space: normal; }
+    .summary-scholar-note { display: block; margin-top: 3px; font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+
+    .verification-section { margin-top: 24px; }
+    .verification-details { background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 4px; }
+    .verification-summary { padding: 16px 20px; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; font-family: var(--font-serif); font-size: 15px; color: var(--text-primary); list-style: none; }
+    .verification-summary::-webkit-details-marker { display: none; }
+    .verification-summary-left { display: flex; align-items: center; gap: 10px; }
+    .summary-caret { font-family: var(--font-mono); font-size: 13px; color: var(--text-secondary); }
+    .verification-content { padding: 0 22px 22px; border-top: 1px solid var(--border-subtle); }
+    .verification-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
+    .verification-note { margin: 0; font-size: 13px; color: var(--text-secondary); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+    thead th { background-color: var(--bg-subtle); font-weight: 700; color: var(--text-primary); white-space: nowrap; border-bottom: 1px solid var(--border-default); }
+    tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+    .mono-cell { font-family: var(--font-mono); white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+    .compact-badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 3px; border: 1px solid transparent; white-space: nowrap; }
+    .compact-badge[data-status="Met"], .compact-badge[data-review="Accepted"] { background-color: var(--status-met-bg); border-color: var(--status-met-border); color: var(--status-met-text); }
+    .compact-badge[data-status="Issue found"], .compact-badge[data-review="Overridden"] { background-color: var(--status-issue-bg); border-color: var(--status-issue-border); color: var(--status-issue-text); }
+    .compact-badge[data-status="Missing evidence"], .compact-badge[data-review="Flagged for scholar"], .compact-badge[data-doc-state="Missing"] { background-color: var(--status-missing-bg); border-color: var(--status-missing-border); color: var(--status-missing-text); }
+    .compact-badge[data-status="Unclear"], .compact-badge[data-doc-state="Unknown"], .compact-badge[data-review="Cleared: facts changed"] { background-color: var(--status-unclear-bg); border-color: var(--status-unclear-border); color: var(--status-unclear-text); }
+    .compact-badge[data-review="Pending review"], .compact-badge[data-doc-state="Recorded"] { background-color: var(--review-pending-bg); border-color: var(--review-pending-border); color: var(--review-pending-text); }
+
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 1180px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 899px) {
+      .app-layout { flex-direction: column; }
+      .app-sidebar { width: 100%; flex: 0 0 auto; border-right: 0; border-bottom: 1px solid var(--border-subtle); padding: 8px 16px; }
+      .sidebar-section-label { display: none; }
+      .nav-list { flex-direction: row; flex-wrap: wrap; gap: 2px; }
+      .nav-btn { width: auto; padding: 7px 12px; font-size: 13px; border-left-width: 0; border-bottom: 2px solid transparent; }
+      .nav-btn[aria-current="page"] { border-left-color: transparent; border-bottom-color: var(--sidebar-marker); }
+      .main-viewport { width: 100%; padding: 18px 16px; }
+      .home-grid, .code-panels-grid, .roadmap-grid { grid-template-columns: 1fr; }
+      .flow-diagram { grid-template-columns: 1fr; }
+      .flow-arrow { padding: 2px 0; transform: rotate(90deg); }
+      .sequence-track { grid-template-columns: 1fr; gap: 20px; padding-top: 0; }
+      .sequence-track::before { top: 4px; bottom: 4px; left: 9px; right: auto; width: 1px; height: auto; }
+      .seq-step { align-items: flex-start; text-align: left; padding: 2px 0 2px 26px; }
+      .seq-step::before { top: 2px; left: 9px; }
+      .seq-connector { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .field-grid, .deal-pack-grid { grid-template-columns: 1fr; }
+      .app-header { padding: 14px 16px; }
+    }
+
+    @media print {
+      @page { margin: 12mm; }
+      :root, html[data-theme="dark"] {
+        --bg-page: #ffffff; --bg-surface: #ffffff; --bg-elevated: #ffffff; --bg-subtle: #f4f5f7; --bg-banner: #f0f2f5;
+        --border-strong: #444444; --border-default: #888888; --border-subtle: #cccccc;
+        --text-primary: #000000; --text-secondary: #222222; --text-muted: #333333;
+        --status-met-bg: #ffffff; --status-met-border: #14532d; --status-met-text: #14532d;
+        --status-issue-bg: #ffffff; --status-issue-border: #881b1b; --status-issue-text: #881b1b;
+        --status-missing-bg: #ffffff; --status-missing-border: #6e4606; --status-missing-text: #6e4606;
+        --status-unclear-bg: #ffffff; --status-unclear-border: #233a56; --status-unclear-text: #233a56;
+        --review-pending-bg: #ffffff; --review-pending-border: #555555; --review-pending-text: #333333;
+      }
+      body { background-color: #ffffff; color: #000000; font-size: 10pt; line-height: 1.35; }
+      .regulatory-banner { position: static; display: block !important; border: 2px solid #000000; background-color: #f0f2f5; color: #000000; padding: 7px 12px; font-size: 10.5pt; margin-bottom: 10px; }
+      .app-header, .app-sidebar, #view-deal-check .view-header, .sample-toolbar, .sequence-visualizer, .deal-input-panel, .evaluation-interactive-panel, .verification-section, .audit-actions, .inline-feedback, .home-cta-row, .panel-header-actions { display: none !important; }
+      .app-layout { display: block; max-width: none; min-height: auto; }
+      .main-viewport { padding: 0; margin: 0; }
+      .workspace-grid { display: none !important; }
+      .full-width-report-stack { margin-top: 0; gap: 12px; }
+      .print-only-header { display: block !important; border: 1px solid #444444; padding: 10px 12px; margin-bottom: 12px; }
+      .print-report-title { margin: 0 0 8px; font-size: 13pt; font-weight: 700; color: #000000; }
+      .print-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; font-size: 9pt; margin-bottom: 8px; }
+      .print-meta-item strong { font-weight: 700; }
+      .print-summary-strip { padding-top: 8px; border-top: 1px solid #888888; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 9.5pt; }
+      .print-summary-counts { display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--font-mono); font-size: 8.5pt; }
+      .print-unresolved-wrap { margin-top: 8px; padding-top: 8px; border-top: 1px solid #cccccc; font-size: 8.5pt; }
+      .print-unresolved-title { margin: 0 0 4px; }
+      .print-unresolved-list { margin: 0; padding-left: 16px; }
+      .print-unresolved-list li { margin-bottom: 2px; }
+      .panel { border: 1px solid #666666; border-radius: 0; }
+      .panel-header { padding: 7px 10px; background-color: #f4f5f7; border-radius: 0; }
+      .panel-title { font-size: 10.5pt; }
+      .summary-table-body-wrap, .audit-log-body-wrap, .panel-body { padding: 8px 10px 10px; }
+      .table-wrap { overflow: visible; border-radius: 0; }
+      table { font-size: 8.5pt; }
+      th, td { padding: 5px 6px; }
+      tr { break-inside: avoid; }
+      .compact-badge { font-size: 8pt; padding: 1px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="regulatory-banner" role="banner">Draft readiness check. Not a Shariah ruling.</div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <p class="brand-kicker">UAE Islamic Finance Governance Workbench</p>
+        <h1 class="brand-title">Shariah Step Checker</h1>
+        <p class="brand-subtitle">Murabaha pre-review readiness check — CBUAE Regulation No. 1/2026</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="themeToggleBtn" class="btn" aria-pressed="false">Dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <nav class="app-sidebar" aria-label="Primary navigation">
+      <p class="sidebar-section-label">Workspace</p>
+      <ul class="nav-list">
+        <li><button type="button" class="nav-btn" data-view="home" aria-current="page">Home</button></li>
+        <li><button type="button" class="nav-btn" data-view="deal-check">Deal check</button></li>
+        <li><button type="button" class="nav-btn" data-view="rules">Rules</button></li>
+        <li><button type="button" class="nav-btn" data-view="tracker">Tracker</button></li>
+        <li><button type="button" class="nav-btn" data-view="how-it-plugs-in">How it plugs in</button></li>
+        <li><button type="button" class="nav-btn" data-view="real-and-mock">Real and mock</button></li>
+      </ul>
+    </nav>
+
+    <main class="main-viewport">
+      <section id="view-home" class="view-section" aria-labelledby="homeHeading">
+        <div class="view-header">
+          <p class="view-kicker">Overview</p>
+          <h2 id="homeHeading" class="view-title">Pre-Review Murabaha Readiness Check</h2>
+          <p class="view-lead">Deterministic step verification mapped to CBUAE Regulation No. 1/2026 before formal Shariah review.</p>
+        </div>
+
+        <div class="stack-gap">
+          <div class="home-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Why This Tool Exists</h3>
+              </div>
+              <div class="panel-body home-prose">
+                <p>UAE Islamic financial institutions and Takaful operators must align contracts, fee schedules, and Murabaha workflows ahead of CBUAE Regulation No. 1/2026. Out-of-sequence execution or missing ownership proof creates Shariah and regulatory risk.</p>
+                <p>Shariah Step Checker provides a repeatable, article-cited pre-review readiness check—it flags missing evidence and sequence gaps before Shariah review, without certifying deals or replacing a scholar.</p>
+                <div class="home-cta-row">
+                  <button type="button" class="btn btn-primary" data-nav-target="deal-check">Run a deal check</button>
+                  <button type="button" class="btn" data-nav-target="rules">Rules library</button>
+                  <button type="button" class="btn" data-nav-target="how-it-plugs-in">How it plugs in later</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="countdown-panel" aria-labelledby="countdownHeading">
+              <div>
+                <p id="countdownHeading" class="countdown-kicker">Implementation Horizon</p>
+                <p id="homeCountdownNumber" class="countdown-number">—</p>
+                <p class="countdown-label">Days remaining to reported CBUAE Regulation No. 1/2026 implementation date (14 September 2027 — verify on official CBUAE register)</p>
+              </div>
+              <p id="homeCountdownAsOf" class="countdown-asof"></p>
+            </aside>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Scope Boundaries</h3>
+            </div>
+            <div class="panel-body">
+              <ul class="scope-list">
+                <li>Checks 9 Murabaha rules (<code>R1</code>–<code>R9</code>) mapped from CBUAE Regulation No. 1/2026.</li>
+                <li>Outputs <code>[✓] Met</code>, <code>[!] Issue found</code>, <code>[?] Missing evidence</code>, or <code>[~] Unclear</code> per rule—with no deal-level pass or fail badge.</li>
+                <li>Human reviewers retain full decision authority to <strong>Accept</strong>, <strong>Override</strong> (requiring a written reason), or <strong>Flag for scholar</strong>, with a chronological session audit log.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h3 class="panel-title">Phased ShariahOS Governance Roadmap</h3>
+                <p class="panel-subtitle">Structured progression for UAE Islamic banks and Islamic banking windows</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="roadmap-grid">
+                <article class="roadmap-card roadmap-card-active">
+                  <div class="roadmap-phase-row">
+                    <span class="roadmap-phase-label">Phase 1 (Current Prototype)</span>
+                    <span class="compact-badge" data-status="Met">[✓] Active</span>
+                  </div>
+                  <h4 class="roadmap-title">Murabaha Pre-Review Readiness</h4>
+                  <p class="roadmap-desc">Deterministic 9-rule check mapped to CBUAE Regulation No. 1/2026 with human review and audit trail.</p>
+                </article>
+                <article class="roadmap-card">
+                  <div class="roadmap-phase-row">
+                    <span class="roadmap-phase-label">Phase 2 (Post-Pilot)</span>
+                    <span class="compact-badge" data-status="Unclear">[~] Planned</span>
+                  </div>
+                  <h4 class="roadmap-title">Multi-Contract Regulation 1/2026 Coverage</h4>
+                  <p class="roadmap-desc">Extending rule packs to Ijara, Istisna'a, Wakala, and Mudarabah workflows after scholar sign-off.</p>
+                </article>
+                <article class="roadmap-card">
+                  <div class="roadmap-phase-row">
+                    <span class="roadmap-phase-label">Phase 3 (Enterprise Governance)</span>
+                    <span class="compact-badge" data-review="Pending review">[—] Roadmap</span>
+                  </div>
+                  <h4 class="roadmap-title">ShariahOS Workspace</h4>
+                  <p class="roadmap-desc">Multi-unit policy mapping, precedent repository, board exception packs, and plain-language customer disclosure summaries.</p>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-deal-check" class="view-section" aria-labelledby="dealCheckViewHeading" hidden>
+        <div class="view-header">
+          <p class="view-kicker">Pre-Review Workbench</p>
+          <h2 id="dealCheckViewHeading" class="view-title">Deal Check Workspace</h2>
+          <p class="view-lead">Inspect extracted Murabaha deal pack facts on the left and review chronological sequence, article-cited rule findings, and human review decisions on the right.</p>
+        </div>
+
+        <section id="printExecutiveHeader" class="print-only-header" aria-label="Print report header">
+          <h1 class="print-report-title">Shariah Step Checker — Pre-Review Readiness Report</h1>
+          <div class="print-meta-grid">
+            <div class="print-meta-item"><strong>Deal Reference:</strong> <span id="printDealRef"></span></div>
+            <div class="print-meta-item"><strong>Check Timestamp:</strong> <span id="printTimestamp"></span></div>
+            <div class="print-meta-item"><strong>Customer Name:</strong> <span id="printCustomerName"></span></div>
+            <div class="print-meta-item"><strong>Supplier Name:</strong> <span id="printSupplierName"></span></div>
+            <div class="print-meta-item"><strong>Asset Description:</strong> <span id="printAssetDesc"></span></div>
+            <div class="print-meta-item"><strong>Reviewer:</strong> <span id="printReviewerName"></span></div>
+            <div class="print-meta-item"><strong>Rule Pack Version:</strong> <span id="printRulePackVersion"></span></div>
+            <div class="print-meta-item"><strong>Source Copy:</strong> <span id="printSourceCopy">Unofficial mirror</span></div>
+            <div class="print-meta-item"><strong>Arabic Text Verification:</strong> <span id="printArabicVerification">Not verified</span></div>
+            <div class="print-meta-item"><strong>Last Legal or Scholar Review:</strong> <span id="printLastReview">None</span></div>
+          </div>
+          <div class="print-summary-strip">
+            <div><strong>Items to resolve before Shariah review:</strong> <span id="printItemsToResolve">0</span></div>
+            <div id="printStatusCounts" class="print-summary-counts"></div>
+          </div>
+          <div id="printUnresolvedWrap" class="print-unresolved-wrap" hidden>
+            <p class="print-unresolved-title"><strong>Unresolved items:</strong></p>
+            <ul id="printUnresolvedList" class="print-unresolved-list"></ul>
+          </div>
+        </section>
+
+        <div class="sample-toolbar">
+          <div class="field-group sample-selector-group">
+            <label for="sampleDealSelect">Load Sample Deal</label>
+            <select id="sampleDealSelect">
+              <option value="blank">Blank Form</option>
+              <option value="dealA" selected>Deal A: Clean file</option>
+              <option value="dealB">Deal B: Sold before possession</option>
+              <option value="dealC">Deal C: Prohibited terms</option>
+              <option value="dealD">Deal D: Incomplete file</option>
+            </select>
+          </div>
+          <button type="button" id="runCheckBtn" class="btn btn-primary">Run check</button>
+        </div>
+
+        <section class="sequence-visualizer" aria-labelledby="sequenceVisualizerTitle" aria-live="polite">
+          <div class="sequence-header-row">
+            <h3 id="sequenceVisualizerTitle" class="sequence-title">Murabaha Chronological Sequence</h3>
+            <span id="sequenceStatusBadge" class="status-badge" data-status="Met"></span>
+          </div>
+          <div id="sequenceTrack" class="sequence-track"></div>
+          <div id="sequenceAlerts" class="sequence-alerts"></div>
+        </section>
+
+        <div class="workspace-grid">
+          <section class="panel deal-input-panel" aria-labelledby="dealFormHeading">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h3 id="dealFormHeading" class="panel-title">Deal Pack &amp; Extracted Facts Workbench</h3>
+                <p class="panel-subtitle">Load a synthetic sample file or edit extracted deal fields</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="deal-pack-strip" aria-labelledby="dealPackStripTitle">
+                <div class="deal-pack-strip-header">
+                  <h4 id="dealPackStripTitle" class="deal-pack-strip-title">Deal Pack Documents</h4>
+                  <span class="deal-pack-strip-hint">Status derived from extracted fields</span>
+                </div>
+                <div id="dealPackDocumentsGrid" class="deal-pack-grid"></div>
+              </div>
+
+              <form id="dealForm" novalidate>
+                <fieldset class="workbench-group">
+                  <legend class="visually-hidden">1. Deal Identification</legend>
+                  <div class="workbench-group-header">01 · Deal Identification</div>
+                  <div class="workbench-group-body">
+                    <div class="field-grid">
+                      <div class="field-group">
+                        <label for="dealRef">Deal reference</label>
+                        <input type="text" id="dealRef" name="dealRef" autocomplete="off">
+                      </div>
+                      <div class="field-group">
+                        <label for="customerName">Customer name (synthetic)</label>
+                        <input type="text" id="customerName" name="customerName" autocomplete="off">
+                      </div>
+                      <div class="field-group field-group-full">
+                        <label for="assetDesc">Asset description</label>
+                        <input type="text" id="assetDesc" name="assetDesc" autocomplete="off">
+                      </div>
+                      <div class="field-group field-group-full">
+                        <label for="supplierName">Supplier name</label>
+                        <input type="text" id="supplierName" name="supplierName" autocomplete="off">
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="workbench-group">
+                  <legend class="visually-hidden">2. Promise and Prior Arrangements</legend>
+                  <div class="workbench-group-header">02 · Promise (Wa'ad) &amp; Prior Arrangements</div>
+                  <div class="workbench-group-body">
+                    <div class="field-grid">
+                      <div class="field-group">
+                        <label for="promiseDate">Promise date</label>
+                        <input type="date" id="promiseDate" name="promiseDate">
+                      </div>
+                      <div class="field-group">
+                        <label for="promiseEssentialTerms">Promise essential terms stated</label>
+                        <select id="promiseEssentialTerms" name="promiseEssentialTerms">
+                          <option value="">[Blank]</option>
+                          <option value="Yes">Yes</option>
+                          <option value="No">No</option>
+                          <option value="Unknown">Unknown</option>
+                        </select>
+                      </div>
+                      <div class="field-group field-group-full">
+                        <label for="clientAcceptedToSupplier">Client accepted to supplier before bank purchase</label>
+                        <select id="clientAcceptedToSupplier" name="clientAcceptedToSupplier">
+                          <option value="">[Blank]</option>
+                          <option value="Yes">Yes</option>
+                          <option value="No">No</option>
+                          <option value="Unknown">Unknown</option>
+                        </select>
+                      </div>
+                      <div class="field-group">
+                        <label for="priorContract">Prior client and supplier contract</label>
+                        <select id="priorContract" name="priorContract">
+                          <option value="">[Blank]</option>
+                          <option value="None">None</option>
+                          <option value="Existed and terminated">Existed and terminated</option>
+                          <option value="Existed and live">Existed and live</option>
+                          <option value="Assigned to bank">Assigned to bank</option>
+                          <option value="Unknown">Unknown</option>
+                        </select>
+                      </div>
+                      <div class="field-group">
+                        <label for="terminationDate">Termination date (if terminated)</label>
+                        <input type="date" id="terminationDate" name="terminationDate">
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="workbench-group">
+                  <legend class="visually-hidden">3. Bank Purchase, Possession, and Sale</legend>
+                  <div class="workbench-group-header">03 · Bank Acquisition, Possession &amp; Sale Execution</div>
+                  <div class="workbench-group-body">
+                    <div class="field-grid">
+                      <div class="field-group">
+                        <label for="bankPurchaseDate">Bank purchase date</label>
+                        <input type="date" id="bankPurchaseDate" name="bankPurchaseDate">
+                      </div>
+                      <div class="field-group">
+                        <label for="possessionDate">Possession date</label>
+                        <input type="date" id="possessionDate" name="possessionDate">
+                      </div>
+                      <div class="field-group">
+                        <label for="possessionType">Possession type</label>
+                        <select id="possessionType" name="possessionType">
+                          <option value="">[Blank]</option>
+                          <option value="Actual">Actual</option>
+                          <option value="Constructive">Constructive</option>
+                        </select>
+                      </div>
+                      <div class="field-group">
+                        <label for="saleDate">Sale offer and acceptance date</label>
+                        <input type="date" id="saleDate" name="saleDate">
+                      </div>
+                      <div class="field-group field-group-full">
+                        <label for="saleContractSeparate">Sale contract separate from promise</label>
+                        <select id="saleContractSeparate" name="saleContractSeparate">
+                          <option value="">[Blank]</option>
+                          <option value="Yes">Yes</option>
+                          <option value="No">No</option>
+                          <option value="Unknown">Unknown</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="workbench-group">
+                  <legend class="visually-hidden">4. Pricing, Fees, and Contract Terms</legend>
+                  <div class="workbench-group-header">04 · Pricing, Fees &amp; Default Clauses</div>
+                  <div class="workbench-group-body">
+                    <div class="field-grid">
+                      <div class="field-group">
+                        <label for="costPrice">Cost price (AED)</label>
+                        <input type="number" id="costPrice" name="costPrice" step="any">
+                      </div>
+                      <div class="field-group">
+                        <label for="profitAmount">Profit amount (AED)</label>
+                        <input type="number" id="profitAmount" name="profitAmount" step="any">
+                      </div>
+                      <div class="field-group">
+                        <label for="salePrice">Sale price (AED)</label>
+                        <input type="number" id="salePrice" name="salePrice" step="any">
+                      </div>
+                      <div class="field-group">
+                        <label for="priceIndexLinked">Price linked to an index or later change</label>
+                        <select id="priceIndexLinked" name="priceIndexLinked">
+                          <option value="">[Blank]</option>
+                          <option value="Yes">Yes</option>
+                          <option value="No">No</option>
+                          <option value="Unknown">Unknown</option>
+                        </select>
+                      </div>
+                      <div class="field-group">
+                        <label for="promiseFee">Promise fee charged (AED)</label>
+                        <input type="number" id="promiseFee" name="promiseFee" step="any">
+                      </div>
+                      <div class="field-group">
+                        <label for="breachCompensation">Breach compensation type</label>
+                        <select id="breachCompensation" name="breachCompensation">
+                          <option value="">[Blank]</option>
+                          <option value="None">None</option>
+                          <option value="Actual damage only">Actual damage only</option>
+                          <option value="Fixed amount">Fixed amount</option>
+                          <option value="Percentage of price">Percentage of price</option>
+                          <option value="Index or formula">Index or formula</option>
+                          <option value="Includes cost of funds or lost profit">Includes cost of funds or lost profit</option>
+                          <option value="Unknown">Unknown</option>
+                        </select>
+                      </div>
+                      <div class="field-group">
+                        <label for="latePaymentTerm">Late payment term</label>
+                        <select id="latePaymentTerm" name="latePaymentTerm">
+                          <option value="">[Blank]</option>
+                          <option value="None">None</option>
+                          <option value="Charity donation only">Charity donation only</option>
+                          <option value="Actual collection cost only">Actual collection cost only</option>
+                          <option value="Added to debt">Added to debt</option>
+                          <option value="Unknown">Unknown</option>
+                        </select>
+                      </div>
+                      <div class="field-group">
+                        <label for="boughtFromClientOrAffiliate">Asset bought from client or affiliate</label>
+                        <select id="boughtFromClientOrAffiliate" name="boughtFromClientOrAffiliate">
+                          <option value="">[Blank]</option>
+                          <option value="Yes">Yes</option>
+                          <option value="No">No</option>
+                          <option value="Unknown">Unknown</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+              </form>
+            </div>
+          </section>
+
+          <section class="panel evaluation-interactive-panel" aria-labelledby="evaluationHeading">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h3 id="evaluationHeading" class="panel-title">Live Rule Evaluation (CBUAE Regulation 1/2026)</h3>
+                <p class="panel-subtitle">Chronological sequence check and deterministic 9-rule findings</p>
+              </div>
+              <div class="panel-header-actions">
+                <span id="copyJsonFeedback" class="inline-feedback" aria-live="polite"></span>
+                <button type="button" id="printReportBtn" class="btn btn-small">Print / Save PDF</button>
+                <button type="button" id="copyJsonBtn" class="btn btn-small">Copy JSON</button>
+              </div>
+            </div>
+
+            <div class="summary-box" aria-live="polite">
+              <p id="dealMetaLine" class="deal-meta-line"></p>
+              <div class="headline-row">
+                <span class="headline-label">Items to resolve before Shariah review</span>
+                <span id="itemsToResolveCount" class="headline-count">0</span>
+              </div>
+              <div id="statusCountsStrip" class="counts-strip"></div>
+            </div>
+
+            <div class="reviewer-bar">
+              <label for="reviewerNameInput">Reviewer name / role</label>
+              <input type="text" id="reviewerNameInput" value="Compliance Reviewer" autocomplete="off">
+            </div>
+
+            <div class="filter-bar" role="group" aria-label="Filter rules by status">
+              <span class="filter-label">View:</span>
+              <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All rules (9)</button>
+              <button type="button" class="filter-btn" data-filter="resolve" aria-pressed="false">Items to resolve</button>
+              <button type="button" class="filter-btn" data-filter="met" aria-pressed="false">Met only</button>
+              <button type="button" class="filter-btn" data-filter="flagged" aria-pressed="false">Flagged for scholar</button>
+              <div class="filter-bar-actions">
+                <button type="button" id="expandAllRulesBtn" class="btn btn-small">Expand all</button>
+                <button type="button" id="collapseAllRulesBtn" class="btn btn-small">Collapse all</button>
+              </div>
+            </div>
+
+            <div id="rulesOutput" class="rules-list" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <div class="full-width-report-stack">
+          <section class="panel readiness-summary-panel" aria-labelledby="readinessTableHeading">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h3 id="readinessTableHeading" class="panel-title">Readiness Summary Table</h3>
+                <p class="panel-subtitle">Complete 9-rule executive matrix included in printed PDF reports</p>
+              </div>
+            </div>
+            <div class="summary-table-body-wrap">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Rule</th>
+                      <th scope="col">Article</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">One-line Reason</th>
+                      <th scope="col">Required Evidence</th>
+                      <th scope="col">Reviewer Decision</th>
+                    </tr>
+                  </thead>
+                  <tbody id="readinessSummaryTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel audit-log-panel" aria-labelledby="auditLogHeading">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h3 id="auditLogHeading" class="panel-title">Session Audit Log</h3>
+                <p class="panel-subtitle">Chronological record of human reviewer actions in the current session</p>
+              </div>
+              <div class="panel-header-actions audit-actions">
+                <span id="auditLogFeedback" class="inline-feedback" aria-live="polite"></span>
+                <button type="button" id="downloadCsvBtn" class="btn btn-small" disabled>Download CSV</button>
+                <button type="button" id="clearLogBtn" class="btn btn-small" disabled>Clear log</button>
+              </div>
+            </div>
+            <div class="audit-log-body-wrap">
+              <p id="auditLogEmptyState" class="audit-empty-state">No reviewer actions recorded in this session.</p>
+              <div id="auditLogTableWrap" class="table-wrap" hidden>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Timestamp</th>
+                      <th scope="col">Deal Ref</th>
+                      <th scope="col">Rule</th>
+                      <th scope="col">Engine Status</th>
+                      <th scope="col">Reviewer Action</th>
+                      <th scope="col">Reviewer</th>
+                      <th scope="col">Written Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody id="auditLogTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="verification-section" aria-labelledby="verificationHeading">
+          <details id="verificationDetails" class="verification-details">
+            <summary class="verification-summary">
+              <span class="verification-summary-left">
+                <span id="summaryCaret" class="summary-caret">[+]</span>
+                <span id="verificationHeading">Built-In Verification Test Panel</span>
+              </span>
+              <span id="verificationBadge" class="status-badge" data-status="Met"></span>
+            </summary>
+            <div class="verification-content">
+              <div class="verification-toolbar">
+                <p class="verification-note">Automated deterministic checks comparing engine output against expected statuses for Deals A–D and a Blank Form.</p>
+                <button type="button" id="rerunTestsBtn" class="btn btn-small">Re-run verification</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Test case</th>
+                      <th scope="col">R1</th>
+                      <th scope="col">R2</th>
+                      <th scope="col">R3</th>
+                      <th scope="col">R4</th>
+                      <th scope="col">R5</th>
+                      <th scope="col">R6</th>
+                      <th scope="col">R7</th>
+                      <th scope="col">R8</th>
+                      <th scope="col">R9</th>
+                      <th scope="col">To resolve</th>
+                      <th scope="col">Verification</th>
+                      <th scope="col" class="load-case-col">Inspect</th>
+                    </tr>
+                  </thead>
+                  <tbody id="verificationTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </section>
+      </section>
+
+      <section id="view-rules" class="view-section" aria-labelledby="rulesLibraryHeading" hidden>
+        <div class="view-header">
+          <p class="view-kicker">Rule Specifications</p>
+          <h2 id="rulesLibraryHeading" class="view-title">Rules Library — CBUAE Regulation No. 1/2026</h2>
+          <p class="view-lead">All nine Murabaha rules evaluated by the engine. Rules were mapped from an unofficial copy and require formal scholar and UAE legal confirmation against the official CBUAE Arabic PDF.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-body">
+            <div class="rules-meta-strip" aria-label="Rule pack source and verification metadata">
+              <span><strong>Rule Pack Version:</strong> <span id="rulesPackVersion"></span></span>
+              <span><strong>Source Copy:</strong> Unofficial mirror</span>
+              <span><strong>Arabic Text Verification:</strong> Not verified</span>
+              <span><strong>Last Legal or Scholar Review:</strong> None</span>
+            </div>
+
+            <div class="search-toolbar">
+              <div class="field-group search-input-wrap">
+                <label for="rulesSearchInput" class="visually-hidden">Search rules</label>
+                <input type="text" id="rulesSearchInput" placeholder="Search by rule ID, article, wording, or required evidence..." autocomplete="off">
+              </div>
+              <span id="rulesSearchCount" class="search-count">Showing 9 of 9 rules</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Rule ID</th>
+                    <th scope="col">Regulation 1/2026 Article</th>
+                    <th scope="col">Plain Wording</th>
+                    <th scope="col">Required Evidence</th>
+                    <th scope="col">Verification Status</th>
+                  </tr>
+                </thead>
+                <tbody id="rulesLibraryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-tracker" class="view-section" aria-labelledby="trackerHeading" hidden>
+        <div class="view-header">
+          <p class="view-kicker">Regulatory Timeline</p>
+          <h2 id="trackerHeading" class="view-title">Regulation Tracker</h2>
+          <p class="view-lead">Regulatory milestones tracked as of 16 December 2026. Items marked &quot;Verify&quot; require confirmation against official gazette or regulator publications.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Milestone</th>
+                    <th scope="col">Jurisdiction / Scope</th>
+                    <th scope="col">Verification Status</th>
+                    <th scope="col">Source Reference</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono-cell">16 September 2025</td>
+                    <td>Federal Decree-Law No. 6 of 2025 took effect (1-year transition period)</td>
+                    <td>UAE Mainland (excludes DIFC &amp; ADGM free zones)</td>
+                    <td><span class="compact-badge" data-status="Met">[✓] Confirmed</span></td>
+                    <td>Federal Decree-Law No. 6 of 2025; White &amp; Case transition summary</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">9 September 2026 (build brief)<br>1 January 2026 (Lexis Middle East)</td>
+                    <td>CBUAE Regulation No. 1/2026 issued — two reported issue dates require reconciliation (implements Art. 471 of Commercial Transactions Law, Federal Decree-Law No. 50 of 2022; Art. 34 sets 1-year compliance window)</td>
+                    <td>UAE Islamic Financial Institutions &amp; Takaful Companies</td>
+                    <td><span class="compact-badge" data-status="Unclear">[~] Verify</span></td>
+                    <td>CBUAE Rulebook; RegAlert mirror; Handle summary (1 Dec 2026); Lexis Middle East</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">16 September 2026</td>
+                    <td>End of 1-year transition period for Federal Decree-Law No. 6 of 2025</td>
+                    <td>UAE Mainland</td>
+                    <td><span class="compact-badge" data-status="Met">[✓] Confirmed</span></td>
+                    <td>Federal Decree-Law No. 6 of 2025</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">2026 (Consultation &amp; Feedback)</td>
+                    <td>DFSA consultation and feedback statement on Islamic finance rules (including firms providing opinions on Shariah matters)</td>
+                    <td>DIFC Free Zone</td>
+                    <td><span class="compact-badge" data-status="Unclear">[~] Verify final DFSA rules</span></td>
+                    <td>DFSA Consultation Announcement; Waystone regulatory update</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">14 September 2027</td>
+                    <td>Reported full implementation deadline for Regulation No. 1/2026</td>
+                    <td>UAE Islamic Financial Institutions &amp; Takaful Companies</td>
+                    <td><span class="compact-badge" data-status="Unclear">[~] Verify on CBUAE register</span></td>
+                    <td>CBUAE Legislative Register entry; Emirates 24|7 report</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-how-it-plugs-in" class="view-section" aria-labelledby="plugsInHeading" hidden>
+        <div class="view-header">
+          <p class="view-kicker">Architecture &amp; Scaling</p>
+          <h2 id="plugsInHeading" class="view-title">How It Plugs In — Future Integration Architecture</h2>
+          <p class="view-lead">Static design illustration of the intended post-pilot ingestion, clause extraction, and deterministic checking pipeline.</p>
+        </div>
+
+        <div class="stack-gap">
+          <div class="callout-box callout-warning" role="note">
+            Not built in this prototype. This screen illustrates the planned post-pilot integration architecture.
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Planned 3-Step Workflow</h3>
+            </div>
+            <div class="panel-body">
+              <div class="flow-diagram">
+                <div class="flow-step">
+                  <span class="flow-step-tag">Step 1</span>
+                  <h4 class="flow-step-title">Step 1: Upload</h4>
+                  <p class="flow-step-desc">Compliance officer uploads an anonymised Murabaha deal pack (promise, supplier invoice, delivery receipt, sale contract).</p>
+                </div>
+                <div class="flow-arrow" aria-hidden="true">-&gt;</div>
+                <div class="flow-step">
+                  <span class="flow-step-tag">Step 2</span>
+                  <h4 class="flow-step-title">Step 2: Extract</h4>
+                  <p class="flow-step-desc">Structured document parser extracts dates, parties, amounts, and key clauses with exact page citations.</p>
+                </div>
+                <div class="flow-arrow" aria-hidden="true">-&gt;</div>
+                <div class="flow-step">
+                  <span class="flow-step-tag">Step 3</span>
+                  <h4 class="flow-step-title">Step 3: Check</h4>
+                  <p class="flow-step-desc">Deterministic rule engine runs R1–R9 date and arithmetic checks, then routes findings to a human reviewer and Shariah scholar.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="code-panels-grid">
+            <section class="panel" aria-labelledby="sampleInputJsonHeading">
+              <div class="panel-header">
+                <h3 id="sampleInputJsonHeading" class="panel-title">Sample Input JSON (Bank Origination Payload)</h3>
+                <div class="panel-header-actions">
+                  <span id="copySampleInputFeedback" class="inline-feedback" aria-live="polite"></span>
+                  <button type="button" id="copySampleInputBtn" class="btn btn-small">Copy</button>
+                </div>
+              </div>
+              <pre id="sampleInputJsonCode" class="code-block"></pre>
+            </section>
+
+            <section class="panel" aria-labelledby="sampleOutputJsonHeading">
+              <div class="panel-header">
+                <h3 id="sampleOutputJsonHeading" class="panel-title">Sample Output JSON (Readiness Findings Response)</h3>
+                <div class="panel-header-actions">
+                  <span id="copySampleOutputFeedback" class="inline-feedback" aria-live="polite"></span>
+                  <button type="button" id="copySampleOutputBtn" class="btn btn-small">Copy</button>
+                </div>
+              </div>
+              <pre id="sampleOutputJsonCode" class="code-block"></pre>
+            </section>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Planned Technical Stack</h3>
+            </div>
+            <div class="panel-body">
+              <p style="margin: 0;">Python API service, PostgreSQL database, encrypted document storage, and hosted clause-extraction service (subject to UAE legal, licensing, and data-residency clearance).</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h3 class="panel-title">Phased ShariahOS Governance Roadmap</h3>
+                <p class="panel-subtitle">How the readiness engine scales across UAE Islamic banks and windows</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="roadmap-grid">
+                <article class="roadmap-card roadmap-card-active">
+                  <div class="roadmap-phase-row">
+                    <span class="roadmap-phase-label">Phase 1 (Current Prototype)</span>
+                    <span class="compact-badge" data-status="Met">[✓] Active</span>
+                  </div>
+                  <h4 class="roadmap-title">Murabaha Pre-Review Readiness</h4>
+                  <p class="roadmap-desc">Deterministic 9-rule check mapped to CBUAE Regulation No. 1/2026 with human review and audit trail.</p>
+                </article>
+                <article class="roadmap-card">
+                  <div class="roadmap-phase-row">
+                    <span class="roadmap-phase-label">Phase 2 (Post-Pilot)</span>
+                    <span class="compact-badge" data-status="Unclear">[~] Planned</span>
+                  </div>
+                  <h4 class="roadmap-title">Multi-Contract Regulation 1/2026 Coverage</h4>
+                  <p class="roadmap-desc">Extending rule packs to Ijara, Istisna'a, Wakala, and Mudarabah workflows after scholar sign-off.</p>
+                </article>
+                <article class="roadmap-card">
+                  <div class="roadmap-phase-row">
+                    <span class="roadmap-phase-label">Phase 3 (Enterprise Governance)</span>
+                    <span class="compact-badge" data-review="Pending review">[—] Roadmap</span>
+                  </div>
+                  <h4 class="roadmap-title">ShariahOS Workspace</h4>
+                  <p class="roadmap-desc">Multi-unit policy mapping, precedent repository, board exception packs, and plain-language customer disclosure summaries.</p>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-real-and-mock" class="view-section" aria-labelledby="realAndMockHeading" hidden>
+        <div class="view-header">
+          <p class="view-kicker">Disclosure</p>
+          <h2 id="realAndMockHeading" class="view-title">Real and Mock — Transparency Disclosure</h2>
+          <p class="view-lead">Clear boundary between working logic implemented in this prototype and capabilities intentionally deferred until pilot governance is complete.</p>
+        </div>
+
+        <div class="stack-gap">
+          <div class="callout-box">
+            <p class="callout-headline">The logic is real, the data is synthetic, the integration is designed but not built.</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Prototype Capability Boundary</h3>
+            </div>
+            <div class="panel-body">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Real in this prototype</th>
+                      <th scope="col">Mock or deferred</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Deterministic rule checks, date comparisons, and AED arithmetic (R1–R9)</td>
+                      <td>Reading and extracting clauses from real PDF contracts</td>
+                    </tr>
+                    <tr>
+                      <td>Cited Regulation No. 1/2026 article numbers and plain-language criteria</td>
+                      <td>Formal Shariah scholar verification of rules R1–R9 against official Arabic text</td>
+                    </tr>
+                    <tr>
+                      <td>Live report, human reviewer decisions, JSON copy, and session CSV audit log</td>
+                      <td>User authentication, role permissions, and persistent database storage</td>
+                    </tr>
+                    <tr>
+                      <td>Live day count to 14 September 2027</td>
+                      <td>Connection to any bank website or core banking system</td>
+                    </tr>
+                    <tr>
+                      <td>Four synthetic Murabaha test cases (Deals A–D)</td>
+                      <td>Real customer, supplier, or bank transaction records</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Open Verification &amp; Legal Boundaries</h3>
+            </div>
+            <div class="panel-body">
+              <ol class="scope-list">
+                <li>Rules come from an unofficial mirror and need scholar + UAE lawyer confirmation against the official CBUAE PDF.</li>
+                <li>Implementation date of 14 September 2027 needs confirmation on the official CBUAE legislative register.</li>
+                <li>Whether a readiness checker requires a CBUAE/DFSA licence or creates auditor-independence limits must be confirmed by UAE legal counsel before pilot deployment.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DISCLAIMER_TEXT = "Draft readiness check. Not a Shariah ruling.";
+      const OVERRIDE_REQUIRED_MSG = "Written reason is required to override a rule finding.";
+      const RULE_PACK_VERSION = "0.2-draft (2026-12-17)";
+
+      const STATUS = {
+        MET: "Met",
+        ISSUE: "Issue found",
+        MISSING: "Missing evidence",
+        UNCLEAR: "Unclear"
+      };
+
+      const STATUS_SYMBOL = {
+        "Met": "[✓]",
+        "Issue found": "[!]",
+        "Missing evidence": "[?]",
+        "Unclear": "[~]"
+      };
+
+      const DOC_STATUS_SYMBOL = {
+        "Recorded": "[✓]",
+        "Missing": "[?]",
+        "Unknown": "[~]"
+      };
+
+      const REVIEW_STATUS = {
+        PENDING: "Pending review",
+        ACCEPTED: "Accepted",
+        OVERRIDDEN: "Overridden",
+        FLAGGED: "Flagged for scholar"
+      };
+
+      const CLEARED_ACTION_LABEL = "Cleared: facts changed";
+
+      const REVIEW_SYMBOL = {
+        "Pending review": "[—]",
+        "Accepted": "[✓]",
+        "Overridden": "[!]",
+        "Flagged for scholar": "[?]",
+        "Cleared: facts changed": "[~]"
+      };
+
+      const FORM_FIELDS = [
+        "dealRef",
+        "customerName",
+        "assetDesc",
+        "supplierName",
+        "promiseDate",
+        "promiseEssentialTerms",
+        "clientAcceptedToSupplier",
+        "priorContract",
+        "terminationDate",
+        "bankPurchaseDate",
+        "possessionDate",
+        "possessionType",
+        "saleDate",
+        "saleContractSeparate",
+        "costPrice",
+        "profitAmount",
+        "salePrice",
+        "priceIndexLinked",
+        "promiseFee",
+        "breachCompensation",
+        "latePaymentTerm",
+        "boughtFromClientOrAffiliate"
+      ];
+
+      const BLANK_DEAL = {
+        dealRef: "",
+        customerName: "",
+        assetDesc: "",
+        supplierName: "",
+        promiseDate: "",
+        promiseEssentialTerms: "",
+        clientAcceptedToSupplier: "",
+        priorContract: "",
+        terminationDate: "",
+        bankPurchaseDate: "",
+        possessionDate: "",
+        possessionType: "",
+        saleDate: "",
+        saleContractSeparate: "",
+        costPrice: "",
+        profitAmount: "",
+        salePrice: "",
+        priceIndexLinked: "",
+        promiseFee: "",
+        breachCompensation: "",
+        latePaymentTerm: "",
+        boughtFromClientOrAffiliate: ""
+      };
+
+      const DEAL_A = {
+        dealRef: "MRB-2026-001",
+        customerName: "Al Noor Industrial Trading LLC",
+        assetDesc: "CNC Milling Machine Model X4",
+        supplierName: "Emirates Precision Machinery FZCO",
+        promiseDate: "2026-03-01",
+        promiseEssentialTerms: "Yes",
+        clientAcceptedToSupplier: "No",
+        priorContract: "None",
+        terminationDate: "",
+        bankPurchaseDate: "2026-03-10",
+        possessionDate: "2026-03-15",
+        possessionType: "Constructive",
+        saleDate: "2026-03-20",
+        saleContractSeparate: "Yes",
+        costPrice: 100000,
+        profitAmount: 10000,
+        salePrice: 110000,
+        priceIndexLinked: "No",
+        promiseFee: 0,
+        breachCompensation: "Actual damage only",
+        latePaymentTerm: "Charity donation only",
+        boughtFromClientOrAffiliate: "No"
+      };
+
+      const DEAL_B = Object.assign({}, DEAL_A, {
+        dealRef: "MRB-2026-002",
+        possessionDate: "2026-03-25"
+      });
+
+      const DEAL_C = Object.assign({}, DEAL_A, {
+        dealRef: "MRB-2026-003",
+        priorContract: "Existed and live",
+        priceIndexLinked: "Yes",
+        breachCompensation: "Percentage of price",
+        promiseFee: 500,
+        latePaymentTerm: "Added to debt"
+      });
+
+      const DEAL_D = Object.assign({}, DEAL_A, {
+        dealRef: "MRB-2026-004",
+        possessionDate: "",
+        possessionType: "",
+        priorContract: "Unknown",
+        breachCompensation: "Unknown",
+        promiseFee: "",
+        latePaymentTerm: "Unknown"
+      });
+
+      const SAMPLE_DEALS = {
+        blank: { label: "Blank Form", data: BLANK_DEAL },
+        dealA: { label: "Deal A: Clean file", data: DEAL_A },
+        dealB: { label: "Deal B: Sold before possession", data: DEAL_B },
+        dealC: { label: "Deal C: Prohibited terms", data: DEAL_C },
+        dealD: { label: "Deal D: Incomplete file", data: DEAL_D }
+      };
+
+      const RULE_METADATA = [
+        {
+          id: "R1",
+          articles: "Articles 21(1), 1(p), 6(6)",
+          tag: "",
+          plainRule: "The bank must own and possess the asset before it sells it. Possession may be actual or constructive.",
+          evidence: "Purchase record, delivery or possession document, dates",
+          verificationBadgeType: STATUS.UNCLEAR,
+          verificationLabel: "Pending formal scholar & legal review",
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+        },
+        {
+          id: "R2",
+          articles: "Articles 21(1), 21(2)",
+          tag: "",
+          plainRule: "Sale price is cost plus a fixed profit, set at signing, and not tied to an index or any later change.",
+          evidence: "Signed sale contract, cost invoice",
+          verificationBadgeType: STATUS.UNCLEAR,
+          verificationLabel: "Pending formal scholar & legal review",
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+        },
+        {
+          id: "R3",
+          articles: "Articles 21(6), 21(7)",
+          tag: "",
+          plainRule: "No live contract between customer and supplier for the asset when the bank buys. The bank may not rely on assigning such a contract, and the customer's acceptance may not go to the supplier first.",
+          evidence: "Supplier declaration, order history, termination notice if any",
+          verificationBadgeType: STATUS.UNCLEAR,
+          verificationLabel: "Pending formal scholar & legal review",
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+        },
+        {
+          id: "R4",
+          articles: "Articles 7(1), 7(2)",
+          tag: "",
+          plainRule: "A promise is not the sale. The sale needs its own offer and acceptance on or after the promise date.",
+          evidence: "Promise document, sale document, acceptance date",
+          verificationBadgeType: STATUS.UNCLEAR,
+          verificationLabel: "Pending formal scholar & legal review",
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+        },
+        {
+          id: "R5",
+          articles: "Article 7(4)",
+          tag: "",
+          plainRule: "The promise must state the essential terms (asset, price basis, period) or it has no effect.",
+          evidence: "Promise document",
+          verificationBadgeType: STATUS.UNCLEAR,
+          verificationLabel: "Pending formal scholar & legal review",
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+        },
+        {
+          id: "R6",
+          articles: "Articles 8, 1(f)",
+          tag: "",
+          plainRule: "If the promisor breaks a binding promise, compensation covers direct actual damage only. It cannot include cost of funds or lost profit, and cannot be a preset amount, a share of the price, or an index formula.",
+          evidence: "Promise clauses",
+          verificationBadgeType: STATUS.UNCLEAR,
+          verificationLabel: "Pending formal scholar & legal review",
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+        },
+        {
+          id: "R7",
+          articles: "Article 9",
+          tag: "",
+          plainRule: "No payment may be charged for the promise itself.",
+          evidence: "Fee schedule, promise document",
+          verificationBadgeType: STATUS.UNCLEAR,
+          verificationLabel: "Pending formal scholar & legal review",
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+        },
+        {
+          id: "R8",
+          articles: "Articles 6(1), 6(2)",
+          tag: "",
+          plainRule: "A late payment may not increase the debt. Donations to charity that the bank does not benefit from, and actual collection costs set under HSA decisions, are allowed.",
+          evidence: "Contract late-payment clause",
+          verificationBadgeType: STATUS.UNCLEAR,
+          verificationLabel: "Pending formal scholar & legal review",
+          verificationNote: "Mapped from unofficial copy; confirm against official CBUAE Arabic PDF."
+        },
+        {
+          id: "R9",
+          articles: "Article 20(3)",
+          tag: "Scholar to confirm",
+          plainRule: "The bank may not buy the asset from the customer (or a party the customer controls) and sell it back at a higher deferred price without a real change to the asset.",
+          evidence: "Purchase record, party ownership",
+          verificationBadgeType: STATUS.MISSING,
+          verificationLabel: "Scholar to confirm",
+          verificationNote: "Written under the instalment sale article; confirm applicability and official CBUAE Arabic PDF."
+        }
+      ];
+
+      const DEAL_PACK_SPECS = [
+        {
+          id: "doc-promise",
+          name: "1. Promise (Wa'ad)",
+          rules: "R4–R7",
+          fields: ["promiseDate", "promiseEssentialTerms", "promiseFee", "breachCompensation"]
+        },
+        {
+          id: "doc-invoice",
+          name: "2. Supplier Invoice",
+          rules: "R2–R3",
+          fields: ["supplierName", "bankPurchaseDate", "costPrice", "priorContract", "clientAcceptedToSupplier"],
+          requireTerminationWhenTerminated: true
+        },
+        {
+          id: "doc-possession",
+          name: "3. Possession Proof",
+          rules: "R1, R9",
+          fields: ["possessionDate", "possessionType", "boughtFromClientOrAffiliate"]
+        },
+        {
+          id: "doc-sale",
+          name: "4. Murabaha Sale Contract",
+          rules: "R1–R2, R4, R8",
+          fields: ["saleDate", "saleContractSeparate", "profitAmount", "salePrice", "priceIndexLinked", "latePaymentTerm"]
+        }
+      ];
+
+      const SAMPLE_INTEGRATION_INPUT = {
+        dealRef: "MRB-2026-002",
+        productType: "Murabaha",
+        regulationRef: "CBUAE-REG-1-2026",
+        customerName: "Al Noor Industrial Trading LLC (synthetic)",
+        supplierName: "Emirates Precision Machinery FZCO",
+        assetDescription: "CNC Milling Machine Model X4",
+        dates: {
+          promiseDate: "2026-03-01",
+          bankPurchaseDate: "2026-03-10",
+          possessionDate: "2026-03-25",
+          saleDate: "2026-03-20"
+        },
+        possessionType: "Constructive",
+        pricingAed: {
+          costPrice: 100000,
+          profitAmount: 10000,
+          salePrice: 110000,
+          priceIndexLinked: "No",
+          promiseFee: 0
+        },
+        terms: {
+          promiseEssentialTerms: "Yes",
+          clientAcceptedToSupplier: "No",
+          priorContract: "None",
+          saleContractSeparate: "Yes",
+          breachCompensation: "Actual damage only",
+          latePaymentTerm: "Charity donation only",
+          boughtFromClientOrAffiliate: "No"
+        },
+        sourceDocuments: [
+          { type: "Promise", pageRef: "p. 1-3" },
+          { type: "SupplierInvoice", pageRef: "p. 4" },
+          { type: "PossessionReceipt", pageRef: "p. 5" },
+          { type: "SaleContract", pageRef: "p. 6-9" }
+        ]
+      };
+
+      const SAMPLE_INTEGRATION_OUTPUT = {
+        disclaimer: DISCLAIMER_TEXT,
+        dealRef: "MRB-2026-002",
+        regulationRef: "CBUAE-REG-1-2026",
+        summary: {
+          itemsToResolve: 1,
+          met: 8,
+          issueFound: 1,
+          missingEvidence: 0,
+          unclear: 0
+        },
+        findings: [
+          {
+            ruleId: "R1",
+            articles: "Articles 21(1), 1(p), 6(6)",
+            status: "Issue found",
+            reason: "Sale occurred before ownership or possession: possession date (2026-03-25) is after sale date (2026-03-20).",
+            requiredEvidence: "Purchase record, delivery or possession document, dates",
+            sourceCitation: "PossessionReceipt p. 5; SaleContract p. 6",
+            reviewerDecision: "Pending review"
+          }
+        ],
+        nextStep: "Route to human reviewer and Shariah scholar for pre-review resolution."
+      };
+
+      function isBlank(value) {
+        return value === null || value === undefined || String(value).trim() === "";
+      }
+
+      function cleanString(value) {
+        return isBlank(value) ? "" : String(value).trim();
+      }
+
+      function formatAmount(value) {
+        const numericValue = Number(value);
+        if (Number.isNaN(numericValue)) {
+          return String(value);
+        }
+        return numericValue.toLocaleString("en-US", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function computeDaysRemaining(referenceDate) {
+        const currentDate = referenceDate instanceof Date ? referenceDate : new Date();
+        const todayUtc = Date.UTC(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+        const targetUtc = Date.UTC(2027, 8, 14);
+        return Math.round((targetUtc - todayUtc) / 86400000);
+      }
+
+      function evaluateDealPackDocuments(deal) {
+        return DEAL_PACK_SPECS.map(function (docSpec) {
+          let hasBlank = false;
+          let hasUnknown = false;
+
+          docSpec.fields.forEach(function (fieldKey) {
+            const cleaned = cleanString(deal[fieldKey]);
+            if (isBlank(cleaned)) {
+              hasBlank = true;
+            } else if (cleaned === "Unknown") {
+              hasUnknown = true;
+            }
+          });
+
+          if (docSpec.requireTerminationWhenTerminated && cleanString(deal.priorContract) === "Existed and terminated") {
+            if (isBlank(cleanString(deal.terminationDate))) {
+              hasBlank = true;
+            }
+          }
+
+          let docState = "Recorded";
+          if (hasBlank) {
+            docState = "Missing";
+          } else if (hasUnknown) {
+            docState = "Unknown";
+          }
+
+          return {
+            id: docSpec.id,
+            name: docSpec.name,
+            rules: docSpec.rules,
+            state: docState
+          };
+        });
+      }
+
+      function evaluateChronologicalSequence(deal) {
+        const promiseDate = cleanString(deal.promiseDate);
+        const bankPurchaseDate = cleanString(deal.bankPurchaseDate);
+        const possessionDate = cleanString(deal.possessionDate);
+        const possessionType = cleanString(deal.possessionType);
+        const saleDate = cleanString(deal.saleDate);
+
+        const stepStates = [
+          isBlank(promiseDate) ? STATUS.MISSING : STATUS.MET,
+          isBlank(bankPurchaseDate) ? STATUS.MISSING : STATUS.MET,
+          isBlank(possessionDate) ? STATUS.MISSING : STATUS.MET,
+          isBlank(saleDate) ? STATUS.MISSING : STATUS.MET
+        ];
+
+        const connectorStates = [STATUS.MET, STATUS.MET, STATUS.MET];
+        const alerts = [];
+
+        if (isBlank(promiseDate) || isBlank(bankPurchaseDate)) {
+          connectorStates[0] = STATUS.MISSING;
+        }
+        if (isBlank(bankPurchaseDate) || isBlank(possessionDate)) {
+          connectorStates[1] = STATUS.MISSING;
+        }
+        if (isBlank(possessionDate) || isBlank(saleDate)) {
+          connectorStates[2] = STATUS.MISSING;
+        }
+
+        let hasIssue = false;
+        let hasUnclear = false;
+
+        if (!isBlank(possessionDate) && !isBlank(saleDate)) {
+          if (possessionDate > saleDate) {
+            hasIssue = true;
+            stepStates[2] = STATUS.ISSUE;
+            stepStates[3] = STATUS.ISSUE;
+            connectorStates[2] = STATUS.ISSUE;
+            alerts.push({
+              state: STATUS.ISSUE,
+              text: "[!] Out of sequence: Sale precedes possession (Sale " + saleDate + " before Possession " + possessionDate + ")."
+            });
+          } else if (possessionDate === saleDate) {
+            hasUnclear = true;
+            if (stepStates[2] !== STATUS.ISSUE) stepStates[2] = STATUS.UNCLEAR;
+            if (stepStates[3] !== STATUS.ISSUE) stepStates[3] = STATUS.UNCLEAR;
+            if (connectorStates[2] !== STATUS.ISSUE) connectorStates[2] = STATUS.UNCLEAR;
+            alerts.push({
+              state: STATUS.UNCLEAR,
+              text: "[~] Same-day possession and sale (" + saleDate + "): confirm intraday timestamp sequence."
+            });
+          }
+        }
+
+        if (!isBlank(bankPurchaseDate) && !isBlank(saleDate)) {
+          if (bankPurchaseDate > saleDate) {
+            hasIssue = true;
+            stepStates[1] = STATUS.ISSUE;
+            stepStates[3] = STATUS.ISSUE;
+            connectorStates[1] = STATUS.ISSUE;
+            connectorStates[2] = STATUS.ISSUE;
+            alerts.push({
+              state: STATUS.ISSUE,
+              text: "[!] Out of sequence: Sale precedes bank purchase (Sale " + saleDate + " before Bank Purchase " + bankPurchaseDate + ")."
+            });
+          } else if (bankPurchaseDate === saleDate) {
+            hasUnclear = true;
+            if (stepStates[1] !== STATUS.ISSUE) stepStates[1] = STATUS.UNCLEAR;
+            if (stepStates[3] !== STATUS.ISSUE) stepStates[3] = STATUS.UNCLEAR;
+            if (connectorStates[1] !== STATUS.ISSUE) connectorStates[1] = STATUS.UNCLEAR;
+            alerts.push({
+              state: STATUS.UNCLEAR,
+              text: "[~] Same-day bank purchase and sale (" + saleDate + "): confirm intraday timestamp sequence."
+            });
+          }
+        }
+
+        if (!isBlank(bankPurchaseDate) && !isBlank(possessionDate) && possessionDate < bankPurchaseDate) {
+          hasUnclear = true;
+          if (stepStates[1] !== STATUS.ISSUE) stepStates[1] = STATUS.UNCLEAR;
+          if (stepStates[2] !== STATUS.ISSUE) stepStates[2] = STATUS.UNCLEAR;
+          if (connectorStates[1] !== STATUS.ISSUE) connectorStates[1] = STATUS.UNCLEAR;
+          alerts.push({
+            state: STATUS.UNCLEAR,
+            text: "[~] Possession date (" + possessionDate + ") is earlier than bank purchase date (" + bankPurchaseDate + "): confirm the dates and basis of possession."
+          });
+        }
+
+        if (!isBlank(promiseDate) && !isBlank(saleDate) && saleDate < promiseDate) {
+          hasIssue = true;
+          stepStates[0] = STATUS.ISSUE;
+          stepStates[3] = STATUS.ISSUE;
+          connectorStates[0] = STATUS.ISSUE;
+          alerts.push({
+            state: STATUS.ISSUE,
+            text: "[!] Out of sequence: Sale precedes promise (Step 1 -> Step 4: Sale " + saleDate + " before Promise " + promiseDate + ")."
+          });
+        }
+
+        const missingLabels = [];
+        if (isBlank(promiseDate)) missingLabels.push("Promise date");
+        if (isBlank(bankPurchaseDate)) missingLabels.push("Bank purchase date");
+        if (isBlank(possessionDate)) missingLabels.push("Possession date");
+        if (!isBlank(possessionDate) && isBlank(possessionType)) {
+          if (stepStates[2] !== STATUS.ISSUE) stepStates[2] = STATUS.MISSING;
+          missingLabels.push("Possession type");
+        }
+        if (isBlank(saleDate)) missingLabels.push("Sale date");
+
+        if (missingLabels.length > 0) {
+          alerts.push({
+            state: STATUS.MISSING,
+            text: "[?] Missing evidence: " + missingLabels.join(", ") + " not recorded."
+          });
+        }
+
+        let overallStatus = STATUS.MET;
+        let overallLabel = "Sequence valid";
+
+        if (hasIssue) {
+          overallStatus = STATUS.ISSUE;
+          overallLabel = "Out of sequence";
+        } else if (missingLabels.length > 0) {
+          overallStatus = STATUS.MISSING;
+          overallLabel = "Missing evidence";
+        } else if (hasUnclear) {
+          overallStatus = STATUS.UNCLEAR;
+          overallLabel = "Confirm sequence";
+        } else {
+          alerts.push({
+            state: STATUS.MET,
+            text: "[✓] Sequence valid: Promise, bank purchase, and possession precede the Murabaha sale date."
+          });
+        }
+
+        return {
+          overallStatus: overallStatus,
+          overallLabel: overallLabel,
+          steps: [
+            {
+              stepNum: "Step 1",
+              label: "Promise (Wa'ad)",
+              dateText: promiseDate || "Missing",
+              subText: promiseDate ? "Recorded" : "[?] Missing",
+              state: stepStates[0]
+            },
+            {
+              stepNum: "Step 2",
+              label: "Bank Purchase",
+              dateText: bankPurchaseDate || "Missing",
+              subText: bankPurchaseDate ? "Supplier acquisition" : "[?] Missing",
+              state: stepStates[1]
+            },
+            {
+              stepNum: "Step 3",
+              label: "Bank Possession",
+              dateText: possessionDate || "Missing",
+              subText: possessionDate ? (possessionType || "Type not set") : "[?] Missing",
+              state: stepStates[2]
+            },
+            {
+              stepNum: "Step 4",
+              label: "Murabaha Sale",
+              dateText: saleDate || "Missing",
+              subText: saleDate ? "Offer & acceptance" : "[?] Missing",
+              state: stepStates[3]
+            }
+          ],
+          connectors: connectorStates,
+          alerts: alerts
+        };
+      }
+
+      function escapeCsvCell(value) {
+        const rawText = value === null || value === undefined ? "" : String(value);
+        if (/[",\r\n]/.test(rawText)) {
+          return "\"" + rawText.replace(/"/g, "\"\"") + "\"";
+        }
+        return rawText;
+      }
+
+      function buildAuditLogCsv(entries) {
+        const headerRow = [
+          "Timestamp",
+          "Deal Ref",
+          "Rule",
+          "Engine Status",
+          "Reviewer Action",
+          "Reviewer",
+          "Written Reason",
+          "Rule Pack Version"
+        ].map(escapeCsvCell).join(",");
+
+        const bodyRows = entries.map(function (entry) {
+          return [
+            entry.timestamp,
+            entry.dealRef,
+            entry.ruleId,
+            entry.engineStatus,
+            entry.reviewerAction,
+            entry.reviewer,
+            entry.writtenReason,
+            RULE_PACK_VERSION
+          ].map(escapeCsvCell).join(",");
+        });
+
+        return [headerRow].concat(bodyRows).join("\r\n");
+      }
+
+      function createFreshReviewerState() {
+        const stateMap = {};
+        RULE_METADATA.forEach(function (meta) {
+          stateMap[meta.id] = {
+            decision: REVIEW_STATUS.PENDING,
+            reason: "",
+            draftReason: "",
+            pendingAction: "",
+            validationError: "",
+            recordedEngineStatus: "",
+            recordedEngineReason: "",
+            clearedNotice: false
+          };
+        });
+        return stateMap;
+      }
+
+      function evaluateR1(deal) {
+        const bankPurchaseDate = cleanString(deal.bankPurchaseDate);
+        const possessionDate = cleanString(deal.possessionDate);
+        const saleDate = cleanString(deal.saleDate);
+        const possessionType = cleanString(deal.possessionType);
+
+        if (isBlank(bankPurchaseDate) || isBlank(possessionDate) || isBlank(saleDate)) {
+          const missingItems = [];
+          if (isBlank(bankPurchaseDate)) missingItems.push("bank purchase date");
+          if (isBlank(possessionDate)) missingItems.push("possession date");
+          if (isBlank(saleDate)) missingItems.push("sale offer and acceptance date");
+          return {
+            status: STATUS.MISSING,
+            reason: "Missing required date(s): " + missingItems.join(", ") + "."
+          };
+        }
+
+        if (possessionDate > saleDate || bankPurchaseDate > saleDate) {
+          const issues = [];
+          if (bankPurchaseDate > saleDate) {
+            issues.push("bank purchase date (" + bankPurchaseDate + ") is after sale date (" + saleDate + ")");
+          }
+          if (possessionDate > saleDate) {
+            issues.push("possession date (" + possessionDate + ") is after sale date (" + saleDate + ")");
+          }
+          return {
+            status: STATUS.ISSUE,
+            reason: "Sale occurred before ownership or possession: " + issues.join("; ") + "."
+          };
+        }
+
+        if (isBlank(possessionType)) {
+          return {
+            status: STATUS.MISSING,
+            reason: "Possession type (actual or constructive) is not recorded."
+          };
+        }
+
+        if (possessionDate === saleDate || bankPurchaseDate === saleDate) {
+          return {
+            status: STATUS.UNCLEAR,
+            reason: "Bank purchase or possession is on the same date as the sale (" + saleDate + "); intraday timestamp sequence requires confirmation."
+          };
+        }
+
+        if (possessionDate < bankPurchaseDate) {
+          return {
+            status: STATUS.UNCLEAR,
+            reason: "Possession date is earlier than bank purchase date; confirm the dates and basis of possession."
+          };
+        }
+
+        const typeSuffix = possessionType ? " (" + possessionType.toLowerCase() + ")" : "";
+        return {
+          status: STATUS.MET,
+          reason: "Bank purchase (" + bankPurchaseDate + ") and possession" + typeSuffix + " (" + possessionDate + ") both precede the sale date (" + saleDate + ")."
+        };
+      }
+
+      function evaluateR2(deal) {
+        const costRaw = cleanString(deal.costPrice);
+        const profitRaw = cleanString(deal.profitAmount);
+        const saleRaw = cleanString(deal.salePrice);
+        const indexLinked = cleanString(deal.priceIndexLinked);
+
+        if (isBlank(costRaw) || isBlank(profitRaw) || isBlank(saleRaw) || isBlank(indexLinked)) {
+          const missingItems = [];
+          if (isBlank(costRaw)) missingItems.push("cost price");
+          if (isBlank(profitRaw)) missingItems.push("profit amount");
+          if (isBlank(saleRaw)) missingItems.push("sale price");
+          if (isBlank(indexLinked)) missingItems.push("index-linkage status");
+          return {
+            status: STATUS.MISSING,
+            reason: "Missing pricing field(s): " + missingItems.join(", ") + "."
+          };
+        }
+
+        if (indexLinked === "Yes") {
+          return {
+            status: STATUS.ISSUE,
+            reason: "Sale price is linked to an index or later change rather than fixed at signing."
+          };
+        }
+
+        const costNum = Number(costRaw);
+        const profitNum = Number(profitRaw);
+        const saleNum = Number(saleRaw);
+        const expectedSale = costNum + profitNum;
+
+        if (Number.isNaN(costNum) || Number.isNaN(profitNum) || Number.isNaN(saleNum)) {
+          return {
+            status: STATUS.MISSING,
+            reason: "Cost price, profit amount, and sale price must be valid numbers."
+          };
+        }
+
+        if (costNum <= 0 || profitNum < 0 || saleNum <= 0) {
+          return {
+            status: STATUS.UNCLEAR,
+            reason: "Amounts include a zero or negative value; confirm data entry."
+          };
+        }
+
+        if (Math.abs(expectedSale - saleNum) > 0.001) {
+          return {
+            status: STATUS.ISSUE,
+            reason: "Cost (" + formatAmount(costNum) + " AED) plus profit (" + formatAmount(profitNum) + " AED) equals " + formatAmount(expectedSale) + " AED, which does not match sale price (" + formatAmount(saleNum) + " AED)."
+          };
+        }
+
+        if (indexLinked === "Unknown") {
+          return {
+            status: STATUS.UNCLEAR,
+            reason: "Arithmetic reconciles (" + formatAmount(saleNum) + " AED), but whether price is linked to an index or later change is unknown."
+          };
+        }
+
+        return {
+          status: STATUS.MET,
+          reason: "Fixed sale price of " + formatAmount(saleNum) + " AED equals cost (" + formatAmount(costNum) + " AED) plus profit (" + formatAmount(profitNum) + " AED), with no index linkage."
+        };
+      }
+
+      function evaluateR3(deal) {
+        const priorContract = cleanString(deal.priorContract);
+        const clientAccepted = cleanString(deal.clientAcceptedToSupplier);
+        const terminationDate = cleanString(deal.terminationDate);
+        const bankPurchaseDate = cleanString(deal.bankPurchaseDate);
+
+        if (priorContract === "Existed and live" || priorContract === "Assigned to bank" || clientAccepted === "Yes") {
+          const issues = [];
+          if (priorContract === "Existed and live") {
+            issues.push("a live customer-supplier contract existed when the bank bought");
+          }
+          if (priorContract === "Assigned to bank") {
+            issues.push("the bank relies on assignment of a prior customer-supplier contract");
+          }
+          if (clientAccepted === "Yes") {
+            issues.push("customer acceptance went to the supplier before bank purchase");
+          }
+          return {
+            status: STATUS.ISSUE,
+            reason: "Prior arrangement issue: " + issues.join("; ") + "."
+          };
+        }
+
+        if (isBlank(priorContract) || isBlank(clientAccepted)) {
+          const missingItems = [];
+          if (isBlank(priorContract)) missingItems.push("prior client and supplier contract status");
+          if (isBlank(clientAccepted)) missingItems.push("prior client acceptance to supplier status");
+          return {
+            status: STATUS.MISSING,
+            reason: "Missing required input(s): " + missingItems.join(", ") + "."
+          };
+        }
+
+        if (priorContract === "Existed and terminated" && isBlank(terminationDate)) {
+          return {
+            status: STATUS.MISSING,
+            reason: "Prior contract is marked terminated, but termination date is missing."
+          };
+        }
+
+        if (priorContract === "Existed and terminated" && isBlank(bankPurchaseDate)) {
+          return {
+            status: STATUS.MISSING,
+            reason: "Prior contract is marked terminated, but bank purchase date is missing to confirm sequence."
+          };
+        }
+
+        if (priorContract === "Existed and terminated" && terminationDate > bankPurchaseDate) {
+          return {
+            status: STATUS.ISSUE,
+            reason: "Prior contract termination date (" + terminationDate + ") is after bank purchase date (" + bankPurchaseDate + ")."
+          };
+        }
+
+        if (priorContract === "Existed and terminated" && terminationDate === bankPurchaseDate) {
+          return {
+            status: STATUS.UNCLEAR,
+            reason: "Prior contract termination and bank purchase share the same date (" + terminationDate + "); exact timing must be verified."
+          };
+        }
+
+        if (priorContract === "Unknown" || clientAccepted === "Unknown") {
+          return {
+            status: STATUS.UNCLEAR,
+            reason: "Prior contract history or customer acceptance to supplier is marked unknown."
+          };
+        }
+
+        if (priorContract === "Existed and terminated") {
+          return {
+            status: STATUS.MET,
+            reason: "Prior customer-supplier contract was terminated (" + terminationDate + ") before bank purchase (" + bankPurchaseDate + "), with no prior client acceptance to supplier."
+          };
+        }
+
+        return {
+          status: STATUS.MET,
+          reason: "No prior customer-supplier contract existed and customer did not accept to the supplier before bank purchase."
+        };
+      }
+
+      function evaluateR4(deal) {
+        const saleSeparate = cleanString(deal.saleContractSeparate);
+        const promiseDate = cleanString(deal.promiseDate);
+        const saleDate = cleanString(deal.saleDate);
+
+        if (saleSeparate === "No") {
+          return {
+            status: STATUS.ISSUE,
+            reason: "Sale contract is not separate from the promise."
+          };
+        }
+
+        if (!isBlank(promiseDate) && !isBlank(saleDate) && saleDate < promiseDate) {
+          return {
+            status: STATUS.ISSUE,
+            reason: "Sale offer and acceptance date (" + saleDate + ") precedes the promise date (" + promiseDate + ")."
+          };
+        }
+
+        if (isBlank(saleSeparate) || isBlank(promiseDate) || isBlank(saleDate)) {
+          const missingItems = [];
+          if (isBlank(saleSeparate)) missingItems.push("whether sale contract is separate from promise");
+          if (isBlank(promiseDate)) missingItems.push("promise date");
+          if (isBlank(saleDate)) missingItems.push("sale offer and acceptance date");
+          return {
+            status: STATUS.MISSING,
+            reason: "Missing required field(s): " + missingItems.join(", ") + "."
+          };
+        }
+
+        if (saleSeparate === "Unknown") {
+          return {
+            status: STATUS.UNCLEAR,
+            reason: "Sale date (" + saleDate + ") is on or after promise date (" + promiseDate + "), but separation of the sale contract is unknown."
+          };
+        }
+
+        return {
+          status: STATUS.MET,
+          reason: "Separate sale contract executed on " + saleDate + ", on or after the promise date (" + promiseDate + ")."
+        };
+      }
+
+      function evaluateR5(deal) {
+        const essentialTerms = cleanString(deal.promiseEssentialTerms);
+
+        if (isBlank(essentialTerms)) {
+          return {
+            status: STATUS.MISSING,
+            reason: "Whether the promise states the essential terms has not been recorded."
+          };
+        }
+        if (essentialTerms === "No") {
+          return {
+            status: STATUS.ISSUE,
+            reason: "Promise does not state the required essential terms (asset, price basis, period)."
+          };
+        }
+        if (essentialTerms === "Unknown") {
+          return {
+            status: STATUS.UNCLEAR,
+            reason: "Presence of essential terms in the promise document is marked unknown."
+          };
+        }
+        return {
+          status: STATUS.MET,
+          reason: "Promise states the essential terms (asset, price basis, and period)."
+        };
+      }
+
+      function evaluateR6(deal) {
+        const breachType = cleanString(deal.breachCompensation);
+
+        if (isBlank(breachType)) {
+          return {
+            status: STATUS.MISSING,
+            reason: "Breach compensation term has not been recorded."
+          };
+        }
+
+        const prohibitedTypes = [
+          "Fixed amount",
+          "Percentage of price",
+          "Index or formula",
+          "Includes cost of funds or lost profit"
+        ];
+
+        if (prohibitedTypes.indexOf(breachType) !== -1) {
+          return {
+            status: STATUS.ISSUE,
+            reason: "Breach compensation is set to '" + breachType + "', which exceeds direct actual damage."
+          };
+        }
+
+        if (breachType === "Unknown") {
+          return {
+            status: STATUS.UNCLEAR,
+            reason: "Breach compensation clause in the promise document is marked unknown."
+          };
+        }
+
+        return {
+          status: STATUS.MET,
+          reason: "Breach compensation is limited to '" + breachType + "'."
+        };
+      }
+
+      function evaluateR7(deal) {
+        const feeRaw = cleanString(deal.promiseFee);
+
+        if (isBlank(feeRaw)) {
+          return {
+            status: STATUS.MISSING,
+            reason: "Promise fee amount has not been recorded."
+          };
+        }
+
+        const feeNum = Number(feeRaw);
+        if (Number.isNaN(feeNum)) {
+          return {
+            status: STATUS.MISSING,
+            reason: "Promise fee must be a valid number."
+          };
+        }
+
+        if (feeNum > 0) {
+          return {
+            status: STATUS.ISSUE,
+            reason: "A promise fee of " + formatAmount(feeNum) + " AED is charged for the promise itself."
+          };
+        }
+
+        if (feeNum < 0) {
+          return {
+            status: STATUS.UNCLEAR,
+            reason: "Promise fee is negative (" + formatAmount(feeNum) + " AED); confirm data entry."
+          };
+        }
+
+        return {
+          status: STATUS.MET,
+          reason: "No fee is charged for the promise (0 AED)."
+        };
+      }
+
+      function evaluateR8(deal) {
+        const lateTerm = cleanString(deal.latePaymentTerm);
+
+        if (isBlank(lateTerm)) {
+          return {
+            status: STATUS.MISSING,
+            reason: "Late payment contract term has not been recorded."
+          };
+        }
+
+        if (lateTerm === "Added to debt") {
+          return {
+            status: STATUS.ISSUE,
+            reason: "Late payment charge is added to the debt balance."
+          };
+        }
+
+        if (lateTerm === "Unknown") {
+          return {
+            status: STATUS.UNCLEAR,
+            reason: "Late payment clause is marked unknown."
+          };
+        }
+
+        return {
+          status: STATUS.MET,
+          reason: "Late payment term is '" + lateTerm + "' and does not increase the debt."
+        };
+      }
+
+      function evaluateR9(deal) {
+        const boughtFromClient = cleanString(deal.boughtFromClientOrAffiliate);
+
+        if (isBlank(boughtFromClient)) {
+          return {
+            status: STATUS.MISSING,
+            reason: "Whether the asset is bought from the client or an affiliate has not been recorded."
+          };
+        }
+
+        if (boughtFromClient === "Yes") {
+          return {
+            status: STATUS.ISSUE,
+            reason: "Asset is sourced from the customer or a party controlled by the customer."
+          };
+        }
+
+        if (boughtFromClient === "Unknown") {
+          return {
+            status: STATUS.UNCLEAR,
+            reason: "Ownership link between the supplier and the customer is marked unknown."
+          };
+        }
+
+        return {
+          status: STATUS.MET,
+          reason: "Asset is purchased from an independent third-party supplier."
+        };
+      }
+
+      const EVALUATORS = {
+        R1: evaluateR1,
+        R2: evaluateR2,
+        R3: evaluateR3,
+        R4: evaluateR4,
+        R5: evaluateR5,
+        R6: evaluateR6,
+        R7: evaluateR7,
+        R8: evaluateR8,
+        R9: evaluateR9
+      };
+
+      function evaluateDeal(deal) {
+        const results = RULE_METADATA.map(function (meta) {
+          const outcome = EVALUATORS[meta.id](deal);
+          return {
+            id: meta.id,
+            articles: meta.articles,
+            tag: meta.tag,
+            scholarToConfirm: meta.tag === "Scholar to confirm",
+            plainRule: meta.plainRule,
+            evidence: meta.evidence,
+            status: outcome.status,
+            reason: outcome.reason
+          };
+        });
+
+        const counts = {
+          met: 0,
+          issue: 0,
+          missing: 0,
+          unclear: 0
+        };
+
+        results.forEach(function (item) {
+          if (item.status === STATUS.MET) counts.met += 1;
+          else if (item.status === STATUS.ISSUE) counts.issue += 1;
+          else if (item.status === STATUS.MISSING) counts.missing += 1;
+          else if (item.status === STATUS.UNCLEAR) counts.unclear += 1;
+        });
+
+        const itemsToResolve = counts.issue + counts.missing + counts.unclear;
+
+        return {
+          results: results,
+          counts: counts,
+          itemsToResolve: itemsToResolve
+        };
+      }
+
+      function buildExportReport(deal, evaluation, reviewerStateMap, auditEntries) {
+        const checkTimestamp = new Date().toISOString();
+        return {
+          disclaimer: DISCLAIMER_TEXT,
+          generatedAt: checkTimestamp,
+          checkTimestamp: checkTimestamp,
+          rulePackVersion: RULE_PACK_VERSION,
+          sourceCopy: "Unofficial mirror",
+          arabicTextVerification: "Not verified",
+          lastLegalOrScholarReview: "None",
+          deal: Object.assign({}, deal),
+          summary: {
+            itemsToResolve: evaluation.itemsToResolve,
+            met: evaluation.counts.met,
+            issueFound: evaluation.counts.issue,
+            missingEvidence: evaluation.counts.missing,
+            unclear: evaluation.counts.unclear
+          },
+          rules: evaluation.results.map(function (ruleResult) {
+            const reviewRecord = reviewerStateMap[ruleResult.id] || {
+              decision: REVIEW_STATUS.PENDING,
+              reason: ""
+            };
+            return {
+              id: ruleResult.id,
+              articles: ruleResult.articles,
+              scholarToConfirm: ruleResult.scholarToConfirm,
+              plainRule: ruleResult.plainRule,
+              status: ruleResult.status,
+              reason: ruleResult.reason,
+              evidence: ruleResult.evidence,
+              reviewerDecision: reviewRecord.decision,
+              reviewerReason: reviewRecord.reason
+            };
+          }),
+          auditLog: auditEntries.map(function (entry) {
+            return {
+              timestamp: entry.timestamp,
+              dealRef: entry.dealRef,
+              ruleId: entry.ruleId,
+              engineStatus: entry.engineStatus,
+              reviewerAction: entry.reviewerAction,
+              reviewer: entry.reviewer,
+              writtenReason: entry.writtenReason
+            };
+          })
+        };
+      }
+
+      const VERIFICATION_CASES = [
+        {
+          key: "dealA",
+          label: "Deal A: Clean file",
+          data: DEAL_A,
+          expected: {
+            R1: STATUS.MET,
+            R2: STATUS.MET,
+            R3: STATUS.MET,
+            R4: STATUS.MET,
+            R5: STATUS.MET,
+            R6: STATUS.MET,
+            R7: STATUS.MET,
+            R8: STATUS.MET,
+            R9: STATUS.MET
+          },
+          expectedResolve: 0
+        },
+        {
+          key: "dealB",
+          label: "Deal B: Sold before possession",
+          data: DEAL_B,
+          expected: {
+            R1: STATUS.ISSUE,
+            R2: STATUS.MET,
+            R3: STATUS.MET,
+            R4: STATUS.MET,
+            R5: STATUS.MET,
+            R6: STATUS.MET,
+            R7: STATUS.MET,
+            R8: STATUS.MET,
+            R9: STATUS.MET
+          },
+          expectedResolve: 1
+        },
+        {
+          key: "dealC",
+          label: "Deal C: Prohibited terms",
+          data: DEAL_C,
+          expected: {
+            R1: STATUS.MET,
+            R2: STATUS.ISSUE,
+            R3: STATUS.ISSUE,
+            R4: STATUS.MET,
+            R5: STATUS.MET,
+            R6: STATUS.ISSUE,
+            R7: STATUS.ISSUE,
+            R8: STATUS.ISSUE,
+            R9: STATUS.MET
+          },
+          expectedResolve: 5
+        },
+        {
+          key: "dealD",
+          label: "Deal D: Incomplete file",
+          data: DEAL_D,
+          expected: {
+            R1: STATUS.MISSING,
+            R2: STATUS.MET,
+            R3: STATUS.UNCLEAR,
+            R4: STATUS.MET,
+            R5: STATUS.MET,
+            R6: STATUS.UNCLEAR,
+            R7: STATUS.MISSING,
+            R8: STATUS.UNCLEAR,
+            R9: STATUS.MET
+          },
+          expectedResolve: 5
+        },
+        {
+          key: "blank",
+          label: "Blank Form",
+          data: BLANK_DEAL,
+          expected: {
+            R1: STATUS.MISSING,
+            R2: STATUS.MISSING,
+            R3: STATUS.MISSING,
+            R4: STATUS.MISSING,
+            R5: STATUS.MISSING,
+            R6: STATUS.MISSING,
+            R7: STATUS.MISSING,
+            R8: STATUS.MISSING,
+            R9: STATUS.MISSING
+          },
+          expectedResolve: 9
+        },
+        {
+          key: "possessionBeforePurchase",
+          label: "Edge: Possession before purchase",
+          data: Object.assign({}, DEAL_A, {
+            possessionDate: "2026-03-05"
+          }),
+          expected: {
+            R1: STATUS.UNCLEAR,
+            R2: STATUS.MET,
+            R3: STATUS.MET,
+            R4: STATUS.MET,
+            R5: STATUS.MET,
+            R6: STATUS.MET,
+            R7: STATUS.MET,
+            R8: STATUS.MET,
+            R9: STATUS.MET
+          },
+          expectedResolve: 1
+        },
+        {
+          key: "missingPossessionType",
+          label: "Edge: Possession type blank",
+          data: Object.assign({}, DEAL_A, {
+            possessionType: ""
+          }),
+          expected: {
+            R1: STATUS.MISSING,
+            R2: STATUS.MET,
+            R3: STATUS.MET,
+            R4: STATUS.MET,
+            R5: STATUS.MET,
+            R6: STATUS.MET,
+            R7: STATUS.MET,
+            R8: STATUS.MET,
+            R9: STATUS.MET
+          },
+          expectedResolve: 1
+        },
+        {
+          key: "negativeAmounts",
+          label: "Edge: Negative pricing amounts",
+          data: Object.assign({}, DEAL_A, {
+            costPrice: -100000,
+            profitAmount: -10000,
+            salePrice: -110000
+          }),
+          expected: {
+            R1: STATUS.MET,
+            R2: STATUS.UNCLEAR,
+            R3: STATUS.MET,
+            R4: STATUS.MET,
+            R5: STATUS.MET,
+            R6: STATUS.MET,
+            R7: STATUS.MET,
+            R8: STATUS.MET,
+            R9: STATUS.MET
+          },
+          expectedResolve: 1
+        }
+      ];
+
+      function runVerificationSuite() {
+        return VERIFICATION_CASES.map(function (testCase) {
+          const evaluation = evaluateDeal(testCase.data);
+          const actualByRule = {};
+          let matched = evaluation.itemsToResolve === testCase.expectedResolve;
+
+          evaluation.results.forEach(function (ruleResult) {
+            actualByRule[ruleResult.id] = ruleResult.status;
+            if (ruleResult.status !== testCase.expected[ruleResult.id]) {
+              matched = false;
+            }
+          });
+
+          return {
+            key: testCase.key,
+            label: testCase.label,
+            actualByRule: actualByRule,
+            expectedByRule: testCase.expected,
+            actualResolve: evaluation.itemsToResolve,
+            expectedResolve: testCase.expectedResolve,
+            matched: matched
+          };
+        });
+      }
+
+      if (typeof document === "undefined") {
+        return;
+      }
+
+      let activeView = "home";
+      let activeFilter = "all";
+      let ruleCardOpenState = {};
+      let reviewerState = createFreshReviewerState();
+      let lastDealIdentity = null;
+      let auditLog = [];
+      const feedbackTimers = {};
+
+      const navButtons = Array.prototype.slice.call(document.querySelectorAll(".nav-btn"));
+      const viewSections = Array.prototype.slice.call(document.querySelectorAll(".view-section"));
+      const navTargetButtons = Array.prototype.slice.call(document.querySelectorAll("[data-nav-target]"));
+
+      const homeCountdownNumber = document.getElementById("homeCountdownNumber");
+      const homeCountdownAsOf = document.getElementById("homeCountdownAsOf");
+      const rulesSearchInput = document.getElementById("rulesSearchInput");
+      const rulesSearchCount = document.getElementById("rulesSearchCount");
+      const rulesLibraryTableBody = document.getElementById("rulesLibraryTableBody");
+      const sampleInputJsonCode = document.getElementById("sampleInputJsonCode");
+      const sampleOutputJsonCode = document.getElementById("sampleOutputJsonCode");
+      const copySampleInputBtn = document.getElementById("copySampleInputBtn");
+      const copySampleInputFeedback = document.getElementById("copySampleInputFeedback");
+      const copySampleOutputBtn = document.getElementById("copySampleOutputBtn");
+      const copySampleOutputFeedback = document.getElementById("copySampleOutputFeedback");
+
+      const sampleSelect = document.getElementById("sampleDealSelect");
+      const dealForm = document.getElementById("dealForm");
+      const runCheckBtn = document.getElementById("runCheckBtn");
+      const dealPackDocumentsGrid = document.getElementById("dealPackDocumentsGrid");
+      const sequenceStatusBadge = document.getElementById("sequenceStatusBadge");
+      const sequenceTrack = document.getElementById("sequenceTrack");
+      const sequenceAlerts = document.getElementById("sequenceAlerts");
+      const printReportBtn = document.getElementById("printReportBtn");
+      const copyJsonBtn = document.getElementById("copyJsonBtn");
+      const copyJsonFeedback = document.getElementById("copyJsonFeedback");
+      const reviewerNameInput = document.getElementById("reviewerNameInput");
+      const dealMetaLine = document.getElementById("dealMetaLine");
+      const itemsToResolveCount = document.getElementById("itemsToResolveCount");
+      const statusCountsStrip = document.getElementById("statusCountsStrip");
+      const rulesOutput = document.getElementById("rulesOutput");
+      const readinessSummaryTableBody = document.getElementById("readinessSummaryTableBody");
+      const auditLogEmptyState = document.getElementById("auditLogEmptyState");
+      const auditLogTableWrap = document.getElementById("auditLogTableWrap");
+      const auditLogTableBody = document.getElementById("auditLogTableBody");
+      const downloadCsvBtn = document.getElementById("downloadCsvBtn");
+      const clearLogBtn = document.getElementById("clearLogBtn");
+      const auditLogFeedback = document.getElementById("auditLogFeedback");
+      const filterButtons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
+      const expandAllRulesBtn = document.getElementById("expandAllRulesBtn");
+      const collapseAllRulesBtn = document.getElementById("collapseAllRulesBtn");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const verificationDetails = document.getElementById("verificationDetails");
+      const summaryCaret = document.getElementById("summaryCaret");
+      const verificationBadge = document.getElementById("verificationBadge");
+      const verificationTableBody = document.getElementById("verificationTableBody");
+      const rerunTestsBtn = document.getElementById("rerunTestsBtn");
+
+      const printDealRef = document.getElementById("printDealRef");
+      const printTimestamp = document.getElementById("printTimestamp");
+      const printCustomerName = document.getElementById("printCustomerName");
+      const printSupplierName = document.getElementById("printSupplierName");
+      const printAssetDesc = document.getElementById("printAssetDesc");
+      const printReviewerName = document.getElementById("printReviewerName");
+      const printItemsToResolve = document.getElementById("printItemsToResolve");
+      const printStatusCounts = document.getElementById("printStatusCounts");
+      const printRulePackVersion = document.getElementById("printRulePackVersion");
+      const printSourceCopy = document.getElementById("printSourceCopy");
+      const printArabicVerification = document.getElementById("printArabicVerification");
+      const printLastReview = document.getElementById("printLastReview");
+      const printUnresolvedWrap = document.getElementById("printUnresolvedWrap");
+      const printUnresolvedList = document.getElementById("printUnresolvedList");
+      const rulesPackVersion = document.getElementById("rulesPackVersion");
+
+      function switchView(viewKey) {
+        const targetId = "view-" + viewKey;
+        const targetExists = viewSections.some(function (section) {
+          return section.id === targetId;
+        });
+        if (!targetExists) {
+          return;
+        }
+        activeView = viewKey;
+        viewSections.forEach(function (section) {
+          section.hidden = section.id !== targetId;
+        });
+        navButtons.forEach(function (button) {
+          const isCurrent = button.getAttribute("data-view") === viewKey;
+          if (isCurrent) {
+            button.setAttribute("aria-current", "page");
+          } else {
+            button.removeAttribute("aria-current");
+          }
+        });
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      function renderHomeCountdown() {
+        const now = new Date();
+        const daysLeft = computeDaysRemaining(now);
+        if (daysLeft > 0) {
+          homeCountdownNumber.textContent = daysLeft + " days remaining";
+        } else if (daysLeft === 0) {
+          homeCountdownNumber.textContent = "0 days remaining";
+        } else {
+          homeCountdownNumber.textContent = Math.abs(daysLeft) + " days past reported date";
+        }
+        const isoDay = now.getFullYear() + "-" +
+          String(now.getMonth() + 1).padStart(2, "0") + "-" +
+          String(now.getDate()).padStart(2, "0");
+        homeCountdownAsOf.textContent = "Calculated from local system date: " + isoDay + " to 2027-09-14";
+      }
+
+      function renderRulesLibrary(searchQuery) {
+        const query = cleanString(searchQuery).toLowerCase();
+        const matchingRules = RULE_METADATA.filter(function (meta) {
+          if (!query) return true;
+          const haystack = [
+            meta.id,
+            meta.articles,
+            meta.plainRule,
+            meta.evidence,
+            meta.verificationLabel,
+            meta.verificationNote
+          ].join(" ").toLowerCase();
+          return haystack.indexOf(query) !== -1;
+        });
+
+        rulesSearchCount.textContent = "Showing " + matchingRules.length + " of " + RULE_METADATA.length + " rules";
+        rulesLibraryTableBody.innerHTML = "";
+
+        if (matchingRules.length === 0) {
+          const emptyRow = document.createElement("tr");
+          const emptyCell = document.createElement("td");
+          emptyCell.colSpan = 5;
+          emptyCell.textContent = "No rules match your search filter.";
+          emptyRow.appendChild(emptyCell);
+          rulesLibraryTableBody.appendChild(emptyRow);
+          return;
+        }
+
+        matchingRules.forEach(function (meta) {
+          const row = document.createElement("tr");
+
+          const idCell = document.createElement("th");
+          idCell.scope = "row";
+          idCell.className = "mono-cell";
+          idCell.textContent = meta.id;
+          row.appendChild(idCell);
+
+          const articleCell = document.createElement("td");
+          articleCell.className = "mono-cell";
+          articleCell.textContent = meta.articles;
+          row.appendChild(articleCell);
+
+          const wordingCell = document.createElement("td");
+          wordingCell.textContent = meta.plainRule;
+          row.appendChild(wordingCell);
+
+          const evidenceCell = document.createElement("td");
+          evidenceCell.textContent = meta.evidence;
+          row.appendChild(evidenceCell);
+
+          const verificationCell = document.createElement("td");
+          const symbol = STATUS_SYMBOL[meta.verificationBadgeType] || "[~]";
+          const badge = document.createElement("span");
+          badge.className = "compact-badge";
+          badge.setAttribute("data-status", meta.verificationBadgeType);
+          badge.textContent = symbol + " " + meta.verificationLabel;
+          verificationCell.appendChild(badge);
+
+          const noteSpan = document.createElement("span");
+          noteSpan.className = "cell-subnote";
+          noteSpan.textContent = meta.verificationNote;
+          verificationCell.appendChild(noteSpan);
+
+          row.appendChild(verificationCell);
+          rulesLibraryTableBody.appendChild(row);
+        });
+      }
+
+      function renderIntegrationSamples() {
+        sampleInputJsonCode.textContent = JSON.stringify(SAMPLE_INTEGRATION_INPUT, null, 2);
+        sampleOutputJsonCode.textContent = JSON.stringify(SAMPLE_INTEGRATION_OUTPUT, null, 2);
+      }
+
+      function expandRuleList(rulesText) {
+        const ruleIds = [];
+        String(rulesText || "").split(",").forEach(function (segment) {
+          const trimmed = segment.trim();
+          const rangeMatch = trimmed.match(/^R(\d+)\s*[–-]\s*R(\d+)$/);
+          if (rangeMatch) {
+            const startNum = Number(rangeMatch[1]);
+            const endNum = Number(rangeMatch[2]);
+            for (let num = startNum; num <= endNum; num += 1) {
+              ruleIds.push("R" + num);
+            }
+          } else if (/^R\d+$/.test(trimmed)) {
+            ruleIds.push(trimmed);
+          }
+        });
+        return ruleIds;
+      }
+
+      function renderDealPackDocuments(deal, ruleResults) {
+        const docs = evaluateDealPackDocuments(deal);
+        const statusByRuleId = {};
+        if (Array.isArray(ruleResults)) {
+          ruleResults.forEach(function (ruleResult) {
+            statusByRuleId[ruleResult.id] = ruleResult.status;
+          });
+        }
+        dealPackDocumentsGrid.innerHTML = "";
+
+        docs.forEach(function (docItem) {
+          const tile = document.createElement("div");
+          tile.className = "doc-tile";
+          tile.setAttribute("data-doc-state", docItem.state);
+
+          const topRow = document.createElement("div");
+          topRow.className = "doc-tile-top";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "doc-tile-name";
+          nameSpan.textContent = docItem.name;
+
+          const stateBadge = document.createElement("span");
+          stateBadge.className = "compact-badge";
+          stateBadge.setAttribute("data-doc-state", docItem.state);
+          if (docItem.state === "Recorded") {
+            stateBadge.textContent = "Present";
+          } else {
+            stateBadge.textContent = (DOC_STATUS_SYMBOL[docItem.state] || "[?]") + " " + docItem.state;
+          }
+
+          topRow.appendChild(nameSpan);
+          topRow.appendChild(stateBadge);
+
+          const rulesSpan = document.createElement("span");
+          rulesSpan.className = "doc-tile-rules";
+          rulesSpan.textContent = "Rules: " + docItem.rules;
+
+          tile.appendChild(topRow);
+          tile.appendChild(rulesSpan);
+
+          if (docItem.state === "Recorded") {
+            const issueRuleIds = expandRuleList(docItem.rules).filter(function (ruleId) {
+              return statusByRuleId[ruleId] === STATUS.ISSUE;
+            });
+            if (issueRuleIds.length > 0) {
+              const checkSpan = document.createElement("span");
+              checkSpan.className = "doc-tile-check";
+              checkSpan.textContent = "[!] Check " + issueRuleIds.join(", ");
+              tile.appendChild(checkSpan);
+            }
+          }
+
+          dealPackDocumentsGrid.appendChild(tile);
+        });
+      }
+
+      function renderSequenceVisualizer(deal) {
+        const seq = evaluateChronologicalSequence(deal);
+
+        sequenceStatusBadge.setAttribute("data-status", seq.overallStatus);
+        sequenceStatusBadge.innerHTML = "";
+        const symSpan = document.createElement("span");
+        symSpan.className = "status-symbol";
+        symSpan.setAttribute("aria-hidden", "true");
+        symSpan.textContent = STATUS_SYMBOL[seq.overallStatus] || "[?]";
+        const lblSpan = document.createElement("span");
+        lblSpan.textContent = seq.overallLabel;
+        sequenceStatusBadge.appendChild(symSpan);
+        sequenceStatusBadge.appendChild(lblSpan);
+
+        sequenceTrack.innerHTML = "";
+        seq.steps.forEach(function (stepInfo, stepIndex) {
+          const stepNode = document.createElement("div");
+          stepNode.className = "seq-step";
+          stepNode.setAttribute("data-seq-state", stepInfo.state);
+
+          const numSpan = document.createElement("span");
+          numSpan.className = "seq-step-num";
+          numSpan.textContent = stepInfo.stepNum;
+
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "seq-step-label";
+          labelSpan.textContent = stepInfo.label;
+
+          const dateSpan = document.createElement("span");
+          dateSpan.className = "seq-step-date";
+          dateSpan.textContent = stepInfo.dateText;
+
+          const subSpan = document.createElement("span");
+          subSpan.className = "seq-step-sub";
+          subSpan.textContent = stepInfo.subText;
+
+          stepNode.appendChild(numSpan);
+          stepNode.appendChild(labelSpan);
+          stepNode.appendChild(dateSpan);
+          stepNode.appendChild(subSpan);
+          sequenceTrack.appendChild(stepNode);
+
+          if (stepIndex < seq.connectors.length) {
+            const connState = seq.connectors[stepIndex];
+            const connNode = document.createElement("div");
+            connNode.className = "seq-connector";
+            connNode.setAttribute("data-seq-state", connState);
+            connNode.setAttribute("aria-hidden", "true");
+            connNode.textContent = connState === STATUS.ISSUE ? "[!]" : "->";
+            sequenceTrack.appendChild(connNode);
+          }
+        });
+
+        sequenceAlerts.innerHTML = "";
+        seq.alerts.forEach(function (alertItem) {
+          const alertBar = document.createElement("div");
+          alertBar.className = "sequence-alert-bar";
+          alertBar.setAttribute("data-seq-state", alertItem.state);
+          alertBar.textContent = alertItem.text;
+          sequenceAlerts.appendChild(alertBar);
+        });
+      }
+
+      function readFormData() {
+        const deal = {};
+        FORM_FIELDS.forEach(function (fieldName) {
+          const inputElement = document.getElementById(fieldName);
+          deal[fieldName] = inputElement ? inputElement.value : "";
+        });
+        return deal;
+      }
+
+      function populateForm(dealData) {
+        FORM_FIELDS.forEach(function (fieldName) {
+          const inputElement = document.getElementById(fieldName);
+          if (!inputElement) return;
+          const fieldValue = dealData[fieldName];
+          inputElement.value = fieldValue === null || fieldValue === undefined ? "" : String(fieldValue);
+        });
+      }
+
+      function getCurrentReviewerName() {
+        const rawReviewer = cleanString(reviewerNameInput.value);
+        return rawReviewer || "Compliance Reviewer";
+      }
+
+      function createStatusBadge(status, labelOverride) {
+        const badge = document.createElement("span");
+        badge.className = "status-badge";
+        badge.setAttribute("data-status", status);
+
+        const symbolSpan = document.createElement("span");
+        symbolSpan.className = "status-symbol";
+        symbolSpan.setAttribute("aria-hidden", "true");
+        symbolSpan.textContent = STATUS_SYMBOL[status] || "[?]";
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = labelOverride || status;
+
+        badge.appendChild(symbolSpan);
+        badge.appendChild(textSpan);
+        return badge;
+      }
+
+      function createReviewBadge(reviewStatus) {
+        const badge = document.createElement("span");
+        badge.className = "status-badge";
+        badge.setAttribute("data-review", reviewStatus);
+
+        const symbolSpan = document.createElement("span");
+        symbolSpan.className = "status-symbol";
+        symbolSpan.setAttribute("aria-hidden", "true");
+        symbolSpan.textContent = REVIEW_SYMBOL[reviewStatus] || "[—]";
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = reviewStatus;
+
+        badge.appendChild(symbolSpan);
+        badge.appendChild(textSpan);
+        return badge;
+      }
+
+      function createCompactStatusBadge(status) {
+        const badge = document.createElement("span");
+        badge.className = "compact-badge";
+        badge.setAttribute("data-status", status);
+        badge.textContent = (STATUS_SYMBOL[status] || "[?]") + " " + status;
+        return badge;
+      }
+
+      function createCompactReviewBadge(reviewStatus) {
+        const badge = document.createElement("span");
+        badge.className = "compact-badge";
+        badge.setAttribute("data-review", reviewStatus);
+        badge.textContent = (REVIEW_SYMBOL[reviewStatus] || "[—]") + " " + reviewStatus;
+        return badge;
+      }
+
+      function showTemporaryMessage(element, message, timerKey) {
+        element.textContent = message;
+        if (feedbackTimers[timerKey]) {
+          window.clearTimeout(feedbackTimers[timerKey]);
+        }
+        feedbackTimers[timerKey] = window.setTimeout(function () {
+          element.textContent = "";
+        }, 3000);
+      }
+
+      function updatePrintHeader(deal, evaluation) {
+        printDealRef.textContent = cleanString(deal.dealRef) || "Not entered";
+        printCustomerName.textContent = cleanString(deal.customerName) || "Not entered";
+        printAssetDesc.textContent = cleanString(deal.assetDesc) || "Not entered";
+        printSupplierName.textContent = cleanString(deal.supplierName) || "Not entered";
+        printReviewerName.textContent = getCurrentReviewerName();
+        printTimestamp.textContent = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
+        printRulePackVersion.textContent = RULE_PACK_VERSION;
+        printSourceCopy.textContent = "Unofficial mirror";
+        printArabicVerification.textContent = "Not verified";
+        printLastReview.textContent = "None";
+        printItemsToResolve.textContent = String(evaluation.itemsToResolve);
+
+        printStatusCounts.textContent =
+          "[!] Issue found: " + evaluation.counts.issue +
+          "   |   [?] Missing evidence: " + evaluation.counts.missing +
+          "   |   [~] Unclear: " + evaluation.counts.unclear +
+          "   |   [✓] Met: " + evaluation.counts.met;
+
+        const unresolvedResults = evaluation.results.filter(function (ruleResult) {
+          return ruleResult.status !== STATUS.MET;
+        });
+        printUnresolvedList.innerHTML = "";
+        if (unresolvedResults.length > 0) {
+          printUnresolvedWrap.hidden = false;
+          unresolvedResults.forEach(function (ruleResult) {
+            const itemLi = document.createElement("li");
+            const idStrong = document.createElement("strong");
+            idStrong.textContent = ruleResult.id;
+            itemLi.appendChild(idStrong);
+            itemLi.appendChild(document.createTextNode(" — " + (STATUS_SYMBOL[ruleResult.status] || "[?]") + " " + ruleResult.status + " — " + ruleResult.reason));
+            printUnresolvedList.appendChild(itemLi);
+          });
+        } else {
+          printUnresolvedWrap.hidden = true;
+        }
+      }
+
+      function getDealIdentity(deal) {
+        return {
+          dealRef: cleanString(deal.dealRef),
+          customerName: cleanString(deal.customerName),
+          supplierName: cleanString(deal.supplierName),
+          assetDesc: cleanString(deal.assetDesc)
+        };
+      }
+
+      function hasDealIdentityChanged(previousIdentity, currentIdentity) {
+        if (!previousIdentity) {
+          return false;
+        }
+        return (
+          previousIdentity.dealRef !== currentIdentity.dealRef ||
+          previousIdentity.customerName !== currentIdentity.customerName ||
+          previousIdentity.supplierName !== currentIdentity.supplierName ||
+          previousIdentity.assetDesc !== currentIdentity.assetDesc
+        );
+      }
+
+      function reconcileReviewerStateWithFacts(deal, evaluation) {
+        const currentIdentity = getDealIdentity(deal);
+        const identityChanged = hasDealIdentityChanged(lastDealIdentity, currentIdentity);
+        let clearedCount = 0;
+
+        evaluation.results.forEach(function (ruleResult) {
+          const entry = reviewerState[ruleResult.id];
+          if (!entry || entry.decision === REVIEW_STATUS.PENDING) {
+            return;
+          }
+          const ruleFactChanged =
+            entry.recordedEngineStatus !== ruleResult.status ||
+            entry.recordedEngineReason !== ruleResult.reason;
+          if (identityChanged || ruleFactChanged) {
+            entry.decision = REVIEW_STATUS.PENDING;
+            entry.reason = "";
+            entry.pendingAction = "";
+            entry.validationError = "";
+            entry.recordedEngineStatus = "";
+            entry.recordedEngineReason = "";
+            entry.clearedNotice = true;
+            clearedCount += 1;
+
+            auditLog.push({
+              timestamp: new Date().toISOString(),
+              dealRef: currentIdentity.dealRef || "(Blank)",
+              ruleId: ruleResult.id,
+              engineStatus: ruleResult.status,
+              reviewerAction: CLEARED_ACTION_LABEL,
+              reviewer: getCurrentReviewerName(),
+              writtenReason: ""
+            });
+          }
+        });
+
+        lastDealIdentity = currentIdentity;
+
+        if (clearedCount > 0) {
+          renderAuditLog();
+        }
+      }
+
+      function recordReviewerDecision(ruleId, targetAction, focusNoteIfInvalid) {
+        syncDraftReviewReasonsFromDom();
+        const stateEntry = reviewerState[ruleId];
+        const writtenReason = cleanString(stateEntry.draftReason);
+
+        if (targetAction === REVIEW_STATUS.OVERRIDDEN && isBlank(writtenReason)) {
+          stateEntry.pendingAction = REVIEW_STATUS.OVERRIDDEN;
+          stateEntry.validationError = OVERRIDE_REQUIRED_MSG;
+          renderEvaluation();
+          if (focusNoteIfInvalid) {
+            const noteInputElement = document.getElementById("review-note-" + ruleId);
+            if (noteInputElement) {
+              noteInputElement.focus();
+            }
+          }
+          return;
+        }
+
+        const deal = readFormData();
+        const evaluation = evaluateDeal(deal);
+        reconcileReviewerStateWithFacts(deal, evaluation);
+
+        const matchedRule = evaluation.results.filter(function (item) {
+          return item.id === ruleId;
+        })[0];
+        const currentEngineStatus = matchedRule ? matchedRule.status : "";
+        const currentEngineReason = matchedRule ? matchedRule.reason : "";
+
+        const isDuplicateDecision =
+          stateEntry.decision === targetAction &&
+          stateEntry.reason === writtenReason &&
+          stateEntry.recordedEngineStatus === currentEngineStatus;
+
+        stateEntry.decision = targetAction;
+        stateEntry.reason = writtenReason;
+        stateEntry.pendingAction = "";
+        stateEntry.validationError = "";
+        stateEntry.recordedEngineStatus = currentEngineStatus;
+        stateEntry.recordedEngineReason = currentEngineReason;
+        stateEntry.clearedNotice = false;
+
+        if (!isDuplicateDecision) {
+          auditLog.push({
+            timestamp: new Date().toISOString(),
+            dealRef: cleanString(deal.dealRef) || "(Blank)",
+            ruleId: ruleId,
+            engineStatus: currentEngineStatus,
+            reviewerAction: targetAction,
+            reviewer: getCurrentReviewerName(),
+            writtenReason: writtenReason
+          });
+        }
+
+        renderEvaluation();
+        renderAuditLog();
+      }
+
+      function renderReadinessSummaryTable(evaluation) {
+        readinessSummaryTableBody.innerHTML = "";
+
+        evaluation.results.forEach(function (ruleResult) {
+          const reviewEntry = reviewerState[ruleResult.id];
+          const row = document.createElement("tr");
+
+          const ruleCell = document.createElement("th");
+          ruleCell.scope = "row";
+          ruleCell.className = "mono-cell";
+          ruleCell.textContent = ruleResult.id;
+          if (ruleResult.tag) {
+            const scholarTag = document.createElement("span");
+            scholarTag.className = "summary-scholar-note";
+            scholarTag.textContent = ruleResult.tag;
+            ruleCell.appendChild(scholarTag);
+          }
+          row.appendChild(ruleCell);
+
+          const articleCell = document.createElement("td");
+          articleCell.className = "mono-cell";
+          articleCell.textContent = ruleResult.articles.replace(/^Articles?\s+/i, "");
+          row.appendChild(articleCell);
+
+          const statusCell = document.createElement("td");
+          statusCell.appendChild(createCompactStatusBadge(ruleResult.status));
+          row.appendChild(statusCell);
+
+          const reasonCell = document.createElement("td");
+          reasonCell.textContent = ruleResult.reason;
+          row.appendChild(reasonCell);
+
+          const evidenceCell = document.createElement("td");
+          evidenceCell.textContent = ruleResult.evidence;
+          row.appendChild(evidenceCell);
+
+          const decisionCell = document.createElement("td");
+          decisionCell.appendChild(createCompactReviewBadge(reviewEntry.decision));
+          if (!isBlank(reviewEntry.reason)) {
+            const noteSpan = document.createElement("span");
+            noteSpan.className = "summary-decision-note";
+            noteSpan.textContent = "Note: " + reviewEntry.reason;
+            decisionCell.appendChild(noteSpan);
+          }
+          row.appendChild(decisionCell);
+
+          readinessSummaryTableBody.appendChild(row);
+        });
+      }
+
+      function renderAuditLog() {
+        const hasEntries = auditLog.length > 0;
+        downloadCsvBtn.disabled = !hasEntries;
+        clearLogBtn.disabled = !hasEntries;
+        auditLogEmptyState.hidden = hasEntries;
+        auditLogTableWrap.hidden = !hasEntries;
+
+        auditLogTableBody.innerHTML = "";
+
+        auditLog.forEach(function (entry) {
+          const row = document.createElement("tr");
+
+          const tsCell = document.createElement("td");
+          tsCell.className = "mono-cell";
+          tsCell.textContent = entry.timestamp.replace("T", " ").slice(0, 19) + "Z";
+          row.appendChild(tsCell);
+
+          const dealCell = document.createElement("td");
+          dealCell.className = "mono-cell";
+          dealCell.textContent = entry.dealRef;
+          row.appendChild(dealCell);
+
+          const ruleCell = document.createElement("td");
+          ruleCell.className = "mono-cell";
+          ruleCell.textContent = entry.ruleId;
+          row.appendChild(ruleCell);
+
+          const engineCell = document.createElement("td");
+          engineCell.appendChild(createCompactStatusBadge(entry.engineStatus));
+          row.appendChild(engineCell);
+
+          const actionCell = document.createElement("td");
+          actionCell.appendChild(createCompactReviewBadge(entry.reviewerAction));
+          row.appendChild(actionCell);
+
+          const reviewerCell = document.createElement("td");
+          reviewerCell.textContent = entry.reviewer;
+          row.appendChild(reviewerCell);
+
+          const reasonCell = document.createElement("td");
+          reasonCell.textContent = entry.writtenReason || "—";
+          row.appendChild(reasonCell);
+
+          auditLogTableBody.appendChild(row);
+        });
+      }
+
+      function buildHumanReviewBar(ruleResult) {
+        const ruleId = ruleResult.id;
+        const reviewEntry = reviewerState[ruleId];
+
+        const reviewBar = document.createElement("div");
+        reviewBar.className = "human-review-bar";
+
+        const statusRow = document.createElement("div");
+        statusRow.className = "human-review-status-row";
+
+        const labelGroup = document.createElement("div");
+        labelGroup.className = "human-review-label-group";
+
+        const headingSpan = document.createElement("span");
+        headingSpan.className = "human-review-heading";
+        headingSpan.textContent = "Human review";
+        labelGroup.appendChild(headingSpan);
+        labelGroup.appendChild(createReviewBadge(reviewEntry.decision));
+
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "human-review-actions";
+
+        const acceptBtn = document.createElement("button");
+        acceptBtn.type = "button";
+        acceptBtn.className = "btn btn-small" + (reviewEntry.decision === REVIEW_STATUS.ACCEPTED && !reviewEntry.pendingAction ? " btn-active-choice" : "");
+        acceptBtn.textContent = "Accept";
+        acceptBtn.addEventListener("click", function () {
+          recordReviewerDecision(ruleId, REVIEW_STATUS.ACCEPTED, false);
+        });
+
+        const overrideBtn = document.createElement("button");
+        overrideBtn.type = "button";
+        const isOverrideSelected = reviewEntry.pendingAction === REVIEW_STATUS.OVERRIDDEN || (reviewEntry.decision === REVIEW_STATUS.OVERRIDDEN && !reviewEntry.pendingAction);
+        overrideBtn.className = "btn btn-small" + (isOverrideSelected ? " btn-active-choice" : "");
+        overrideBtn.textContent = "Override";
+        overrideBtn.addEventListener("click", function () {
+          const currentDraft = cleanString(reviewerState[ruleId].draftReason);
+          if (isBlank(currentDraft)) {
+            reviewerState[ruleId].pendingAction = REVIEW_STATUS.OVERRIDDEN;
+            reviewerState[ruleId].validationError = OVERRIDE_REQUIRED_MSG;
+            renderEvaluation();
+            const noteField = document.getElementById("review-note-" + ruleId);
+            if (noteField) {
+              noteField.focus();
+            }
+          } else {
+            recordReviewerDecision(ruleId, REVIEW_STATUS.OVERRIDDEN, true);
+          }
+        });
+
+        const flagBtn = document.createElement("button");
+        flagBtn.type = "button";
+        flagBtn.className = "btn btn-small" + (reviewEntry.decision === REVIEW_STATUS.FLAGGED && !reviewEntry.pendingAction ? " btn-active-choice" : "");
+        flagBtn.textContent = "Flag for scholar";
+        flagBtn.addEventListener("click", function () {
+          recordReviewerDecision(ruleId, REVIEW_STATUS.FLAGGED, false);
+        });
+
+        actionsDiv.appendChild(acceptBtn);
+        actionsDiv.appendChild(overrideBtn);
+        actionsDiv.appendChild(flagBtn);
+
+        statusRow.appendChild(labelGroup);
+        statusRow.appendChild(actionsDiv);
+        reviewBar.appendChild(statusRow);
+
+        if (reviewEntry.clearedNotice) {
+          const clearedNoticeEl = document.createElement("p");
+          clearedNoticeEl.className = "human-review-cleared-notice";
+          clearedNoticeEl.textContent = "[~] Earlier decision cleared: facts changed";
+          reviewBar.appendChild(clearedNoticeEl);
+        }
+
+        if (!isBlank(reviewEntry.reason)) {
+          const recordedNote = document.createElement("p");
+          recordedNote.className = "human-review-recorded-note";
+          recordedNote.textContent = "Recorded reason: " + reviewEntry.reason;
+          reviewBar.appendChild(recordedNote);
+        }
+
+        const noteRow = document.createElement("div");
+        noteRow.className = "human-review-note-row";
+
+        const noteLabel = document.createElement("label");
+        noteLabel.className = "visually-hidden";
+        noteLabel.setAttribute("for", "review-note-" + ruleId);
+        noteLabel.textContent = "Reviewer note or written reason for " + ruleId;
+
+        const noteInput = document.createElement("input");
+        noteInput.type = "text";
+        noteInput.id = "review-note-" + ruleId;
+        noteInput.className = "human-review-note-input";
+        noteInput.placeholder = "Reviewer note / written reason";
+        noteInput.value = reviewEntry.draftReason;
+        noteInput.addEventListener("input", function () {
+          reviewerState[ruleId].draftReason = noteInput.value;
+          if (!isBlank(noteInput.value) && reviewerState[ruleId].validationError) {
+            reviewerState[ruleId].validationError = "";
+            const errorEl = document.getElementById("review-error-" + ruleId);
+            if (errorEl) {
+              errorEl.textContent = "";
+              errorEl.hidden = true;
+            }
+          }
+        });
+        noteInput.addEventListener("keydown", function (keyEvent) {
+          if (keyEvent.key === "Enter") {
+            keyEvent.preventDefault();
+            recordBtn.click();
+          }
+        });
+
+        const recordBtn = document.createElement("button");
+        recordBtn.type = "button";
+        recordBtn.className = "btn btn-small";
+        recordBtn.textContent = "Record decision";
+        recordBtn.addEventListener("click", function () {
+          const entry = reviewerState[ruleId];
+          const chosenAction = entry.pendingAction || (entry.decision !== REVIEW_STATUS.PENDING ? entry.decision : "");
+          if (!chosenAction) {
+            entry.validationError = "Select Accept, Override, or Flag for scholar to record a decision.";
+            renderEvaluation();
+            return;
+          }
+          recordReviewerDecision(ruleId, chosenAction, true);
+        });
+
+        noteRow.appendChild(noteLabel);
+        noteRow.appendChild(noteInput);
+        noteRow.appendChild(recordBtn);
+        reviewBar.appendChild(noteRow);
+
+        const errorMsg = document.createElement("p");
+        errorMsg.id = "review-error-" + ruleId;
+        errorMsg.className = "human-review-error";
+        errorMsg.setAttribute("role", "alert");
+        errorMsg.textContent = reviewEntry.validationError;
+        errorMsg.hidden = isBlank(reviewEntry.validationError);
+        reviewBar.appendChild(errorMsg);
+
+        return reviewBar;
+      }
+
+      function syncDraftReviewReasonsFromDom() {
+        RULE_METADATA.forEach(function (meta) {
+          const existingInput = document.getElementById("review-note-" + meta.id);
+          if (existingInput && reviewerState[meta.id]) {
+            reviewerState[meta.id].draftReason = existingInput.value;
+          }
+        });
+      }
+
+      function renderEvaluation() {
+        syncDraftReviewReasonsFromDom();
+        const deal = readFormData();
+        const evaluation = evaluateDeal(deal);
+        reconcileReviewerStateWithFacts(deal, evaluation);
+
+        renderDealPackDocuments(deal, evaluation.results);
+        renderSequenceVisualizer(deal);
+
+        const dealRefText = cleanString(deal.dealRef);
+        const customerText = cleanString(deal.customerName);
+        if (dealRefText || customerText) {
+          dealMetaLine.textContent = [dealRefText, customerText].filter(Boolean).join(" — ");
+        } else {
+          dealMetaLine.textContent = "Blank draft — no deal reference entered";
+        }
+
+        itemsToResolveCount.textContent = String(evaluation.itemsToResolve);
+
+        statusCountsStrip.innerHTML = "";
+        statusCountsStrip.appendChild(createStatusBadge(STATUS.ISSUE, "Issue found: " + evaluation.counts.issue));
+        statusCountsStrip.appendChild(createStatusBadge(STATUS.MISSING, "Missing evidence: " + evaluation.counts.missing));
+        statusCountsStrip.appendChild(createStatusBadge(STATUS.UNCLEAR, "Unclear: " + evaluation.counts.unclear));
+        statusCountsStrip.appendChild(createStatusBadge(STATUS.MET, "Met: " + evaluation.counts.met));
+
+        const filteredResults = evaluation.results.filter(function (ruleResult) {
+          if (activeFilter === "resolve") {
+            return ruleResult.status !== STATUS.MET;
+          }
+          if (activeFilter === "met") {
+            return ruleResult.status === STATUS.MET;
+          }
+          if (activeFilter === "flagged") {
+            const reviewRecord = reviewerState[ruleResult.id];
+            return Boolean(reviewRecord && reviewRecord.decision === REVIEW_STATUS.FLAGGED);
+          }
+          return true;
+        });
+
+        rulesOutput.innerHTML = "";
+
+        if (filteredResults.length === 0) {
+          const emptyNote = document.createElement("p");
+          emptyNote.className = "empty-filter-note";
+          emptyNote.textContent = activeFilter === "resolve"
+            ? "No rules currently require resolution."
+            : activeFilter === "flagged"
+              ? "No rules are currently flagged for scholar review."
+              : "No rules match the current filter.";
+          rulesOutput.appendChild(emptyNote);
+        } else {
+          filteredResults.forEach(function (ruleResult) {
+            const ruleId = ruleResult.id;
+            const reviewEntry = reviewerState[ruleId];
+            const isExpanded = Object.prototype.hasOwnProperty.call(ruleCardOpenState, ruleId)
+              ? Boolean(ruleCardOpenState[ruleId])
+              : (ruleResult.status !== STATUS.MET || Boolean(reviewEntry.clearedNotice));
+            const bodyId = "rule-body-" + ruleId;
+
+            const card = document.createElement("article");
+            card.className = "rule-card";
+            card.setAttribute("data-status", ruleResult.status);
+
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "rule-card-toggle";
+            toggleBtn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+            toggleBtn.setAttribute("aria-controls", bodyId);
+
+            const idGroup = document.createElement("span");
+            idGroup.className = "rule-id-group";
+
+            const caretSpan = document.createElement("span");
+            caretSpan.className = "rule-caret";
+            caretSpan.setAttribute("aria-hidden", "true");
+            caretSpan.textContent = isExpanded ? "[-]" : "[+]";
+            idGroup.appendChild(caretSpan);
+
+            const codeSpan = document.createElement("span");
+            codeSpan.className = "rule-code";
+            codeSpan.textContent = ruleId;
+            idGroup.appendChild(codeSpan);
+
+            const articlesSpan = document.createElement("span");
+            articlesSpan.className = "rule-articles";
+            articlesSpan.textContent = "Reg. 1/2026 " + ruleResult.articles;
+            idGroup.appendChild(articlesSpan);
+
+            if (ruleResult.tag) {
+              const tagSpan = document.createElement("span");
+              tagSpan.className = "rule-tag";
+              tagSpan.textContent = ruleResult.tag;
+              idGroup.appendChild(tagSpan);
+            }
+
+            const headerBadges = document.createElement("span");
+            headerBadges.className = "rule-header-badges";
+            headerBadges.appendChild(createStatusBadge(ruleResult.status));
+            headerBadges.appendChild(createReviewBadge(reviewEntry.decision));
+
+            toggleBtn.appendChild(idGroup);
+            toggleBtn.appendChild(headerBadges);
+
+            const bodyDiv = document.createElement("div");
+            bodyDiv.id = bodyId;
+            bodyDiv.className = "rule-card-body";
+            bodyDiv.hidden = !isExpanded;
+
+            toggleBtn.addEventListener("click", function () {
+              const nextExpanded = toggleBtn.getAttribute("aria-expanded") !== "true";
+              ruleCardOpenState[ruleId] = nextExpanded;
+              toggleBtn.setAttribute("aria-expanded", nextExpanded ? "true" : "false");
+              caretSpan.textContent = nextExpanded ? "[-]" : "[+]";
+              bodyDiv.hidden = !nextExpanded;
+            });
+
+            const mainSection = document.createElement("div");
+            mainSection.className = "rule-card-main";
+
+            const plainRuleP = document.createElement("p");
+            plainRuleP.className = "rule-plain-text";
+            plainRuleP.textContent = ruleResult.plainRule;
+
+            const findingBand = document.createElement("div");
+            findingBand.className = "rule-finding-band";
+
+            const reasonP = document.createElement("p");
+            reasonP.className = "rule-reason";
+            reasonP.textContent = "Assessment: " + ruleResult.reason;
+
+            const evidenceP = document.createElement("p");
+            evidenceP.className = "rule-evidence";
+            evidenceP.textContent = "Required evidence: " + ruleResult.evidence;
+
+            findingBand.appendChild(reasonP);
+            findingBand.appendChild(evidenceP);
+
+            mainSection.appendChild(plainRuleP);
+            mainSection.appendChild(findingBand);
+
+            bodyDiv.appendChild(mainSection);
+            bodyDiv.appendChild(buildHumanReviewBar(ruleResult));
+
+            card.appendChild(toggleBtn);
+            card.appendChild(bodyDiv);
+            rulesOutput.appendChild(card);
+          });
+        }
+
+        renderReadinessSummaryTable(evaluation);
+        updatePrintHeader(deal, evaluation);
+      }
+
+      function copyTextToClipboard(textContent) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          return navigator.clipboard.writeText(textContent).catch(function () {
+            return fallbackTextareaCopy(textContent);
+          });
+        }
+        return fallbackTextareaCopy(textContent);
+      }
+
+      function fallbackTextareaCopy(textContent) {
+        return new Promise(function (resolve, reject) {
+          const tempArea = document.createElement("textarea");
+          tempArea.value = textContent;
+          tempArea.setAttribute("readonly", "readonly");
+          tempArea.style.position = "fixed";
+          tempArea.style.left = "-9999px";
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          try {
+            const copied = document.execCommand("copy");
+            document.body.removeChild(tempArea);
+            if (copied) {
+              resolve();
+            } else {
+              reject(new Error("Copy command returned false"));
+            }
+          } catch (copyError) {
+            document.body.removeChild(tempArea);
+            reject(copyError);
+          }
+        });
+      }
+
+      function downloadAuditLogCsv() {
+        if (auditLog.length === 0) {
+          showTemporaryMessage(auditLogFeedback, "No reviewer actions to export.", "audit");
+          return;
+        }
+        const csvText = buildAuditLogCsv(auditLog);
+        const csvBlob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+        const objectUrl = URL.createObjectURL(csvBlob);
+        const anchorElement = document.createElement("a");
+        anchorElement.href = objectUrl;
+        anchorElement.download = "shariah-step-checker-audit-log.csv";
+        document.body.appendChild(anchorElement);
+        anchorElement.click();
+        document.body.removeChild(anchorElement);
+        window.setTimeout(function () {
+          URL.revokeObjectURL(objectUrl);
+        }, 1000);
+        showTemporaryMessage(auditLogFeedback, "Downloaded CSV.", "audit");
+      }
+
+      function loadSampleDealByKey(sampleKey) {
+        const selectedSample = SAMPLE_DEALS[sampleKey] || SAMPLE_DEALS.blank;
+        reviewerState = createFreshReviewerState();
+        ruleCardOpenState = {};
+        lastDealIdentity = getDealIdentity(selectedSample.data);
+        rulesOutput.innerHTML = "";
+        populateForm(selectedSample.data);
+        renderEvaluation();
+      }
+
+      function renderVerificationPanel() {
+        const suiteResults = runVerificationSuite();
+        const totalCases = suiteResults.length;
+        const matchedCases = suiteResults.filter(function (entry) {
+          return entry.matched;
+        }).length;
+
+        const allMatched = matchedCases === totalCases;
+        verificationBadge.setAttribute("data-status", allMatched ? STATUS.MET : STATUS.ISSUE);
+        verificationBadge.innerHTML = "";
+        const badgeSymbol = document.createElement("span");
+        badgeSymbol.className = "status-symbol";
+        badgeSymbol.setAttribute("aria-hidden", "true");
+        badgeSymbol.textContent = allMatched ? STATUS_SYMBOL[STATUS.MET] : STATUS_SYMBOL[STATUS.ISSUE];
+        const badgeText = document.createElement("span");
+        badgeText.textContent = matchedCases + " / " + totalCases + " cases matched";
+        verificationBadge.appendChild(badgeSymbol);
+        verificationBadge.appendChild(badgeText);
+
+        verificationTableBody.innerHTML = "";
+
+        suiteResults.forEach(function (entry) {
+          const row = document.createElement("tr");
+
+          const caseCell = document.createElement("th");
+          caseCell.scope = "row";
+          caseCell.textContent = entry.label;
+          row.appendChild(caseCell);
+
+          RULE_METADATA.forEach(function (meta) {
+            const cell = document.createElement("td");
+            const actualStatus = entry.actualByRule[meta.id];
+            cell.appendChild(createCompactStatusBadge(actualStatus));
+            row.appendChild(cell);
+          });
+
+          const resolveCell = document.createElement("td");
+          resolveCell.className = "mono-cell";
+          resolveCell.textContent = entry.actualResolve + " (exp " + entry.expectedResolve + ")";
+          row.appendChild(resolveCell);
+
+          const resultCell = document.createElement("td");
+          const matchStatus = entry.matched ? STATUS.MET : STATUS.ISSUE;
+          resultCell.appendChild(createStatusBadge(matchStatus, entry.matched ? "Matched" : "Mismatch"));
+          row.appendChild(resultCell);
+
+          const actionCell = document.createElement("td");
+          actionCell.className = "load-case-col";
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "btn btn-small";
+          loadBtn.textContent = "Load";
+          loadBtn.addEventListener("click", function () {
+            sampleSelect.value = entry.key;
+            loadSampleDealByKey(entry.key);
+            switchView("deal-check");
+          });
+          actionCell.appendChild(loadBtn);
+          row.appendChild(actionCell);
+
+          verificationTableBody.appendChild(row);
+        });
+      }
+
+      function applyTheme(themeName) {
+        document.documentElement.setAttribute("data-theme", themeName);
+        const isDark = themeName === "dark";
+        themeToggleBtn.textContent = isDark ? "Light mode" : "Dark mode";
+        themeToggleBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+        try {
+          window.localStorage.setItem("shariah-step-checker-theme", themeName);
+        } catch (storageError) {
+          return;
+        }
+      }
+
+      function initTheme() {
+        let initialTheme = "light";
+        try {
+          const savedTheme = window.localStorage.getItem("shariah-step-checker-theme");
+          if (savedTheme === "dark" || savedTheme === "light") {
+            initialTheme = savedTheme;
+          }
+        } catch (storageError) {
+          initialTheme = "light";
+        }
+        applyTheme(initialTheme);
+      }
+
+      navButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          switchView(button.getAttribute("data-view"));
+        });
+      });
+
+      navTargetButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          switchView(button.getAttribute("data-nav-target"));
+        });
+      });
+
+      rulesSearchInput.addEventListener("input", function () {
+        renderRulesLibrary(rulesSearchInput.value);
+      });
+
+      copySampleInputBtn.addEventListener("click", function () {
+        copyTextToClipboard(sampleInputJsonCode.textContent).then(function () {
+          showTemporaryMessage(copySampleInputFeedback, "Copied", "sampleInput");
+        }).catch(function () {
+          showTemporaryMessage(copySampleInputFeedback, "Copy unavailable", "sampleInput");
+        });
+      });
+
+      copySampleOutputBtn.addEventListener("click", function () {
+        copyTextToClipboard(sampleOutputJsonCode.textContent).then(function () {
+          showTemporaryMessage(copySampleOutputFeedback, "Copied", "sampleOutput");
+        }).catch(function () {
+          showTemporaryMessage(copySampleOutputFeedback, "Copy unavailable", "sampleOutput");
+        });
+      });
+
+      sampleSelect.addEventListener("change", function () {
+        loadSampleDealByKey(sampleSelect.value);
+      });
+
+      dealForm.addEventListener("input", renderEvaluation);
+      dealForm.addEventListener("change", renderEvaluation);
+
+      reviewerNameInput.addEventListener("input", function () {
+        const deal = readFormData();
+        const evaluation = evaluateDeal(deal);
+        updatePrintHeader(deal, evaluation);
+      });
+
+      runCheckBtn.addEventListener("click", function () {
+        renderEvaluation();
+      });
+
+      printReportBtn.addEventListener("click", function () {
+        const deal = readFormData();
+        const evaluation = evaluateDeal(deal);
+        updatePrintHeader(deal, evaluation);
+        window.print();
+      });
+
+      window.addEventListener("beforeprint", function () {
+        const deal = readFormData();
+        const evaluation = evaluateDeal(deal);
+        updatePrintHeader(deal, evaluation);
+      });
+
+      copyJsonBtn.addEventListener("click", function () {
+        const deal = readFormData();
+        const evaluation = evaluateDeal(deal);
+        const reportPayload = buildExportReport(deal, evaluation, reviewerState, auditLog);
+        const jsonString = JSON.stringify(reportPayload, null, 2);
+        copyTextToClipboard(jsonString).then(function () {
+          showTemporaryMessage(copyJsonFeedback, "Copied JSON to clipboard", "copy");
+        }).catch(function () {
+          showTemporaryMessage(copyJsonFeedback, "Unable to access clipboard.", "copy");
+        });
+      });
+
+      downloadCsvBtn.addEventListener("click", downloadAuditLogCsv);
+
+      clearLogBtn.addEventListener("click", function () {
+        auditLog = [];
+        renderAuditLog();
+        showTemporaryMessage(auditLogFeedback, "Audit log cleared.", "audit");
+      });
+
+      filterButtons.forEach(function (buttonElement) {
+        buttonElement.addEventListener("click", function () {
+          activeFilter = buttonElement.getAttribute("data-filter") || "all";
+          filterButtons.forEach(function (otherButton) {
+            const isSelected = otherButton === buttonElement;
+            otherButton.setAttribute("aria-pressed", isSelected ? "true" : "false");
+          });
+          renderEvaluation();
+        });
+      });
+
+      expandAllRulesBtn.addEventListener("click", function () {
+        RULE_METADATA.forEach(function (meta) {
+          ruleCardOpenState[meta.id] = true;
+        });
+        renderEvaluation();
+      });
+
+      collapseAllRulesBtn.addEventListener("click", function () {
+        RULE_METADATA.forEach(function (meta) {
+          ruleCardOpenState[meta.id] = false;
+        });
+        renderEvaluation();
+      });
+
+      themeToggleBtn.addEventListener("click", function () {
+        const currentTheme = document.documentElement.getAttribute("data-theme");
+        applyTheme(currentTheme === "dark" ? "light" : "dark");
+      });
+
+      verificationDetails.addEventListener("toggle", function () {
+        summaryCaret.textContent = verificationDetails.open ? "[-]" : "[+]";
+      });
+
+      rerunTestsBtn.addEventListener("click", function () {
+        renderVerificationPanel();
+      });
+
+      initTheme();
+      renderHomeCountdown();
+      if (rulesPackVersion) {
+        rulesPackVersion.textContent = RULE_PACK_VERSION;
+      }
+      renderRulesLibrary("");
+      renderIntegrationSamples();
+      loadSampleDealByKey("dealA");
+      renderAuditLog();
+      renderVerificationPanel();
+      switchView(activeView);
+    })();
+  </script>
+</body>
+</html>
