@@ -267,8 +267,124 @@
     .problem-item h3 { margin-bottom: 8px; font-size: 23px; letter-spacing: -0.025em; }
     .problem-item p { max-width: 320px; margin-bottom: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 
+    .page-section {
+      padding: clamp(80px, 10vw, 128px) 0;
+      border-top: 1px solid var(--hairline);
+      scroll-margin-top: 128px;
+    }
+    .section-intro { max-width: 800px; margin-bottom: 56px; }
+    .section-intro .eyebrow { margin-bottom: 18px; }
+
+    .deal-layout { display: grid; grid-template-columns: 1fr; gap: 40px; }
+    .deal-aside { min-width: 0; }
+    .deal-summary-card {
+      padding: 24px;
+      border: 1px solid var(--hairline);
+      border-top: 2px solid var(--brass);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .deal-card-label { margin-bottom: 20px; color: var(--muted); font-size: 12px; }
+    .deal-asset { margin-bottom: 8px; font-size: 23px; letter-spacing: -0.025em; line-height: 1.2; }
+    .deal-supplier { margin-bottom: 24px; color: var(--muted); font-size: 14px; }
+    .deal-supplier strong { color: var(--ink); font-weight: 650; }
+    .deal-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0 0 24px; border-bottom: 1px solid var(--hairline); }
+    .deal-numbers dt { margin-bottom: 8px; color: var(--muted); font-size: 11px; line-height: 1.3; }
+    .deal-numbers dd { margin: 0; color: var(--ink); font-family: var(--display); font-size: 16px; font-weight: 600; line-height: 1.3; }
+    .deal-rail { display: none; position: relative; margin: 24px 0; padding: 0; list-style: none; }
+    .deal-rail::before { position: absolute; top: 10px; bottom: 10px; left: 7px; width: 1px; background: var(--brass); content: ""; }
+    .deal-rail-item { position: relative; z-index: 1; display: flex; min-height: 40px; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+    .deal-rail-dot { flex: 0 0 16px; width: 16px; height: 16px; border: 1px solid var(--hairline); border-radius: 50%; background: var(--surface); }
+    .deal-rail-item.is-active { color: var(--ink); font-weight: 650; }
+    .deal-rail-item.is-active .deal-rail-dot { border-color: var(--green); background: var(--green); }
+    .deal-current-status, .deal-step-status {
+      display: inline-flex;
+      min-height: 32px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--page);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+    .deal-current-status [aria-hidden="true"], .deal-step-status [aria-hidden="true"] { color: var(--status-mark); }
+    .deal-current-status[data-status="issue"] [aria-hidden="true"], .deal-step-status[data-status="issue"] [aria-hidden="true"] { color: var(--brass-text); }
+    .deal-steps { min-width: 0; }
+    .deal-step { padding: 24px 0; border-bottom: 1px solid var(--hairline); scroll-margin-top: 112px; }
+    .deal-step:last-child { border-bottom: 0; }
+    .deal-step-kicker { margin-bottom: 12px; color: var(--brass-text); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+    .deal-step h3 { margin-bottom: 16px; font-size: clamp(28px, 3.2vw, 40px); letter-spacing: -0.035em; line-height: 1.1; }
+    .deal-step-copy { max-width: 660px; margin-bottom: 20px; color: var(--muted); font-size: 16px; line-height: 1.65; }
+    .deal-rule { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0 0 20px; font-size: 14px; }
+    .deal-rule-label { color: var(--muted); }
+    .deal-rule a { font-weight: 650; }
+    .deal-step-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+    .section-footnote { margin: 40px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    .comparison-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .comparison-panel { padding: 32px; border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--surface); }
+    .comparison-panel h3 { margin-bottom: 24px; font-size: 28px; letter-spacing: -0.03em; }
+    .comparison-line { margin: 0; padding: 16px 0; border-top: 1px solid var(--hairline); color: var(--muted); font-size: 15px; line-height: 1.55; }
+
+    .contract-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .contract-card { min-width: 0; min-height: 188px; padding: 24px; border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--surface); }
+    .contract-card h3 { margin-bottom: 20px; font-size: 21px; letter-spacing: -0.025em; line-height: 1.25; }
+    .contract-card h3 a { color: var(--ink); text-decoration: none; text-decoration-thickness: 1px; }
+    .contract-card h3 a:hover { color: var(--link); text-decoration: underline; }
+    .contract-status { display: inline-block; padding: 6px 8px; border: 1px solid var(--hairline); border-radius: var(--radius); color: var(--muted); font-size: 12px; font-weight: 650; line-height: 1.4; }
+    .contract-subline { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .contract-note { margin: 32px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    .roadmap-list { border-top: 1px solid var(--brass); }
+    .roadmap-row { display: grid; grid-template-columns: minmax(180px, 0.65fr) minmax(0, 1.6fr) minmax(150px, 0.65fr); align-items: center; gap: 32px; padding: 32px 0; border-bottom: 1px solid var(--brass); }
+    .roadmap-layer { margin: 0; color: var(--brass-text); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+    .roadmap-row h3 { margin: 0; font-size: 26px; letter-spacing: -0.03em; }
+    .roadmap-row p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .roadmap-state { color: var(--ink) !important; font-weight: 650; }
+
+    .cta-section { padding: clamp(72px, 9vw, 112px) 0; background: var(--green); color: #ffffff; }
+    .cta-inner { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+    .cta-section h2 { max-width: 680px; margin: 0; color: #ffffff; }
+    .cta-actions { flex: 0 0 auto; }
+    .cta-button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 12px 20px; border: 1px solid var(--surface); border-radius: var(--radius); background: var(--surface); color: var(--green); font-size: 15px; font-weight: 700; text-decoration: none; }
+    .cta-button:hover { border-color: var(--hairline); background: var(--page); }
+    .cta-note { margin: 12px 0 0; color: #ffffff; font-size: 12px; text-align: center; }
+
     .site-footer { padding: 32px 0 40px; }
     .site-footer p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    @media (min-width: 900px) {
+      .nav-links { gap: 20px; }
+      .deal-layout { grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr); gap: 48px; align-items: start; }
+      .deal-aside { position: sticky; top: 96px; align-self: start; }
+      .deal-rail { display: block; }
+      .deal-step { display: flex; min-height: 70vh; flex-direction: column; justify-content: center; padding: 48px 0; }
+    }
+    @media (max-width: 899px) {
+      .deal-layout { grid-template-columns: 1fr; gap: 32px; }
+      .deal-aside { position: static; }
+      .deal-rail { display: none; }
+      .deal-step { min-height: 0; }
+      .contract-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .roadmap-row { grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; }
+      .roadmap-row > div { grid-column: 1 / -1; grid-row: 2; }
+      .roadmap-layer { grid-column: 1; grid-row: 1; }
+      .roadmap-state { grid-column: 2; grid-row: 1; text-align: right; }
+    }
+    @media (max-width: 700px) {
+      .comparison-grid { grid-template-columns: 1fr; }
+      .contract-grid { grid-template-columns: 1fr; }
+      .roadmap-row { grid-template-columns: 1fr; gap: 12px; }
+      .roadmap-row > div, .roadmap-layer, .roadmap-state { grid-column: 1; grid-row: auto; }
+      .roadmap-state { text-align: left; }
+      .cta-inner { align-items: flex-start; flex-direction: column; }
+      .cta-note { text-align: left; }
+      .deal-numbers dd { font-size: 14px; }
+    }
 
     .motion-enabled main section[data-reveal] {
       opacity: 0;
@@ -327,6 +443,9 @@
       <span class="wordmark">ShariahOS</span>
       <div class="nav-links">
         <a href="#problem">Problem</a>
+        <a href="#deal-moves">How it works</a>
+        <a href="#contracts">Coverage</a>
+        <a href="#roadmap">Roadmap</a>
         <a class="nav-cta" href="demo.html">Try a deal</a>
       </div>
     </nav>
@@ -340,7 +459,7 @@
         <p class="hero-sub">A readiness layer that shows your team what is met, what is missing and what needs a scholar, before review.</p>
         <div class="hero-actions">
           <a class="button-primary" href="demo.html">Try a deal</a>
-          <a class="hero-secondary" href="#problem">See how it works</a>
+          <a class="hero-secondary" href="#deal-moves">See how it works</a>
         </div>
       </div>
 
@@ -384,6 +503,179 @@
         </article>
       </div>
     </section>
+
+    <section class="page-section" id="deal-moves" data-reveal aria-labelledby="deal-moves-title">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">How a deal moves</p>
+          <h2 id="deal-moves-title">One deal, four steps, in the right order.</h2>
+        </div>
+        <div class="deal-layout">
+          <aside class="deal-aside" aria-label="Sample deal summary">
+            <div class="deal-summary-card">
+              <p class="deal-card-label">Sample deal. Illustrative data.</p>
+              <h3 class="deal-asset">CNC Milling Machine</h3>
+              <p class="deal-supplier"><strong>Supplier</strong> · Industrial equipment supplier</p>
+              <dl class="deal-numbers">
+                <div><dt>Cost</dt><dd>AED 100,000</dd></div>
+                <div><dt>Profit</dt><dd>AED 10,000</dd></div>
+                <div><dt>Sale price</dt><dd>AED 110,000</dd></div>
+              </dl>
+              <ol class="deal-rail" aria-label="Deal step status rail">
+                <li class="deal-rail-item is-active" data-rail-step="1" aria-current="step"><span class="deal-rail-dot" aria-hidden="true"></span><span>Client promise</span></li>
+                <li class="deal-rail-item" data-rail-step="2"><span class="deal-rail-dot" aria-hidden="true"></span><span>Bank buys</span></li>
+                <li class="deal-rail-item" data-rail-step="3"><span class="deal-rail-dot" aria-hidden="true"></span><span>Bank owns it</span></li>
+                <li class="deal-rail-item" data-rail-step="4"><span class="deal-rail-dot" aria-hidden="true"></span><span>Sale to client</span></li>
+              </ol>
+              <div class="deal-current-status" data-status="met" role="status" aria-live="polite">
+                <span class="deal-current-symbol" aria-hidden="true">[✓]</span>
+                <span class="deal-current-label">Met</span>
+              </div>
+            </div>
+          </aside>
+          <div class="deal-steps">
+            <article class="deal-step" data-step="1" data-status="met" data-symbol="[✓]" data-label="Met">
+              <p class="deal-step-kicker">Step 1</p>
+              <h3>Client promise</h3>
+              <p class="deal-step-copy">The client states in writing that they intend to buy the asset once the bank owns it.</p>
+              <p class="deal-rule"><span class="deal-rule-label">Rule</span><a href="demo.html">Promise stays separate from the sale.</a></p>
+              <div class="deal-step-status" data-status="met"><span aria-hidden="true">[✓]</span><span>Met</span></div>
+            </article>
+            <article class="deal-step" data-step="2" data-status="missing" data-symbol="[?]" data-label="Missing evidence">
+              <p class="deal-step-kicker">Step 2</p>
+              <h3>Bank buys</h3>
+              <p class="deal-step-copy">The bank buys the asset from the supplier, for its own account.</p>
+              <p class="deal-rule"><span class="deal-rule-label">Rule</span><a href="demo.html">No live prior contract between client and supplier.</a></p>
+              <div class="deal-step-status" data-status="missing"><span aria-hidden="true">[?]</span><span>Missing evidence</span></div>
+            </article>
+            <article class="deal-step" data-step="3" data-status="issue" data-symbol="[!]" data-label="Issue found">
+              <p class="deal-step-kicker">Step 3</p>
+              <h3>Bank owns it</h3>
+              <p class="deal-step-copy">The bank takes possession before it sells. Possession can be physical or constructive.</p>
+              <p class="deal-rule"><span class="deal-rule-label">Rule</span><a href="demo.html">Own and possess before sale.</a></p>
+              <div class="deal-step-status" data-status="issue"><span aria-hidden="true">[!]</span><span>Issue found</span></div>
+              <p class="deal-step-note">Sample shows possession after sale date.</p>
+            </article>
+            <article class="deal-step" data-step="4" data-status="met" data-symbol="[✓]" data-label="Met">
+              <p class="deal-step-kicker">Step 4</p>
+              <h3>Sale to client</h3>
+              <p class="deal-step-copy">The bank sells at the disclosed cost plus a fixed profit. The price is not linked to an index. Late payment does not increase the debt.</p>
+              <p class="deal-rule"><span class="deal-rule-label">Rule</span><a href="demo.html">Fixed price; no increase on late payment.</a></p>
+              <div class="deal-step-status" data-status="met"><span aria-hidden="true">[✓]</span><span>Met</span></div>
+            </article>
+          </div>
+        </div>
+        <p class="section-footnote">Rule names come from the working rule pack in the demo. Source copy is unofficial and awaits scholar and UAE legal review.</p>
+      </div>
+    </section>
+
+    <section class="page-section" id="without-with" data-reveal aria-labelledby="without-with-title">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">What changes</p>
+          <h2 id="without-with-title">From scattered files to one visible checklist.</h2>
+        </div>
+        <div class="comparison-grid">
+          <article class="comparison-panel">
+            <h3>Without</h3>
+            <p class="comparison-line">Review steps tracked in email threads.</p>
+            <p class="comparison-line">Evidence kept in separate folders.</p>
+            <p class="comparison-line">Status known only to whoever last opened the file.</p>
+          </article>
+          <article class="comparison-panel">
+            <h3>With</h3>
+            <p class="comparison-line">Each step shown in order with its status.</p>
+            <p class="comparison-line">Missing evidence is listed before review.</p>
+            <p class="comparison-line">Every reviewer decision is logged with a written reason.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section" id="contracts" data-reveal aria-labelledby="contracts-title">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">Coverage</p>
+          <h2 id="contracts-title">Murabaha first. The rest of the regulation next.</h2>
+        </div>
+        <div class="contract-grid">
+          <article class="contract-card">
+            <h3><a href="demo.html">Murabaha to the purchase orderer</a></h3>
+            <span class="contract-status">Working in demo</span>
+          </article>
+          <article class="contract-card">
+            <h3>Murabaha without prior promise</h3>
+            <span class="contract-status">Mapped. Rules pending</span>
+          </article>
+          <article class="contract-card">
+            <h3>Commodity murabaha</h3>
+            <span class="contract-status">Guided view. Not rule-checked.</span>
+            <p class="contract-subline">Scholars differ on some forms of this structure.</p>
+          </article>
+          <article class="contract-card">
+            <h3>Ijara</h3>
+            <span class="contract-status">Named in the regulation. Rules await scholar review</span>
+          </article>
+          <article class="contract-card">
+            <h3>Istisna'a</h3>
+            <span class="contract-status">Named in the regulation. Rules await scholar review</span>
+          </article>
+          <article class="contract-card">
+            <h3>Salam</h3>
+            <span class="contract-status">Named in the regulation. Rules await scholar review</span>
+          </article>
+          <article class="contract-card">
+            <h3>Wakala</h3>
+            <span class="contract-status">Named in the regulation. Rules await scholar review</span>
+          </article>
+          <article class="contract-card">
+            <h3>Mudaraba</h3>
+            <span class="contract-status">Named in the regulation. Rules await scholar review</span>
+          </article>
+          <article class="contract-card">
+            <h3>Musharaka</h3>
+            <span class="contract-status">Named in the regulation. Rules await scholar review</span>
+          </article>
+        </div>
+        <p class="contract-note">Contract list follows CBUAE Regulation No. 1/2026 as reported. Official text to be verified.</p>
+      </div>
+    </section>
+
+    <section class="page-section" id="roadmap" data-reveal aria-labelledby="roadmap-title">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">Roadmap</p>
+          <h2 id="roadmap-title">Three layers, built in order.</h2>
+        </div>
+        <div class="roadmap-list">
+          <article class="roadmap-row">
+            <p class="roadmap-layer">Layer 1</p>
+            <div><h3>Deal check</h3><p>Murabaha readiness check with reviewer decisions and an audit log.</p></div>
+            <p class="roadmap-state">Built (prototype).</p>
+          </article>
+          <article class="roadmap-row">
+            <p class="roadmap-layer">Layer 2</p>
+            <div><h3>Governance workspace</h3><p>Product templates, approval paths, a ruling library and an evidence vault for Shariah, legal and compliance teams.</p></div>
+            <p class="roadmap-state">Planned. Not built.</p>
+          </article>
+          <article class="roadmap-row">
+            <p class="roadmap-layer">Layer 3</p>
+            <div><h3>Origination and servicing</h3><p>Digital onboarding, contract sequencing and servicing for Islamic finance, SME first.</p></div>
+            <p class="roadmap-state">Planned. Not built.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section" id="cta" data-reveal aria-labelledby="cta-title">
+      <div class="container cta-inner">
+        <h2 id="cta-title">See a deal checked.</h2>
+        <div class="cta-actions">
+          <a class="cta-button" href="demo.html">Try a deal</a>
+          <p class="cta-note">Prototype for review. Not a ruling.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -395,19 +687,46 @@
   <script>
     (function () {
       try {
-        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (!("IntersectionObserver" in window)) return;
         var sections = document.querySelectorAll("main section[data-reveal]");
-        var observer = new IntersectionObserver(function (entries, currentObserver) {
+        var observer = null;
+        if (!reduceMotion) {
+          observer = new IntersectionObserver(function (entries, currentObserver) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("in");
+                currentObserver.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.14 });
+        }
+        var dealSteps = document.querySelectorAll(".deal-step");
+        var railItems = document.querySelectorAll(".deal-rail-item");
+        var currentStatus = document.querySelector(".deal-current-status");
+        var currentSymbol = document.querySelector(".deal-current-symbol");
+        var currentLabel = document.querySelector(".deal-current-label");
+        var stepObserver = new IntersectionObserver(function (entries) {
           entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("in");
-              currentObserver.unobserve(entry.target);
-            }
+            if (!entry.isIntersecting) return;
+            var step = entry.target;
+            var activeStep = step.getAttribute("data-step");
+            railItems.forEach(function (item) {
+              var isActive = item.getAttribute("data-rail-step") === activeStep;
+              item.classList.toggle("is-active", isActive);
+              if (isActive) item.setAttribute("aria-current", "step");
+              else item.removeAttribute("aria-current");
+            });
+            currentStatus.setAttribute("data-status", step.getAttribute("data-status"));
+            currentSymbol.textContent = step.getAttribute("data-symbol");
+            currentLabel.textContent = step.getAttribute("data-label");
           });
-        }, { threshold: 0.14 });
-        document.documentElement.classList.add("motion-enabled");
-        sections.forEach(function (section) { observer.observe(section); });
+        }, { threshold: 0.6 });
+        if (!reduceMotion) {
+          document.documentElement.classList.add("motion-enabled");
+          sections.forEach(function (section) { observer.observe(section); });
+        }
+        dealSteps.forEach(function (step) { stepObserver.observe(step); });
       } catch (error) {
         document.documentElement.classList.remove("motion-enabled");
         document.querySelectorAll("main section[data-reveal]").forEach(function (section) { section.classList.add("in"); });
