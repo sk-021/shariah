@@ -1125,6 +1125,35 @@
       tr { break-inside: avoid; }
       .compact-badge { font-size: 8pt; padding: 1px 4px; }
     }
+    .scholar-mode-toggle[aria-pressed="true"] { border-color: var(--accent-subtle-border); background-color: var(--accent-subtle-bg); color: var(--text-primary); }
+    .scholar-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 0 0 24px; padding: 20px 24px; border: 1px solid var(--border-default); border-radius: 4px; background-color: var(--bg-surface); color: var(--text-primary); }
+    .scholar-toolbar[hidden] { display: none !important; }
+    .scholar-toolbar-head { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; }
+    .scholar-reviewer-field { display: grid; flex: 0 1 280px; gap: 6px; }
+    .scholar-reviewer-field input { width: 100%; }
+    .scholar-counts { margin: 0; color: var(--text-secondary); font-size: 14px; }
+    .scholar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .scholar-feedback, .scholar-storage-warning { min-height: 1.4em; margin: 0; color: var(--text-secondary); font-size: 13px; }
+    .scholar-storage-warning { color: var(--brass-text); }
+    .scholar-review-cell { padding: 12px 14px !important; background-color: var(--bg-subtle); }
+    .scholar-review-panel { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--border-default); border-radius: 4px; background-color: var(--bg-surface); color: var(--text-primary); }
+    .scholar-draft { margin: 0; color: var(--text-secondary); }
+    .scholar-draft strong { color: var(--text-primary); }
+    .scholar-draft-label { display: block; margin-bottom: 3px; color: var(--brass-text); font-size: 12px; }
+    .scholar-verdicts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .scholar-verdicts .btn[aria-pressed="true"] { border-color: var(--accent); background-color: var(--accent); color: var(--accent-text); }
+    .scholar-note-field { display: grid; gap: 6px; min-width: 0; }
+    .scholar-note-field textarea { width: 100%; min-height: 88px; resize: vertical; padding: 10px 12px; border: 1px solid var(--border-default); border-radius: 4px; background-color: var(--bg-surface); color: var(--text-primary); font: inherit; }
+    .scholar-saved-at { margin: 0; color: var(--text-muted); font-size: 12px; }
+    .scholar-review-panel :focus-visible, .scholar-toolbar :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+    @media (max-width: 899px) {
+      .scholar-mode-toggle { min-height: 44px; }
+      .scholar-toolbar { padding: 16px; }
+      .scholar-actions .btn, .scholar-verdicts .btn { min-height: 44px; }
+    }
+    @media print {
+      .scholar-mode-toggle, .scholar-toolbar, .scholar-review-panel-row { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -1144,6 +1173,7 @@
           <li><button type="button" class="nav-btn" data-view="tracker">Tracker</button></li>
           <li><button type="button" class="nav-btn" data-view="how-it-plugs-in" hidden>How it plugs in</button></li>
           <li><button type="button" class="nav-btn" data-view="real-and-mock" hidden>Real and mock</button></li>
+          <li><button type="button" id="scholarReviewToggle" class="nav-btn scholar-mode-toggle" aria-pressed="false">Scholar review</button></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -4481,6 +4511,420 @@
       renderAuditLog();
       renderVerificationPanel();
       switchView(activeView);
+    })();
+  </script>
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "shariahos-scholar-review-v1";
+      const readingByRule = {
+        R1: "The bank must own the asset and hold it, physically or constructively, before it sells it to the client.",
+        R2: "The sale price is cost plus a fixed profit, agreed upfront. It is not linked to an index or rate.",
+        R3: "There must be no live contract between the client and the supplier for this asset before the bank buys it.",
+        R4: "The sale to the client is a separate contract from the promise to buy.",
+        R5: "The promise sets out the essential terms of the later sale.",
+        R6: "If the client breaches the promise, compensation covers actual damage only.",
+        R7: "The bank does not charge a fee for making the promise.",
+        R8: "Late payment does not increase the debt. Any amount charged for delay is handled outside the debt.",
+        R9: "The bank does not sell the asset back to the client in a way that recreates a loan. Scholar to confirm which article applies."
+      };
+      const verdictLabels = {
+        confirmed: "Confirmed",
+        disputed: "Disputed",
+        discuss: "Needs discussion",
+        none: "Not reviewed"
+      };
+      const verdictOptions = [
+        { value: "confirmed", text: "[✓] Confirmed" },
+        { value: "disputed", text: "[!] Disputed" },
+        { value: "discuss", text: "[?] Needs discussion" }
+      ];
+      const toggle = document.getElementById("scholarReviewToggle");
+      const rulesNav = document.querySelector('.nav-btn[data-view="rules"]');
+      const rulesView = document.getElementById("view-rules");
+      const tableBody = document.getElementById("rulesLibraryTableBody");
+      const versionElement = document.getElementById("rulesPackVersion");
+      const rulePackVersion = versionElement ? versionElement.textContent.trim() : "";
+      const ruleCatalog = new Map();
+      const pendingNoteSaves = new Map();
+      let modeOn = false;
+      let clearPending = false;
+      let storageFailed = false;
+      let state = { reviewer: "", rules: {}, rulePackVersion: rulePackVersion };
+
+      const toolbar = document.createElement("section");
+      toolbar.className = "scholar-toolbar";
+      toolbar.setAttribute("aria-label", "Scholar review controls");
+      toolbar.hidden = true;
+      const toolbarHead = document.createElement("div");
+      toolbarHead.className = "scholar-toolbar-head";
+      const reviewerField = document.createElement("div");
+      reviewerField.className = "scholar-reviewer-field";
+      const reviewerLabel = document.createElement("label");
+      reviewerLabel.textContent = "Reviewer name";
+      const reviewerInput = document.createElement("input");
+      reviewerInput.id = "scholarReviewerName";
+      reviewerLabel.htmlFor = reviewerInput.id;
+      reviewerInput.type = "text";
+      reviewerInput.autocomplete = "name";
+      reviewerInput.maxLength = 120;
+      reviewerInput.setAttribute("aria-label", "Reviewer name");
+      reviewerField.appendChild(reviewerLabel);
+      reviewerField.appendChild(reviewerInput);
+      toolbarHead.appendChild(reviewerField);
+      const countsLine = document.createElement("p");
+      countsLine.className = "scholar-counts";
+      countsLine.setAttribute("aria-live", "polite");
+      toolbarHead.appendChild(countsLine);
+      toolbar.appendChild(toolbarHead);
+
+      const actions = document.createElement("div");
+      actions.className = "scholar-actions";
+      const exportJsonButton = makeButton("Download JSON");
+      const exportCsvButton = makeButton("Download CSV");
+      const copyButton = makeButton("Copy summary");
+      const clearButton = makeButton("Clear all scholar notes");
+      actions.appendChild(exportJsonButton);
+      actions.appendChild(exportCsvButton);
+      actions.appendChild(copyButton);
+      actions.appendChild(clearButton);
+      toolbar.appendChild(actions);
+      const feedback = document.createElement("p");
+      feedback.className = "scholar-feedback";
+      feedback.setAttribute("role", "status");
+      feedback.setAttribute("aria-live", "polite");
+      toolbar.appendChild(feedback);
+      const storageWarning = document.createElement("p");
+      storageWarning.className = "scholar-storage-warning";
+      storageWarning.setAttribute("role", "status");
+      storageWarning.textContent = "Notes not saved in this browser. Download to keep them.";
+      storageWarning.hidden = true;
+      toolbar.appendChild(storageWarning);
+      const viewHeader = rulesView.querySelector(".view-header");
+      viewHeader.insertAdjacentElement("afterend", toolbar);
+
+      function makeButton(label) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn scholar-action-btn";
+        button.textContent = label;
+        return button;
+      }
+
+      function getEntry(ruleId) {
+        if (!state.rules[ruleId] || typeof state.rules[ruleId] !== "object") {
+          state.rules[ruleId] = { verdict: "none", note: "", savedAt: "" };
+        }
+        const entry = state.rules[ruleId];
+        if (!["confirmed", "disputed", "discuss", "none"].includes(entry.verdict)) entry.verdict = "none";
+        if (typeof entry.note !== "string") entry.note = "";
+        if (typeof entry.savedAt !== "string") entry.savedAt = "";
+        return entry;
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return;
+          state.reviewer = typeof parsed.reviewer === "string" ? parsed.reviewer : "";
+          state.rules = parsed.rules && typeof parsed.rules === "object" ? parsed.rules : {};
+          state.rulePackVersion = rulePackVersion;
+        } catch (error) {
+          storageFailed = true;
+        }
+      }
+
+      function showStorageState() {
+        storageWarning.hidden = !storageFailed;
+      }
+
+      function saveState() {
+        state.rulePackVersion = rulePackVersion;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          storageFailed = true;
+        }
+        showStorageState();
+      }
+
+      function savedLabel(savedAt) {
+        if (!savedAt) return "Last saved: Not saved yet";
+        const date = new Date(savedAt);
+        return "Last saved: " + (Number.isNaN(date.getTime()) ? savedAt : date.toLocaleString());
+      }
+
+      function updateCounts() {
+        const totals = { confirmed: 0, disputed: 0, discuss: 0, none: 0 };
+        ruleCatalog.forEach(function (rule) {
+          const verdict = getEntry(rule.id).verdict;
+          totals[verdict] += 1;
+        });
+        countsLine.textContent = "Confirmed " + totals.confirmed + ", Disputed " + totals.disputed + ", Needs discussion " + totals.discuss + ", Not reviewed " + totals.none;
+      }
+
+      function collectRuleCatalog() {
+        Array.from(tableBody.querySelectorAll(":scope > tr")).forEach(function (row) {
+          if (row.hasAttribute("data-scholar-panel-row")) return;
+          const cells = row.cells;
+          if (!cells || cells.length < 2) return;
+          const id = cells[0].textContent.trim();
+          if (!id) return;
+          ruleCatalog.set(id, { id: id, articles: cells[1].textContent.trim() });
+          getEntry(id);
+        });
+        updateCounts();
+      }
+
+      function renderScholarPanels() {
+        Array.from(tableBody.querySelectorAll('[data-scholar-panel-row="true"]')).forEach(function (row) { row.remove(); });
+        collectRuleCatalog();
+        if (!modeOn) return;
+        Array.from(tableBody.querySelectorAll(":scope > tr")).forEach(function (row) {
+          if (row.hasAttribute("data-scholar-panel-row") || row.cells.length < 2) return;
+          const ruleId = row.cells[0].textContent.trim();
+          if (!ruleId) return;
+          const articleData = ruleCatalog.get(ruleId);
+          if (!articleData) return;
+          const panelRow = document.createElement("tr");
+          panelRow.className = "scholar-review-panel-row";
+          panelRow.setAttribute("data-scholar-panel-row", "true");
+          const panelCell = document.createElement("td");
+          panelCell.className = "scholar-review-cell";
+          panelCell.colSpan = row.cells.length;
+          panelCell.appendChild(buildScholarPanel(articleData));
+          panelRow.appendChild(panelCell);
+          row.insertAdjacentElement("afterend", panelRow);
+        });
+        updateCounts();
+      }
+
+      function buildScholarPanel(rule) {
+        const entry = getEntry(rule.id);
+        const panel = document.createElement("div");
+        panel.className = "scholar-review-panel";
+        const draft = readingByRule[rule.id];
+        if (draft) {
+          const draftBlock = document.createElement("div");
+          const draftLabel = document.createElement("span");
+          draftLabel.className = "scholar-draft-label";
+          draftLabel.textContent = "Draft wording. For scholar to correct.";
+          const draftText = document.createElement("p");
+          draftText.className = "scholar-draft";
+          const draftHeading = document.createElement("strong");
+          draftHeading.textContent = "Plain-language reading: ";
+          draftText.appendChild(draftHeading);
+          draftText.appendChild(document.createTextNode(draft));
+          draftBlock.appendChild(draftLabel);
+          draftBlock.appendChild(draftText);
+          panel.appendChild(draftBlock);
+        }
+
+        const verdictGroup = document.createElement("div");
+        verdictGroup.className = "scholar-verdicts";
+        verdictGroup.setAttribute("role", "group");
+        verdictGroup.setAttribute("aria-label", "Scholar verdict for " + rule.id);
+        verdictOptions.forEach(function (option) {
+          const button = makeButton(option.text);
+          button.setAttribute("aria-pressed", entry.verdict === option.value ? "true" : "false");
+          button.addEventListener("click", function () {
+            entry.verdict = entry.verdict === option.value ? "none" : option.value;
+            entry.savedAt = new Date().toISOString();
+            saveState();
+            verdictGroup.querySelectorAll("button").forEach(function (otherButton, index) {
+              otherButton.setAttribute("aria-pressed", verdictOptions[index].value === entry.verdict ? "true" : "false");
+            });
+            savedTime.textContent = savedLabel(entry.savedAt);
+            updateCounts();
+          });
+          verdictGroup.appendChild(button);
+        });
+        panel.appendChild(verdictGroup);
+
+        const noteField = document.createElement("div");
+        noteField.className = "scholar-note-field";
+        const noteId = "scholar-note-" + rule.id.replace(/[^a-z0-9_-]/gi, "-");
+        const noteLabel = document.createElement("label");
+        noteLabel.htmlFor = noteId;
+        noteLabel.textContent = "Note or source";
+        const noteArea = document.createElement("textarea");
+        noteArea.id = noteId;
+        noteArea.maxLength = 1000;
+        noteArea.value = entry.note;
+        noteArea.setAttribute("aria-label", "Note or source for " + rule.id);
+        noteArea.addEventListener("input", function () {
+          entry.note = noteArea.value.slice(0, 1000);
+          const previousTimer = pendingNoteSaves.get(rule.id);
+          if (previousTimer) window.clearTimeout(previousTimer);
+          const timer = window.setTimeout(function () {
+            entry.savedAt = new Date().toISOString();
+            saveState();
+            savedTime.textContent = savedLabel(entry.savedAt);
+            pendingNoteSaves.delete(rule.id);
+          }, 300);
+          pendingNoteSaves.set(rule.id, timer);
+        });
+        noteField.appendChild(noteLabel);
+        noteField.appendChild(noteArea);
+        panel.appendChild(noteField);
+        const savedTime = document.createElement("p");
+        savedTime.className = "scholar-saved-at";
+        savedTime.textContent = savedLabel(entry.savedAt);
+        panel.appendChild(savedTime);
+        return panel;
+      }
+
+      function allRules() {
+        return Array.from(ruleCatalog.values()).map(function (rule) {
+          const entry = getEntry(rule.id);
+          return {
+            id: rule.id,
+            articles: rule.articles,
+            verdict: entry.verdict,
+            note: entry.note,
+            savedAt: entry.savedAt
+          };
+        });
+      }
+
+      function downloadFile(filename, text, mimeType) {
+        const blob = new Blob([text], { type: mimeType });
+        const objectUrl = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = objectUrl;
+        anchor.download = filename;
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+        window.setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 1000);
+      }
+
+      function exportJson() {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          rulePackVersion: rulePackVersion,
+          reviewer: state.reviewer,
+          rules: allRules()
+        };
+        try {
+          downloadFile("shariahos-scholar-review.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+          feedback.textContent = "Downloaded JSON.";
+        } catch (error) {
+          feedback.textContent = "Unable to download JSON.";
+        }
+      }
+
+      function csvCell(value) {
+        return '"' + String(value == null ? "" : value).replace(/"/g, '""') + '"';
+      }
+
+      function exportCsv() {
+        const header = "Rule,Articles,Scholar Verdict,Note,Reviewer,Saved At,Rule Pack Version";
+        const rows = allRules().map(function (rule) {
+          return [rule.id, rule.articles, verdictLabels[rule.verdict] || "Not reviewed", rule.note, state.reviewer, rule.savedAt, rulePackVersion].map(csvCell).join(",");
+        });
+        try {
+          downloadFile("shariahos-scholar-review.csv", [header].concat(rows).join("\r\n"), "text/csv;charset=utf-8;");
+          feedback.textContent = "Downloaded CSV.";
+        } catch (error) {
+          feedback.textContent = "Unable to download CSV.";
+        }
+      }
+
+      function fallbackCopy(text) {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "readonly");
+        area.style.position = "fixed";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        let didCopy = false;
+        try { didCopy = document.execCommand("copy"); } catch (error) { didCopy = false; }
+        document.body.removeChild(area);
+        return didCopy ? Promise.resolve() : Promise.reject(new Error("Copy failed"));
+      }
+
+      function copySummary() {
+        const text = allRules().map(function (rule) {
+          const singleLineNote = String(rule.note || "").replace(/[\r\n]+/g, " ");
+          return rule.id + " | " + (verdictLabels[rule.verdict] || "Not reviewed") + " | " + singleLineNote;
+        }).join("\n");
+        const clipboard = window.navigator.clipboard;
+        const copied = clipboard && typeof clipboard.writeText === "function"
+          ? clipboard.writeText(text).catch(function () { return fallbackCopy(text); })
+          : fallbackCopy(text);
+        copied.then(function () {
+          feedback.textContent = "Summary copied.";
+        }).catch(function () {
+          feedback.textContent = "Copy unavailable.";
+        });
+      }
+
+      function setMode(nextMode) {
+        modeOn = nextMode;
+        toggle.setAttribute("aria-pressed", modeOn ? "true" : "false");
+        document.body.classList.toggle("scholar-review-active", modeOn);
+        toolbar.hidden = !modeOn;
+        if (modeOn) {
+          if (rulesNav) rulesNav.click();
+          renderScholarPanels();
+        } else {
+          renderScholarPanels();
+          clearPending = false;
+          clearButton.textContent = "Clear all scholar notes";
+        }
+      }
+
+      toggle.addEventListener("click", function () { setMode(!modeOn); });
+      reviewerInput.addEventListener("input", function () {
+        state.reviewer = reviewerInput.value;
+        saveState();
+      });
+      exportJsonButton.addEventListener("click", exportJson);
+      exportCsvButton.addEventListener("click", exportCsv);
+      copyButton.addEventListener("click", copySummary);
+      clearButton.addEventListener("click", function () {
+        if (!clearPending) {
+          clearPending = true;
+          clearButton.textContent = "Confirm clear all scholar notes";
+          feedback.textContent = "Select the confirm button again to clear all notes.";
+          return;
+        }
+        pendingNoteSaves.forEach(function (timer) { window.clearTimeout(timer); });
+        pendingNoteSaves.clear();
+        state.reviewer = "";
+        state.rules = {};
+        reviewerInput.value = "";
+        clearPending = false;
+        clearButton.textContent = "Clear all scholar notes";
+        saveState();
+        renderScholarPanels();
+        feedback.textContent = "Scholar notes cleared.";
+      });
+
+      function mutationHasRuleRows(records) {
+        return records.some(function (record) {
+          return Array.from(record.addedNodes).concat(Array.from(record.removedNodes)).some(function (node) {
+            return node.nodeType === 1 && !node.hasAttribute("data-scholar-panel-row") && !node.closest("[data-scholar-panel-row]");
+          });
+        });
+      }
+
+      loadState();
+      reviewerInput.value = state.reviewer;
+      showStorageState();
+      collectRuleCatalog();
+      const observer = new MutationObserver(function (records) {
+        if (!mutationHasRuleRows(records)) return;
+        collectRuleCatalog();
+        if (modeOn) renderScholarPanels();
+      });
+      observer.observe(tableBody, { childList: true, subtree: true });
+      updateCounts();
     })();
   </script>
 </body>
