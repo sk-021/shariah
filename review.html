@@ -574,6 +574,7 @@
       .btn,
       .stepper button,
       .nav-links a,
+      .wordmark,
       input[type="text"],
       input[type="date"],
       input[type="number"],
@@ -581,6 +582,7 @@
       .radio-label {
         min-height: 44px;
       }
+      .wordmark { display: inline-flex; align-items: center; }
       .btn-small { min-height: 44px; }
       .upload-grid { grid-template-columns: 1fr; }
     }
@@ -1196,10 +1198,25 @@
           '<span class="summary-chip flag-green">Met: ' + sum.green + '</span>' +
           '<span class="summary-chip flag-planned">Planned: ' + sum.planned + '</span>';
 
+        var filterCounts = {
+          all: (evaluation.rules || []).length,
+          red: sum.red,
+          amber: sum.amber,
+          grey: sum.grey,
+          green: sum.green
+        };
+        var filterLabels = {
+          all: 'All',
+          red: 'Red',
+          amber: 'Amber',
+          grey: 'Missing',
+          green: 'Green'
+        };
         var filterBtns = document.querySelectorAll('.btn-filter');
         for (var i = 0; i < filterBtns.length; i++) {
           var f = filterBtns[i].getAttribute('data-filter');
           filterBtns[i].setAttribute('aria-pressed', f === state.filter ? 'true' : 'false');
+          filterBtns[i].textContent = filterLabels[f] + ' (' + filterCounts[f] + ')';
         }
 
         var listEl = document.getElementById('findings-list');
