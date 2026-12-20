@@ -1590,8 +1590,9 @@
               return;
             }
             var relayUrl = window.RELAY_URL || '/extract';
+            var clientTimeout = Number(window.RELAY_TIMEOUT_MS) > 0 ? Number(window.RELAY_TIMEOUT_MS) : 30000;
             var controller = new AbortController();
-            var timer = setTimeout(function () { controller.abort(); }, 30000);
+            var timer = setTimeout(function () { controller.abort(); }, clientTimeout);
 
             return fetch(relayUrl, {
               method: 'POST',

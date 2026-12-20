@@ -1,15 +1,19 @@
 // Cloudflare Pages Function: POST /extract
-// Environment variables: GROQ_API_KEY, GROQ_MODEL, RELAY_MODE ('dummy' or 'live')
+// Environment variables: GROQ_API_KEY, GROQ_MODEL, RELAY_MODE ('dummy' or 'live'),
+// optional GROQ_BASE_URL, ALLOWED_ORIGINS, UPSTREAM_TIMEOUT_MS
 
 import RULEPACK from '../engine/rulepack.js';
 import SAMPLES from '../engine/samples.js';
 import SCHEMA from '../relay/schema.json' with { type: 'json' };
 
+const MAX_BODY_BYTES = 200 * 1024;
 const MAX_TEXT_CHARS = 60000;
 const MAX_STRING_LEN = 500;
 const MAX_QUOTE_LEN = 600;
 const MAX_LOCATOR_LEN = 120;
-const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const DEFAULT_GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const DEFAULT_TIMEOUT_MS = 25000;
+const DEFAULT_MAX_TOKENS = 4096;
 
 const FACT_SPECS = {};
 for (const f of RULEPACK.facts) {
@@ -131,10 +135,37 @@ function buildDummyFacts(text) {
 }
 
 export async function onRequestPost(context) {
+  const req = context && context.request;
   const env = (context && context.env) || {};
+
+  if (!req || req.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed.' }, 405);
+  }
+
+  const allowedOriginsRaw = typeof env.ALLOWED_ORIGINS === 'string' ? env.ALLOWED_ORIGINS.trim() : '';
+  if (allowedOriginsRaw) {
+    const allowed = allowedOriginsRaw.split(',').map((s) => s.trim()).filter(Boolean);
+    const origin = req.headers && typeof req.headers.get === 'function' ? (req.headers.get('origin') || '') : '';
+    if (!origin || !allowed.includes(origin)) {
+      return jsonResponse({ error: 'Origin not permitted.' }, 403);
+    }
+  }
+
+  let rawBody;
+  try {
+    rawBody = await req.text();
+  } catch {
+    return jsonResponse({ error: 'Could not read request body.' }, 400);
+  }
+
+  const bodyBytes = new TextEncoder().encode(rawBody || '').byteLength;
+  if (bodyBytes > MAX_BODY_BYTES) {
+    return jsonResponse({ error: 'Request body exceeds the 200 KB limit.' }, 413);
+  }
+
   let body;
   try {
-    body = await context.request.json();
+    body = JSON.parse(rawBody || '{}');
   } catch {
     return jsonResponse({ error: 'Invalid JSON request body.' }, 400);
   }
@@ -151,6 +182,8 @@ export async function onRequestPost(context) {
   const mode = String(env.RELAY_MODE || '').toLowerCase();
   const apiKey = env.GROQ_API_KEY || '';
   const model = env.GROQ_MODEL || 'openai/gpt-oss-120b';
+  const groqUrl = env.GROQ_BASE_URL || DEFAULT_GROQ_URL;
+  const timeoutMs = Number(env.UPSTREAM_TIMEOUT_MS) > 0 ? Number(env.UPSTREAM_TIMEOUT_MS) : DEFAULT_TIMEOUT_MS;
 
   if (mode === 'dummy' || !apiKey) {
     const facts = buildDummyFacts(text);
@@ -161,9 +194,12 @@ export async function onRequestPost(context) {
     }, 200);
   }
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
   let upstream;
   try {
-    upstream = await fetch(GROQ_URL, {
+    upstream = await fetch(groqUrl, {
       method: 'POST',
       headers: {
         'authorization': 'Bearer ' + apiKey,
@@ -172,6 +208,7 @@ export async function onRequestPost(context) {
       body: JSON.stringify({
         model: model,
         temperature: 0,
+        max_tokens: DEFAULT_MAX_TOKENS,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: 'Filename: ' + filename + '\n\nDOCUMENT DATA:\n' + text }
@@ -180,14 +217,22 @@ export async function onRequestPost(context) {
           type: 'json_schema',
           json_schema: SCHEMA
         }
-      })
+      }),
+      signal: controller.signal
     });
-  } catch {
+  } catch (err) {
+    clearTimeout(timer);
+    if (err && err.name === 'AbortError') {
+      return jsonResponse({ error: 'Model relay request timed out.' }, 504);
+    }
     return jsonResponse({ error: 'Model relay request failed.' }, 502);
+  } finally {
+    clearTimeout(timer);
   }
 
   if (!upstream.ok) {
-    return jsonResponse({ error: 'Model relay returned HTTP ' + upstream.status + '.' }, 502);
+    const status = upstream.status === 429 ? 429 : 502;
+    return jsonResponse({ error: status === 429 ? 'Model relay rate limited.' : 'Model relay request failed.' }, status);
   }
 
   let completion;
@@ -205,7 +250,11 @@ export async function onRequestPost(context) {
     return jsonResponse({ error: 'Model returned invalid JSON facts.' }, 502);
   }
 
-  const facts = sanitizeModelFacts(parsed && parsed.facts);
+  if (!parsed || typeof parsed !== 'object' || !parsed.facts || typeof parsed.facts !== 'object') {
+    return jsonResponse({ error: 'Model returned an unexpected response shape.' }, 502);
+  }
+
+  const facts = sanitizeModelFacts(parsed.facts);
   return jsonResponse({
     mode: 'live',
     filename: filename,

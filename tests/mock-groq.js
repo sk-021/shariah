@@ -1,0 +1,286 @@
+'use strict';
+
+const http = require('http');
+const path = require('path');
+const { pathToFileURL } = require('url');
+
+const FAKE_KEY = 'TEST-KEY-NOT-REAL';
+const TEST_MODEL = 'openai/gpt-oss-120b';
+const DOC_TEXT = 'Deal Reference: SYN-2026-001. Cost price: AED 500,000.';
+
+let mockMode = 'valid';
+let mockCalls = 0;
+let lastCapturedReq = null;
+
+function startMockServer() {
+  return new Promise((resolve) => {
+    const server = http.createServer(async (req, res) => {
+      mockCalls += 1;
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      const bodyStr = Buffer.concat(chunks).toString('utf8');
+      let parsed = null;
+      try { parsed = JSON.parse(bodyStr); } catch { parsed = null; }
+      lastCapturedReq = { headers: req.headers, body: parsed };
+
+      if (mockMode === 'hang') {
+        setTimeout(() => {
+          if (!res.writableEnded) {
+            res.writeHead(200, { 'content-type': 'application/json' });
+            res.end('{}');
+          }
+        }, 5000);
+        return;
+      }
+      if (mockMode === '429') {
+        res.writeHead(429, { 'content-type': 'application/json', 'x-upstream-secret': 'leak-me' });
+        res.end(JSON.stringify({ error: 'upstream rate limit detail ' + FAKE_KEY }));
+        return;
+      }
+      if (mockMode === '500') {
+        res.writeHead(500, { 'content-type': 'application/json', 'x-upstream-secret': 'leak-me' });
+        res.end(JSON.stringify({ error: 'upstream crash detail ' + FAKE_KEY }));
+        return;
+      }
+      if (mockMode === 'wrong_shape') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ unexpected: true }) } }] }));
+        return;
+      }
+      if (mockMode === 'extra_fields') {
+        const content = {
+          facts: {
+            dealRef: { value: 'SYN-2026-001', quote: 'Deal Reference: SYN-2026-001', locator: 'p.1', confidence: 0.99, state: 'found', flag: 'green', verdict: 'pass' },
+            costPrice: { value: 500000, quote: 'Cost price: AED 500,000.', locator: 'p.4', confidence: 0.98, state: 'found', extra: 'drop' },
+            unknownFact: { value: 'x', quote: 'y', locator: 'z', confidence: 1, state: 'found' }
+          },
+          flag: 'green'
+        };
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(content) } }] }));
+        return;
+      }
+      if (mockMode === 'bad_quote') {
+        const content = {
+          facts: {
+            dealRef: { value: 'SYN-2026-001', quote: 'Not present in document text at all', locator: 'p.1', confidence: 0.99, state: 'found' }
+          }
+        };
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(content) } }] }));
+        return;
+      }
+      // valid
+      const content = {
+        facts: {
+          dealRef: { value: 'SYN-2026-001', quote: 'Deal Reference: SYN-2026-001', locator: 'p.1', confidence: 0.99, state: 'found' },
+          costPrice: { value: 500000, quote: 'Cost price: AED 500,000.', locator: 'p.4', confidence: 0.99, state: 'found' }
+        }
+      };
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(content) } }] }));
+    });
+    server.listen(0, '127.0.0.1', () => resolve(server));
+  });
+}
+
+async function run() {
+  const engine = require(path.join(__dirname, '..', 'engine', 'engine.js'));
+  const fnUrl = pathToFileURL(path.join(__dirname, '..', 'functions', 'extract.js')).href;
+  const mod = await import(fnUrl);
+  const onRequestPost = mod.onRequestPost;
+
+  const server = await startMockServer();
+  const baseUrl = 'http://127.0.0.1:' + server.address().port + '/v1/chat/completions';
+
+  const baseEnv = {
+    GROQ_API_KEY: FAKE_KEY,
+    GROQ_MODEL: TEST_MODEL,
+    RELAY_MODE: 'live',
+    GROQ_BASE_URL: baseUrl,
+    UPSTREAM_TIMEOUT_MS: '300'
+  };
+
+  let passed = 0;
+  let failed = 0;
+  function report(name, status, keyLeaked, ok, detail) {
+    if (ok) passed += 1;
+    else failed += 1;
+    console.log((ok ? 'PASS' : 'FAIL') + ' | ' + name + ' | status=' + status + ' | keyLeaked=' + (keyLeaked ? 'yes' : 'no') + (detail ? ' | ' + detail : ''));
+  }
+
+  try {
+    // 1. Valid schema reply + verify outbound request contract
+    mockMode = 'valid'; mockCalls = 0;
+    let resp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+      })
+    });
+    let raw = await resp.text();
+    let leaked = raw.includes(FAKE_KEY);
+    const reqOk = lastCapturedReq &&
+      lastCapturedReq.headers.authorization === 'Bearer ' + FAKE_KEY &&
+      lastCapturedReq.body.model === TEST_MODEL &&
+      lastCapturedReq.body.max_tokens > 0 &&
+      lastCapturedReq.body.response_format &&
+      lastCapturedReq.body.response_format.type === 'json_schema' &&
+      lastCapturedReq.body.response_format.json_schema.strict === true &&
+      /extract/i.test(lastCapturedReq.body.messages[0].content) &&
+      /verbatim/i.test(lastCapturedReq.body.messages[0].content) &&
+      /never guess/i.test(lastCapturedReq.body.messages[0].content) &&
+      /DATA/i.test(lastCapturedReq.body.messages[0].content) &&
+      lastCapturedReq.body.messages[1].content.includes(DOC_TEXT);
+    const noWildcard = resp.headers.get('access-control-allow-origin') !== '*';
+    report('valid', resp.status, leaked, resp.status === 200 && !leaked && reqOk && noWildcard, 'reqContract=' + reqOk);
+
+    // 2. Wrong shape
+    mockMode = 'wrong_shape'; mockCalls = 0;
+    resp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+      })
+    });
+    raw = await resp.text(); leaked = raw.includes(FAKE_KEY);
+    report('wrong_shape', resp.status, leaked, resp.status === 502 && !leaked);
+
+    // 3. Extra flag/verdict fields
+    mockMode = 'extra_fields'; mockCalls = 0;
+    resp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+      })
+    });
+    raw = await resp.text(); leaked = raw.includes(FAKE_KEY);
+    const ef = JSON.parse(raw);
+    const efClean = !('flag' in ef) && !('unknownFact' in ef.facts) && Object.values(ef.facts).every((f) => !('flag' in f) && !('verdict' in f) && !('extra' in f));
+    report('extra_fields', resp.status, leaked, resp.status === 200 && !leaked && efClean, 'sanitized=' + efClean);
+
+    // 4. Bad quote (verifyQuote rejects)
+    mockMode = 'bad_quote'; mockCalls = 0;
+    resp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+      })
+    });
+    raw = await resp.text(); leaked = raw.includes(FAKE_KEY);
+    const bq = JSON.parse(raw);
+    const rejected = !engine.verifyQuote(bq.facts.dealRef.quote, DOC_TEXT);
+    report('bad_quote', resp.status, leaked, resp.status === 200 && !leaked && rejected, 'verifyQuoteRejected=' + rejected);
+
+    // 5. 429 (must not retry, must not forward upstream body/headers)
+    mockMode = '429'; mockCalls = 0;
+    resp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+      })
+    });
+    raw = await resp.text(); leaked = raw.includes(FAKE_KEY);
+    const noHeaderLeak = !resp.headers.get('x-upstream-secret');
+    report('429', resp.status, leaked, resp.status === 429 && mockCalls === 1 && !leaked && noHeaderLeak, 'calls=' + mockCalls);
+
+    // 6. 500
+    mockMode = '500'; mockCalls = 0;
+    resp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+      })
+    });
+    raw = await resp.text(); leaked = raw.includes(FAKE_KEY);
+    report('500', resp.status, leaked, resp.status === 502 && !leaked && !resp.headers.get('x-upstream-secret'));
+
+    // 7. Hang (abort timeout)
+    mockMode = 'hang'; mockCalls = 0;
+    resp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+      })
+    });
+    raw = await resp.text(); leaked = raw.includes(FAKE_KEY);
+    report('hang', resp.status, leaked, resp.status === 504 && !leaked);
+
+    // 8. Abuse limits
+    resp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', { method: 'GET' })
+    });
+    raw = await resp.text();
+    report('non-POST 405', resp.status, raw.includes(FAKE_KEY), resp.status === 405);
+
+    resp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: 'a'.repeat(205 * 1024), filename: 'big.txt' })
+      })
+    });
+    raw = await resp.text();
+    report('body >200KB 413', resp.status, raw.includes(FAKE_KEY), resp.status === 413);
+
+    resp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: 'a'.repeat(60001), filename: 'long.txt' })
+      })
+    });
+    raw = await resp.text();
+    report('text >60000 413', resp.status, raw.includes(FAKE_KEY), resp.status === 413);
+
+    resp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: '   ', filename: 'empty.txt' })
+      })
+    });
+    raw = await resp.text();
+    report('empty text 400', resp.status, raw.includes(FAKE_KEY), resp.status === 400);
+
+    resp = await onRequestPost({
+      env: Object.assign({}, baseEnv, { ALLOWED_ORIGINS: 'https://shariahos.example' }),
+      request: new Request('http://localhost/extract', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'origin': 'https://evil.example' },
+        body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+      })
+    });
+    raw = await resp.text();
+    report('wrong Origin 403', resp.status, raw.includes(FAKE_KEY), resp.status === 403);
+  } finally {
+    server.close();
+  }
+
+  console.log('---');
+  console.log('TOTAL: ' + (passed + failed) + ' | PASSED: ' + passed + ' | FAILED: ' + failed);
+  if (failed > 0) process.exit(1);
+}
+
+run().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
