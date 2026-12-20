@@ -1,0 +1,1558 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>ShariahOS | Murabaha review workflow</title>
+  <meta name="description" content="ShariahOS scholar review workflow for Murabaha pre-review readiness. Draft readiness check. Not a Shariah ruling.">
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f7f4ec;
+      --surface: #ffffff;
+      --ink: #14211f;
+      --muted: #4a5754;
+      --hairline: #d9d3c4;
+      --green: #0f3d34;
+      --brass: #9a7b46;
+      --brass-text: #7a5f2e;
+      --link: var(--green);
+      --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --content: 1120px;
+      --radius: 4px;
+      --flag-green-fg: #0f5132;
+      --flag-green-bg: #ebf5ef;
+      --flag-green-bd: #b5d8c3;
+      --flag-red-fg: #8c1d20;
+      --flag-red-bg: #fdf0f0;
+      --flag-red-bd: #e5b8ba;
+      --flag-amber-fg: #6f4900;
+      --flag-amber-bg: #fdf5e4;
+      --flag-amber-bd: #e4c98d;
+      --flag-grey-fg: #3e4a47;
+      --flag-grey-bg: #f0eee7;
+      --flag-grey-bd: #cfc9ba;
+      --flag-planned-fg: #4a5754;
+      --flag-planned-bg: #f7f4ec;
+      --flag-planned-bd: #d9d3c4;
+      --error-fg: #8c1d20;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --page: #0b1512;
+        --surface: #121d1a;
+        --ink: #e9eeea;
+        --muted: #aab5b0;
+        --hairline: #26352f;
+        --green: #1b5e50;
+        --brass: #c2a266;
+        --brass-text: #c2a266;
+        --link: var(--brass-text);
+        --flag-green-fg: #93dfc0;
+        --flag-green-bg: #132c23;
+        --flag-green-bd: #285745;
+        --flag-red-fg: #ffaba8;
+        --flag-red-bg: #311718;
+        --flag-red-bd: #6b3033;
+        --flag-amber-fg: #f4cc7e;
+        --flag-amber-bg: #2c2312;
+        --flag-amber-bd: #664f24;
+        --flag-grey-fg: #c9d2ce;
+        --flag-grey-bg: #1c2824;
+        --flag-grey-bd: #394a44;
+        --flag-planned-fg: #aab5b0;
+        --flag-planned-bg: #15211e;
+        --flag-planned-bd: #2c3d37;
+        --error-fg: #ffaba8;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding-top: 40px;
+      background: var(--page);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--brass-text);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      z-index: 1100;
+      top: 48px;
+      left: -9999px;
+      padding: 8px 16px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      color: var(--ink);
+    }
+    .skip-link:focus, .skip-link:focus-visible {
+      position: fixed;
+      top: 48px;
+      left: 8px;
+      outline: 2px solid var(--brass-text);
+      outline-offset: 2px;
+    }
+
+    .readiness-banner {
+      position: fixed;
+      z-index: 1000;
+      top: 0;
+      right: 0;
+      left: 0;
+      min-height: 40px;
+      padding: 8px 16px;
+      background: var(--green);
+      color: #ffffff;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 20px;
+      letter-spacing: 0.025em;
+    }
+
+    .site-header {
+      position: sticky;
+      z-index: 100;
+      top: 40px;
+      background: var(--page);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .nav-inner {
+      width: min(var(--content), calc(100% - 48px));
+      height: 72px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .wordmark {
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a { font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .nav-links a:hover { text-decoration: underline; }
+
+    .container { width: min(var(--content), calc(100% - 48px)); margin-inline: auto; }
+    main { padding: 32px 0 64px; min-width: 0; }
+
+    h1, h2, h3, h4 { margin-top: 0; font-family: var(--display); font-weight: 500; }
+    h1 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 8px; }
+    h2 { font-size: clamp(22px, 3vw, 28px); letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 12px; }
+    h3 { font-size: 19px; letter-spacing: -0.015em; line-height: 1.25; margin-bottom: 8px; }
+    p { margin-top: 0; }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .top-bar-intro { max-width: 560px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--brass-text);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .subtitle { margin: 0; color: var(--muted); font-size: 15px; }
+
+    .scholar-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 240px;
+      flex: 0 1 320px;
+    }
+    .scholar-box label { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .storage-warning {
+      margin: 0 0 16px;
+      padding: 10px 14px;
+      border: 1px solid var(--flag-amber-bd);
+      border-radius: var(--radius);
+      background: var(--flag-amber-bg);
+      color: var(--flag-amber-fg);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .locked-banner {
+      margin: 0 0 16px;
+      padding: 12px 16px;
+      border: 1px solid var(--flag-green-bd);
+      border-radius: var(--radius);
+      background: var(--flag-green-bg);
+      color: var(--flag-green-fg);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .inline-notice {
+      margin: 0 0 16px;
+      padding: 10px 14px;
+      border: 1px solid var(--hairline);
+      border-left: 3px solid var(--brass);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .inline-error {
+      margin: 8px 0 0;
+      color: var(--error-fg);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    input:disabled, select:disabled, textarea:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .btn {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--brass); background: var(--page); }
+    .btn:active:not(:disabled) { border-color: var(--ink); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      border-color: var(--green);
+      background: var(--green);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      border-color: var(--green);
+      filter: brightness(1.08);
+      background: var(--green);
+    }
+    .btn-small { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+    .btn-filter[aria-pressed="true"] {
+      border-color: var(--green);
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .stepper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 28px;
+      padding: 0;
+      list-style: none;
+    }
+    .stepper button {
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--body);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .stepper button:hover { color: var(--ink); border-color: var(--brass); }
+    .stepper button[aria-current="step"] {
+      border-color: var(--green);
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .panel {
+      padding: 24px;
+      border: 1px solid var(--hairline);
+      border-top: 2px solid var(--brass);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin-bottom: 24px;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .upload-card {
+      padding: 20px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--page);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .upload-card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+
+    .step-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .fact-group {
+      margin-bottom: 24px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .fact-group-title {
+      margin: 0;
+      padding: 12px 16px;
+      background: var(--page);
+      border-bottom: 1px solid var(--hairline);
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 500;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid var(--hairline);
+      text-align: left;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: 0; }
+    th {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--surface);
+    }
+    .fact-help { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .quote-text { display: block; font-size: 13px; color: var(--ink); font-style: italic; }
+    .locator-text { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .state-found { color: var(--flag-green-fg); background: var(--flag-green-bg); border-color: var(--flag-green-bd); }
+    .state-missing { color: var(--flag-grey-fg); background: var(--flag-grey-bg); border-color: var(--flag-grey-bd); }
+    .state-ambiguous { color: var(--flag-amber-fg); background: var(--flag-amber-bg); border-color: var(--flag-amber-bd); }
+    .confirmed-note { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+    .fact-actions { display: flex; flex-direction: column; gap: 6px; min-width: 92px; }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .summary-chip {
+      padding: 6px 12px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--page);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .findings-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .rule-card {
+      padding: 20px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .rule-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .rule-title { margin: 0; font-family: var(--display); font-size: 20px; font-weight: 500; }
+    .flag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .flag-green { color: var(--flag-green-fg); background: var(--flag-green-bg); border-color: var(--flag-green-bd); }
+    .flag-red { color: var(--flag-red-fg); background: var(--flag-red-bg); border-color: var(--flag-red-bd); }
+    .flag-amber { color: var(--flag-amber-fg); background: var(--flag-amber-bg); border-color: var(--flag-amber-bd); }
+    .flag-grey { color: var(--flag-grey-fg); background: var(--flag-grey-bg); border-color: var(--flag-grey-bd); }
+    .flag-planned { color: var(--flag-planned-fg); background: var(--flag-planned-bg); border-color: var(--flag-planned-bd); }
+
+    .rule-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tier-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--page);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .rule-reason { margin: 8px 0; color: var(--ink); font-size: 15px; }
+    .rule-quotes {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-left: 2px solid var(--brass);
+      background: var(--page);
+      font-size: 13px;
+      list-style: none;
+    }
+    .rule-quotes li { margin-bottom: 6px; }
+    .rule-quotes li:last-child { margin-bottom: 0; }
+
+    .verdict-card {
+      padding: 18px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--page);
+      margin-bottom: 14px;
+    }
+    .verdict-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 12px 0 10px;
+    }
+    .radio-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .sign-area {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .record-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+      padding: 16px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--page);
+    }
+    .record-meta dt { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .record-meta dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+    .record-section { margin-bottom: 28px; }
+    .record-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--hairline); border-radius: var(--radius); }
+    .record-table-wrap table { min-width: 600px; }
+
+    .site-footer {
+      border-top: 1px solid var(--hairline);
+      padding: 24px 0 40px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 899px) {
+      .btn,
+      .stepper button,
+      .nav-links a,
+      input[type="text"],
+      input[type="date"],
+      input[type="number"],
+      select,
+      .radio-label {
+        min-height: 44px;
+      }
+      .btn-small { min-height: 44px; }
+      .upload-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+      .nav-inner, .container { width: min(var(--content), calc(100% - 32px)); }
+      .nav-inner { height: auto; flex-wrap: wrap; gap: 0; padding: 8px 0; }
+      .wordmark { order: 1; }
+      .nav-links {
+        order: 3;
+        flex: 0 0 100%;
+        gap: 12px;
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-top: 4px;
+      }
+      main { padding: 20px 0 48px; }
+      .panel { padding: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn { transition: none; }
+    }
+
+    @media print {
+      body { padding-top: 0; background: #ffffff; color: #000000; font-size: 12px; }
+      .skip-link,
+      .readiness-banner,
+      .site-header,
+      .stepper,
+      .step-nav,
+      .no-print,
+      #step-1,
+      #step-2,
+      #step-3,
+      #step-4,
+      .scholar-box {
+        display: none !important;
+      }
+      #step-5 { display: block !important; }
+      .container { width: 100%; max-width: none; }
+      .panel { border: 0; padding: 0; background: #ffffff; }
+      .record-table-wrap { overflow: visible; border: 1px solid #cccccc; }
+      .record-table-wrap table { min-width: 0; font-size: 11px; }
+      .flag-badge, .state-pill { border: 1px solid #666666; color: #000000; background: #ffffff; }
+      .site-footer { border-top: 1px solid #cccccc; color: #333333; padding-top: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="readiness-banner">Draft readiness check. Not a Shariah ruling.</div>
+
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="wordmark" href="index.html">ShariahOS</a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="demo.html">Older form-based demo</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <div class="top-bar">
+      <div class="top-bar-intro">
+        <p class="eyebrow">Murabaha scholar review</p>
+        <h1>Pre-review readiness record</h1>
+        <p class="subtitle">Review extracted deal facts, inspect rule flags with evidence quotes, and sign a scholar record.</p>
+      </div>
+      <div class="scholar-box">
+        <label for="scholar-name">Scholar name (required to confirm or sign)</label>
+        <input id="scholar-name" type="text" placeholder="Enter scholar full name" autocomplete="name">
+      </div>
+    </div>
+
+    <div id="storage-warning" class="storage-warning hidden" role="status">Not saved in this browser</div>
+    <div id="locked-banner" class="locked-banner hidden" role="status"></div>
+    <div id="action-error" class="inline-error hidden" role="alert"></div>
+
+    <ol class="stepper" id="stepper" aria-label="Review steps">
+      <li><button type="button" data-step="1" aria-current="step">1. Upload</button></li>
+      <li><button type="button" data-step="2">2. Facts</button></li>
+      <li><button type="button" data-step="3">3. Findings</button></li>
+      <li><button type="button" data-step="4">4. Verdict</button></li>
+      <li><button type="button" data-step="5">5. Record</button></li>
+    </ol>
+
+    <section id="step-1" class="panel" aria-labelledby="step-1-title">
+      <h2 id="step-1-title">1. Upload deal or load a sample</h2>
+      <p class="inline-notice">Use synthetic documents only.</p>
+
+      <div class="upload-grid">
+        <div class="upload-card">
+          <h3>Sample pack</h3>
+          <p>Load one of four synthetic Murabaha deals to walk through facts, flags, and signing.</p>
+          <label for="sample-select">Choose a sample deal</label>
+          <select id="sample-select">
+            <option value="clean">Clean deal</option>
+            <option value="r1Issue">Sale before possession</option>
+            <option value="mixed">Mixed issues</option>
+            <option value="sparse">Sparse document</option>
+          </select>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="btn-load-sample">Use sample pack</button>
+          </div>
+        </div>
+
+        <div class="upload-card">
+          <h3>Manual entry</h3>
+          <p>Start with every fact marked as missing evidence and enter values yourself.</p>
+          <div class="action-row">
+            <button type="button" class="btn" id="btn-manual-start">Enter facts manually</button>
+          </div>
+          <hr style="border:0;border-top:1px solid var(--hairline);width:100%;margin:8px 0;">
+          <label for="file-upload">Upload a document (reader connects in the next phase)</label>
+          <input id="file-upload" type="file" disabled aria-disabled="true">
+        </div>
+      </div>
+
+      <div class="step-nav">
+        <span></span>
+        <button type="button" class="btn" data-goto="2">Next: Facts</button>
+      </div>
+    </section>
+
+    <section id="step-2" class="panel hidden" aria-labelledby="step-2-title">
+      <h2 id="step-2-title">2. Facts found</h2>
+      <p class="subtitle" style="margin-bottom:16px;">Confirm each fact as scholar or edit its value. Missing facts show "Missing evidence". Every edit and confirmation is recorded in the audit log.</p>
+      <div id="facts-container"></div>
+      <div class="step-nav">
+        <button type="button" class="btn" data-goto="1">Back: Upload</button>
+        <button type="button" class="btn btn-primary" data-goto="3">Next: Findings</button>
+      </div>
+    </section>
+
+    <section id="step-3" class="panel hidden" aria-labelledby="step-3-title">
+      <h2 id="step-3-title">3. Findings</h2>
+      <p class="inline-notice">Rule pack v1-draft. Official CBUAE text not yet checked.</p>
+      <div class="summary-strip" id="findings-summary"></div>
+      <div class="filter-bar" role="group" aria-label="Filter rules by flag">
+        <button type="button" class="btn btn-small btn-filter" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="btn btn-small btn-filter" data-filter="red" aria-pressed="false">Red</button>
+        <button type="button" class="btn btn-small btn-filter" data-filter="amber" aria-pressed="false">Amber</button>
+        <button type="button" class="btn btn-small btn-filter" data-filter="grey" aria-pressed="false">Missing</button>
+        <button type="button" class="btn btn-small btn-filter" data-filter="green" aria-pressed="false">Green</button>
+      </div>
+      <div class="findings-list" id="findings-list"></div>
+      <div class="step-nav">
+        <button type="button" class="btn" data-goto="2">Back: Facts</button>
+        <button type="button" class="btn btn-primary" data-goto="4">Next: Verdict</button>
+      </div>
+    </section>
+
+    <section id="step-4" class="panel hidden" aria-labelledby="step-4-title">
+      <h2 id="step-4-title">4. Scholar verdict</h2>
+      <p class="inline-notice" id="proposed-summary"></p>
+      <p class="subtitle" style="margin-bottom:16px;">The scholar's decision is the verdict. Record a decision for every red, amber, or missing evidence rule before signing.</p>
+      <div id="verdict-list"></div>
+      <div class="sign-area">
+        <button type="button" class="btn btn-primary" id="btn-sign" disabled>Sign record</button>
+        <span id="sign-hint" class="subtitle" style="font-size:13px;"></span>
+      </div>
+      <div class="step-nav">
+        <button type="button" class="btn" data-goto="3">Back: Findings</button>
+        <button type="button" class="btn" data-goto="5">Next: Record</button>
+      </div>
+    </section>
+
+    <section id="step-5" class="panel hidden" aria-labelledby="step-5-title">
+      <h2 id="step-5-title">5. Review record</h2>
+      <div class="action-row no-print" style="margin-bottom:20px;">
+        <button type="button" class="btn btn-primary" id="btn-download-json">Download JSON</button>
+        <button type="button" class="btn" id="btn-print">Print</button>
+      </div>
+      <div id="record-content"></div>
+      <div class="step-nav">
+        <button type="button" class="btn" data-goto="4">Back: Verdict</button>
+        <span></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Rules are fixed and documented. A scholar signs every verdict.
+    </div>
+  </footer>
+
+  <script src="engine/rulepack.js"></script>
+  <script src="engine/engine.js"></script>
+  <script src="engine/samples.js"></script>
+  <script src="engine/factlabels.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'shariahos-review-v1';
+      var SAMPLE_NAMES = {
+        clean: 'Clean deal',
+        r1Issue: 'Sale before possession',
+        mixed: 'Mixed issues',
+        sparse: 'Sparse document'
+      };
+      var TIER_TOOLTIPS = {
+        T1: 'T1: Official text (not yet obtained)',
+        T2: 'T2: AAOIFI standard (SS8)',
+        T3: 'T3: Secondary summary',
+        T4: 'T4: Builder inference'
+      };
+      var TIER_SHORT = {
+        T1: 'T1 Official text',
+        T2: 'T2 AAOIFI standard',
+        T3: 'T3 Secondary summary',
+        T4: 'T4 Builder inference'
+      };
+
+      var storageAvailable = true;
+      var state = {
+        step: 1,
+        documentName: 'Clean deal',
+        sampleKey: 'clean',
+        scholarName: '',
+        facts: {},
+        decisions: {},
+        auditLog: [],
+        signedAt: null,
+        filter: 'all'
+      };
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function nowISO() {
+        return new Date().toISOString();
+      }
+
+      function escapeHtml(val) {
+        return String(val === null || val === undefined ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function emptyFacts() {
+        var out = {};
+        var list = (window.RULEPACK && window.RULEPACK.facts) || [];
+        for (var i = 0; i < list.length; i++) {
+          out[list[i].id] = {
+            value: null,
+            quote: '',
+            locator: '',
+            confidence: 0,
+            state: 'missing',
+            confirmedBy: null
+          };
+        }
+        return out;
+      }
+
+      function normalizeFacts(input) {
+        var base = emptyFacts();
+        if (input && typeof input === 'object') {
+          var keys = Object.keys(input);
+          for (var i = 0; i < keys.length; i++) {
+            var k = keys[i];
+            if (Object.prototype.hasOwnProperty.call(base, k) && input[k] && typeof input[k] === 'object') {
+              base[k] = {
+                value: input[k].value !== undefined ? input[k].value : null,
+                quote: input[k].quote || '',
+                locator: input[k].locator || '',
+                confidence: typeof input[k].confidence === 'number' ? input[k].confidence : 0,
+                state: input[k].state || 'missing',
+                confirmedBy: input[k].confirmedBy || null
+              };
+            }
+          }
+        }
+        return base;
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          storageAvailable = false;
+          updateStorageWarning();
+        }
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state.facts = emptyFacts();
+            return;
+          }
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.step = typeof parsed.step === 'number' ? parsed.step : 1;
+            state.documentName = parsed.documentName || 'Manual entry';
+            state.sampleKey = parsed.sampleKey || '';
+            state.scholarName = parsed.scholarName || '';
+            state.facts = normalizeFacts(parsed.facts);
+            state.decisions = parsed.decisions && typeof parsed.decisions === 'object' ? parsed.decisions : {};
+            state.auditLog = Array.isArray(parsed.auditLog) ? parsed.auditLog : [];
+            state.signedAt = parsed.signedAt || null;
+            state.filter = parsed.filter || 'all';
+          }
+        } catch (err) {
+          storageAvailable = false;
+          state.facts = emptyFacts();
+          updateStorageWarning();
+        }
+      }
+
+      function updateStorageWarning() {
+        var el = document.getElementById('storage-warning');
+        if (!el) return;
+        if (!storageAvailable) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      }
+
+      function showActionError(msg) {
+        var el = document.getElementById('action-error');
+        if (!el) return;
+        if (!msg) {
+          el.textContent = '';
+          el.classList.add('hidden');
+          return;
+        }
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+
+      function addAudit(type, detail) {
+        state.auditLog.push({
+          timestamp: nowISO(),
+          actor: state.scholarName.trim() || 'Unspecified',
+          action: type,
+          detail: detail
+        });
+      }
+
+      function evaluateCurrent() {
+        return window.ShariahEngine.evaluate(state.facts, window.RULEPACK);
+      }
+
+      function formatMoney(num) {
+        return Number(num).toLocaleString('en-US', { maximumFractionDigits: 2 });
+      }
+
+      function humanizeReason(reason) {
+        var text = String(reason || '');
+        var fl = window.FACTLABELS || {};
+        var ids = Object.keys(fl).sort(function (a, b) { return b.length - a.length; });
+        for (var i = 0; i < ids.length; i++) {
+          var id = ids[i];
+          var re = new RegExp('\\b' + id + '\\b', 'g');
+          text = text.replace(re, fl[id].label);
+        }
+        text = text.replace(/\((\d{4,}(?:\.\d+)?)\)/g, function (_m, digits) {
+          return '(' + formatMoney(digits) + ')';
+        });
+        return text;
+      }
+
+      function formatClauses(clauses) {
+        if (!Array.isArray(clauses) || clauses.length === 0) {
+          return 'None listed';
+        }
+        return clauses.map(function (c) {
+          return 'AAOIFI SS8 ' + c;
+        }).join(', ');
+      }
+
+      function isLocked() {
+        return Boolean(state.signedAt);
+      }
+
+      function requireScholarName() {
+        if (!state.scholarName.trim()) {
+          showActionError('Enter the scholar name at the top of the page before confirming or signing.');
+          document.getElementById('scholar-name').focus();
+          return false;
+        }
+        showActionError('');
+        return true;
+      }
+
+      function formatDisplayValue(factId, val) {
+        if (val === null || val === undefined || val === '') {
+          return 'Missing evidence';
+        }
+        var meta = (window.FACTLABELS || {})[factId];
+        if (typeof val === 'boolean') {
+          return val ? 'Yes' : 'No';
+        }
+        if (meta && meta.isMoney && typeof val === 'number') {
+          var cur = (state.facts.currency && state.facts.currency.value) || 'AED';
+          return cur + ' ' + formatMoney(val);
+        }
+        return String(val);
+      }
+
+      function setStep(num) {
+        state.step = num;
+        showActionError('');
+        for (var i = 1; i <= 5; i++) {
+          var sec = document.getElementById('step-' + i);
+          if (sec) {
+            if (i === num) sec.classList.remove('hidden');
+            else sec.classList.add('hidden');
+          }
+          var btn = document.querySelector('#stepper button[data-step="' + i + '"]');
+          if (btn) {
+            if (i === num) btn.setAttribute('aria-current', 'step');
+            else btn.removeAttribute('aria-current');
+          }
+        }
+        saveState();
+        renderAll();
+      }
+
+      function renderLockedBanner() {
+        var el = document.getElementById('locked-banner');
+        var nameInput = document.getElementById('scholar-name');
+        if (isLocked()) {
+          el.textContent = 'Record signed and locked by ' + state.scholarName + ' on ' + state.signedAt + '.';
+          el.classList.remove('hidden');
+          nameInput.disabled = true;
+          document.getElementById('btn-load-sample').disabled = true;
+          document.getElementById('btn-manual-start').disabled = true;
+          document.getElementById('sample-select').disabled = true;
+        } else {
+          el.classList.add('hidden');
+          nameInput.disabled = false;
+          document.getElementById('btn-load-sample').disabled = false;
+          document.getElementById('btn-manual-start').disabled = false;
+          document.getElementById('sample-select').disabled = false;
+        }
+      }
+
+      function buildControl(factId, meta, entry) {
+        var disabledAttr = isLocked() ? ' disabled' : '';
+        var val = entry.value;
+        var inputId = 'fact-input-' + factId;
+        if (meta.type === 'bool') {
+          var selTrue = val === true ? ' selected' : '';
+          var selFalse = val === false ? ' selected' : '';
+          return '<select id="' + inputId + '" data-fact-id="' + factId + '" data-type="bool" aria-label="' + escapeHtml(meta.label) + '"' + disabledAttr + '>' +
+            '<option value="">(not set)</option>' +
+            '<option value="true"' + selTrue + '>Yes</option>' +
+            '<option value="false"' + selFalse + '>No</option>' +
+            '</select>';
+        }
+        if (meta.type === 'enum') {
+          var opts = '<option value="">(not set)</option>';
+          var arr = meta.options || [];
+          for (var i = 0; i < arr.length; i++) {
+            var opt = arr[i];
+            var selected = val === opt ? ' selected' : '';
+            opts += '<option value="' + escapeHtml(opt) + '"' + selected + '>' + escapeHtml(opt) + '</option>';
+          }
+          return '<select id="' + inputId + '" data-fact-id="' + factId + '" data-type="enum" aria-label="' + escapeHtml(meta.label) + '"' + disabledAttr + '>' + opts + '</select>';
+        }
+        var inputType = meta.type === 'date' ? 'date' : (meta.type === 'number' ? 'number' : 'text');
+        var stepAttr = meta.type === 'number' ? ' step="any"' : '';
+        var valAttr = (val === null || val === undefined) ? '' : escapeHtml(val);
+        return '<input id="' + inputId + '" type="' + inputType + '"' + stepAttr + ' value="' + valAttr + '" data-fact-id="' + factId + '" data-type="' + meta.type + '" aria-label="' + escapeHtml(meta.label) + '"' + disabledAttr + '>';
+      }
+
+      function renderFacts() {
+        var container = document.getElementById('facts-container');
+        var fl = window.FACTLABELS || {};
+        var rpFacts = (window.RULEPACK && window.RULEPACK.facts) || [];
+        var groups = {};
+        var groupOrder = [];
+
+        for (var i = 0; i < rpFacts.length; i++) {
+          var fid = rpFacts[i].id;
+          var meta = fl[fid] || { label: fid, help: '', type: 'string', group: 'Other' };
+          if (!groups[meta.group]) {
+            groups[meta.group] = [];
+            groupOrder.push(meta.group);
+          }
+          groups[meta.group].push({ id: fid, meta: meta });
+        }
+
+        var html = '';
+        for (var g = 0; g < groupOrder.length; g++) {
+          var gName = groupOrder[g];
+          html += '<div class="fact-group">';
+          html += '<h3 class="fact-group-title">' + escapeHtml(gName) + '</h3>';
+          html += '<div class="table-wrap"><table><thead><tr>' +
+            '<th>Fact</th><th>Value</th><th>Quote &amp; locator</th><th>State</th><th>Actions</th>' +
+            '</tr></thead><tbody>';
+
+          var rows = groups[gName];
+          for (var r = 0; r < rows.length; r++) {
+            var item = rows[r];
+            var entry = state.facts[item.id] || { value: null, quote: '', locator: '', state: 'missing', confirmedBy: null };
+            var isMissingState = entry.state === 'missing' && !entry.confirmedBy;
+            var stateLabel = entry.state === 'found' ? 'Found' : (entry.state === 'ambiguous' ? 'Ambiguous' : 'Missing evidence');
+            var stateClass = entry.state === 'found' ? 'state-found' : (entry.state === 'ambiguous' ? 'state-ambiguous' : 'state-missing');
+            var quoteHtml = entry.quote
+              ? '<span class="quote-text">' + escapeHtml(entry.quote) + '</span>' +
+                (entry.locator ? '<span class="locator-text">' + escapeHtml(entry.locator) + '</span>' : '')
+              : '<span class="locator-text">' + (isMissingState ? 'Missing evidence' : (entry.locator ? escapeHtml(entry.locator) : 'No quote recorded')) + '</span>';
+            var confirmedHtml = entry.confirmedBy
+              ? '<span class="confirmed-note">Confirmed by ' + escapeHtml(entry.confirmedBy) + '</span>'
+              : '';
+            var dis = isLocked() ? ' disabled' : '';
+
+            html += '<tr>' +
+              '<td><label for="fact-input-' + item.id + '"><strong>' + escapeHtml(item.meta.label) + '</strong></label>' +
+              '<span class="fact-help">' + escapeHtml(item.meta.help) + '</span></td>' +
+              '<td>' + buildControl(item.id, item.meta, entry) + '</td>' +
+              '<td>' + quoteHtml + '</td>' +
+              '<td><span class="state-pill ' + stateClass + '">' + escapeHtml(stateLabel) + '</span>' + confirmedHtml + '</td>' +
+              '<td><div class="fact-actions">' +
+              '<button type="button" class="btn btn-small" data-confirm-fact="' + item.id + '"' + dis + '>Confirm</button>' +
+              '<button type="button" class="btn btn-small" data-edit-fact="' + item.id + '"' + dis + '>Edit</button>' +
+              '</div></td>' +
+              '</tr>';
+          }
+          html += '</tbody></table></div></div>';
+        }
+
+        container.innerHTML = html;
+
+        var inputs = container.querySelectorAll('[data-fact-id]');
+        for (var k = 0; k < inputs.length; k++) {
+          inputs[k].addEventListener('change', onFactEdit);
+        }
+        var confirmBtns = container.querySelectorAll('[data-confirm-fact]');
+        for (var c = 0; c < confirmBtns.length; c++) {
+          confirmBtns[c].addEventListener('click', onFactConfirm);
+        }
+        var editBtns = container.querySelectorAll('[data-edit-fact]');
+        for (var e = 0; e < editBtns.length; e++) {
+          editBtns[e].addEventListener('click', function () {
+            var fid = this.getAttribute('data-edit-fact');
+            var ctrl = document.getElementById('fact-input-' + fid);
+            if (ctrl) ctrl.focus();
+          });
+        }
+      }
+
+      function onFactEdit(evt) {
+        if (isLocked()) return;
+        var el = evt.target;
+        var fid = el.getAttribute('data-fact-id');
+        var type = el.getAttribute('data-type');
+        var raw = el.value;
+        var parsedVal = null;
+
+        if (raw === '') {
+          parsedVal = null;
+        } else if (type === 'bool') {
+          parsedVal = raw === 'true';
+        } else if (type === 'number') {
+          var n = Number(raw);
+          parsedVal = isFinite(n) ? n : null;
+        } else {
+          parsedVal = raw;
+        }
+
+        var prev = state.facts[fid] ? state.facts[fid].value : null;
+        state.facts[fid] = {
+          value: parsedVal,
+          quote: '',
+          locator: parsedVal === null ? '' : 'Manual entry',
+          confidence: parsedVal === null ? 0 : 1,
+          state: parsedVal === null ? 'missing' : 'found',
+          confirmedBy: null
+        };
+        var label = (window.FACTLABELS[fid] && window.FACTLABELS[fid].label) || fid;
+        addAudit('fact_edit', label + ' changed from ' + String(prev) + ' to ' + String(parsedVal));
+        saveState();
+        renderAll();
+      }
+
+      function onFactConfirm() {
+        if (isLocked()) return;
+        if (!requireScholarName()) return;
+        var fid = this.getAttribute('data-confirm-fact');
+        if (!state.facts[fid]) {
+          state.facts[fid] = { value: null, quote: '', locator: '', confidence: 0, state: 'missing', confirmedBy: null };
+        }
+        state.facts[fid].confirmedBy = state.scholarName.trim();
+        var label = (window.FACTLABELS[fid] && window.FACTLABELS[fid].label) || fid;
+        addAudit('fact_confirm', label + ' confirmed by ' + state.scholarName.trim());
+        saveState();
+        renderAll();
+      }
+
+      function renderFindings(evaluation) {
+        var sum = evaluation.summary;
+        var sumEl = document.getElementById('findings-summary');
+        sumEl.innerHTML =
+          '<span class="summary-chip">Items to resolve: ' + sum.itemsToResolve + '</span>' +
+          '<span class="summary-chip flag-red">Red: ' + sum.red + '</span>' +
+          '<span class="summary-chip flag-amber">Amber: ' + sum.amber + '</span>' +
+          '<span class="summary-chip flag-grey">Missing: ' + sum.grey + '</span>' +
+          '<span class="summary-chip flag-green">Met: ' + sum.green + '</span>' +
+          '<span class="summary-chip flag-planned">Planned: ' + sum.planned + '</span>';
+
+        var filterBtns = document.querySelectorAll('.btn-filter');
+        for (var i = 0; i < filterBtns.length; i++) {
+          var f = filterBtns[i].getAttribute('data-filter');
+          filterBtns[i].setAttribute('aria-pressed', f === state.filter ? 'true' : 'false');
+        }
+
+        var listEl = document.getElementById('findings-list');
+        var html = '';
+        var rules = evaluation.rules || [];
+        var shown = 0;
+
+        for (var r = 0; r < rules.length; r++) {
+          var rule = rules[r];
+          if (state.filter !== 'all' && rule.flag !== state.filter) {
+            continue;
+          }
+          shown += 1;
+          var tierTip = TIER_TOOLTIPS[rule.tier] || rule.tier;
+          var tierText = TIER_SHORT[rule.tier] || rule.tier;
+          var quotesHtml = '';
+          var uf = rule.usedFacts || [];
+          var qItems = [];
+          for (var u = 0; u < uf.length; u++) {
+            if (uf[u].quote) {
+              var flabel = (window.FACTLABELS[uf[u].id] && window.FACTLABELS[uf[u].id].label) || uf[u].id;
+              qItems.push('<li><strong>' + escapeHtml(flabel) + ':</strong> <span class="quote-text">' + escapeHtml(uf[u].quote) + '</span>' +
+                (uf[u].locator ? ' <span class="locator-text">(' + escapeHtml(uf[u].locator) + ')</span>' : '') + '</li>');
+            }
+          }
+          if (qItems.length > 0) {
+            quotesHtml = '<ul class="rule-quotes">' + qItems.join('') + '</ul>';
+          }
+
+          html += '<article class="rule-card" data-rule-id="' + escapeHtml(rule.id) + '">' +
+            '<div class="rule-card-head">' +
+            '<h3 class="rule-title">' + escapeHtml(rule.id) + ': ' + escapeHtml(rule.title) + '</h3>' +
+            '<span class="flag-badge flag-' + escapeHtml(rule.flag) + '">' + escapeHtml(rule.label) + '</span>' +
+            '</div>' +
+            '<p class="rule-reason">' + escapeHtml(humanizeReason(rule.reason)) + '</p>' +
+            '<div class="rule-meta">' +
+            '<span>' + escapeHtml(formatClauses(rule.clauses)) + '</span>' +
+            '<span class="tier-chip" title="' + escapeHtml(tierTip) + '">' + escapeHtml(tierText) + '</span>' +
+            '</div>' +
+            quotesHtml +
+            '</article>';
+        }
+
+        if (shown === 0) {
+          html = '<p class="subtitle">No rules match the selected filter.</p>';
+        }
+        listEl.innerHTML = html;
+      }
+
+      function needsDecision(rule) {
+        return rule.flag === 'red' || rule.flag === 'amber' || rule.flag === 'grey';
+      }
+
+      function canSign(evaluation) {
+        if (isLocked()) return false;
+        if (!state.scholarName.trim()) return false;
+        var rules = evaluation.rules || [];
+        for (var i = 0; i < rules.length; i++) {
+          var rule = rules[i];
+          if (!needsDecision(rule)) continue;
+          var d = state.decisions[rule.id];
+          if (!d || !d.choice) return false;
+          if (d.choice === 'override' && (!d.reason || !d.reason.trim())) return false;
+        }
+        return true;
+      }
+
+      function renderVerdict(evaluation) {
+        var s = evaluation.summary;
+        document.getElementById('proposed-summary').textContent =
+          'Proposed summary: ' + s.red + ' red, ' + s.amber + ' amber, ' + s.grey + ' missing evidence, ' + s.green + ' met.';
+
+        var listEl = document.getElementById('verdict-list');
+        var rules = (evaluation.rules || []).filter(needsDecision);
+        var html = '';
+
+        if (rules.length === 0) {
+          html = '<p class="subtitle">No red, amber, or missing evidence rules require a decision. Enter the scholar name above and sign the record.</p>';
+        } else {
+          for (var i = 0; i < rules.length; i++) {
+            var rule = rules[i];
+            var dec = state.decisions[rule.id] || { choice: '', reason: '' };
+            var dis = isLocked() ? ' disabled' : '';
+            var errHtml = '';
+            if (dec.choice === 'override' && (!dec.reason || !dec.reason.trim())) {
+              errHtml = '<p class="inline-error" role="alert">A written reason is required to override a flag.</p>';
+            }
+
+            html += '<div class="verdict-card" data-verdict-rule="' + escapeHtml(rule.id) + '">' +
+              '<div class="rule-card-head">' +
+              '<h3 class="rule-title">' + escapeHtml(rule.id) + ': ' + escapeHtml(rule.title) + '</h3>' +
+              '<span class="flag-badge flag-' + escapeHtml(rule.flag) + '">' + escapeHtml(rule.label) + '</span>' +
+              '</div>' +
+              '<p class="rule-reason">' + escapeHtml(humanizeReason(rule.reason)) + '</p>' +
+              '<div class="verdict-options" role="radiogroup" aria-label="Scholar decision for ' + escapeHtml(rule.id) + '">' +
+              '<label class="radio-label"><input type="radio" name="dec-' + rule.id + '" value="confirm" data-dec-rule="' + rule.id + '"' + (dec.choice === 'confirm' ? ' checked' : '') + dis + '> Confirm flag</label>' +
+              '<label class="radio-label"><input type="radio" name="dec-' + rule.id + '" value="override" data-dec-rule="' + rule.id + '"' + (dec.choice === 'override' ? ' checked' : '') + dis + '> Override</label>' +
+              '<label class="radio-label"><input type="radio" name="dec-' + rule.id + '" value="discuss" data-dec-rule="' + rule.id + '"' + (dec.choice === 'discuss' ? ' checked' : '') + dis + '> Needs discussion</label>' +
+              '</div>' +
+              '<label for="dec-reason-' + rule.id + '">Reason or scholar note' + (dec.choice === 'override' ? ' (required for override)' : ' (optional)') + '</label>' +
+              '<textarea id="dec-reason-' + rule.id + '" data-dec-reason="' + rule.id + '"' + dis + ' placeholder="Enter reason for this decision">' + escapeHtml(dec.reason || '') + '</textarea>' +
+              errHtml +
+              '</div>';
+          }
+        }
+
+        listEl.innerHTML = html;
+
+        var radios = listEl.querySelectorAll('input[data-dec-rule]');
+        for (var r = 0; r < radios.length; r++) {
+          radios[r].addEventListener('change', function () {
+            if (isLocked()) return;
+            var rid = this.getAttribute('data-dec-rule');
+            if (!state.decisions[rid]) state.decisions[rid] = { choice: '', reason: '' };
+            state.decisions[rid].choice = this.value;
+            addAudit('decision', rid + ' set to ' + this.value);
+            saveState();
+            renderVerdict(evaluateCurrent());
+            renderRecord(evaluateCurrent());
+          });
+        }
+
+        var notes = listEl.querySelectorAll('textarea[data-dec-reason]');
+        for (var n = 0; n < notes.length; n++) {
+          notes[n].addEventListener('input', function () {
+            if (isLocked()) return;
+            var rid = this.getAttribute('data-dec-reason');
+            if (!state.decisions[rid]) state.decisions[rid] = { choice: '', reason: '' };
+            state.decisions[rid].reason = this.value;
+            saveState();
+            updateSignButton(evaluateCurrent());
+            var card = this.closest('.verdict-card');
+            var existingErr = card.querySelector('.inline-error');
+            var needsErr = state.decisions[rid].choice === 'override' && !this.value.trim();
+            if (needsErr && !existingErr) {
+              var p = document.createElement('p');
+              p.className = 'inline-error';
+              p.setAttribute('role', 'alert');
+              p.textContent = 'A written reason is required to override a flag.';
+              card.appendChild(p);
+            } else if (!needsErr && existingErr) {
+              existingErr.remove();
+            }
+          });
+          notes[n].addEventListener('change', function () {
+            if (isLocked()) return;
+            var rid = this.getAttribute('data-dec-reason');
+            addAudit('decision_reason', rid + ' reason updated');
+            saveState();
+            renderRecord(evaluateCurrent());
+          });
+        }
+
+        updateSignButton(evaluation);
+      }
+
+      function updateSignButton(evaluation) {
+        var btn = document.getElementById('btn-sign');
+        var hint = document.getElementById('sign-hint');
+        var ready = canSign(evaluation);
+        btn.disabled = !ready;
+        if (isLocked()) {
+          hint.textContent = 'Record already signed.';
+        } else if (!state.scholarName.trim()) {
+          hint.textContent = 'Enter a scholar name above to enable signing.';
+        } else if (!ready) {
+          hint.textContent = 'Record a decision (and written reason for any override) for every red, amber, or missing evidence rule.';
+        } else {
+          hint.textContent = 'Ready to sign and lock this record.';
+        }
+      }
+
+      function buildExportPayload(evaluation) {
+        return {
+          rulepackVersion: window.RULEPACK.version,
+          documentName: state.documentName,
+          scholarName: state.scholarName.trim() || null,
+          signedAt: state.signedAt,
+          summary: evaluation.summary,
+          rules: evaluation.rules,
+          facts: state.facts,
+          decisions: state.decisions,
+          auditLog: state.auditLog
+        };
+      }
+
+      function renderRecord(evaluation) {
+        var el = document.getElementById('record-content');
+        var fl = window.FACTLABELS || {};
+        var html = '<dl class="record-meta">' +
+          '<div><dt>Document / sample</dt><dd>' + escapeHtml(state.documentName) + '</dd></div>' +
+          '<div><dt>Scholar</dt><dd>' + escapeHtml(state.scholarName.trim() || 'Not entered') + '</dd></div>' +
+          '<div><dt>Signed timestamp</dt><dd>' + escapeHtml(state.signedAt || 'Not signed yet') + '</dd></div>' +
+          '<div><dt>Rule pack version</dt><dd>' + escapeHtml(window.RULEPACK.version) + '</dd></div>' +
+          '</dl>';
+
+        html += '<div class="record-section"><h3>Rule flags and scholar decisions</h3><div class="record-table-wrap"><table>' +
+          '<thead><tr><th>Rule</th><th>Flag</th><th>Reason</th><th>Decision &amp; written reason</th></tr></thead><tbody>';
+        var rules = evaluation.rules || [];
+        for (var i = 0; i < rules.length; i++) {
+          var rule = rules[i];
+          var dec = state.decisions[rule.id];
+          var decText = dec && dec.choice ? dec.choice + (dec.reason ? ': ' + dec.reason : '') : (rule.flag === 'planned' ? 'Not checked' : 'No decision recorded');
+          html += '<tr>' +
+            '<td><strong>' + escapeHtml(rule.id) + '</strong> ' + escapeHtml(rule.title) + '</td>' +
+            '<td><span class="flag-badge flag-' + escapeHtml(rule.flag) + '">' + escapeHtml(rule.label) + '</span></td>' +
+            '<td>' + escapeHtml(humanizeReason(rule.reason)) + '</td>' +
+            '<td>' + escapeHtml(decText) + '</td>' +
+            '</tr>';
+        }
+        html += '</tbody></table></div></div>';
+
+        html += '<div class="record-section"><h3>Facts and evidence</h3><div class="record-table-wrap"><table>' +
+          '<thead><tr><th>Fact</th><th>Value</th><th>Quote &amp; locator</th><th>State / confirmed by</th></tr></thead><tbody>';
+        var rpFacts = window.RULEPACK.facts || [];
+        for (var f = 0; f < rpFacts.length; f++) {
+          var fid = rpFacts[f].id;
+          var entry = state.facts[fid] || { value: null, quote: '', locator: '', state: 'missing', confirmedBy: null };
+          var lbl = (fl[fid] && fl[fid].label) || fid;
+          html += '<tr>' +
+            '<td>' + escapeHtml(lbl) + '</td>' +
+            '<td>' + escapeHtml(formatDisplayValue(fid, entry.value)) + '</td>' +
+            '<td>' + escapeHtml(entry.quote || 'No quote') + (entry.locator ? ' (' + escapeHtml(entry.locator) + ')' : '') + '</td>' +
+            '<td>' + escapeHtml(entry.state) + (entry.confirmedBy ? ' / confirmed by ' + escapeHtml(entry.confirmedBy) : '') + '</td>' +
+            '</tr>';
+        }
+        html += '</tbody></table></div></div>';
+
+        html += '<div class="record-section"><h3>Audit log</h3><div class="record-table-wrap"><table>' +
+          '<thead><tr><th>Timestamp (ISO)</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead><tbody>';
+        if (state.auditLog.length === 0) {
+          html += '<tr><td colspan="4">No audit entries yet.</td></tr>';
+        } else {
+          for (var a = 0; a < state.auditLog.length; a++) {
+            var ev = state.auditLog[a];
+            html += '<tr>' +
+              '<td>' + escapeHtml(ev.timestamp) + '</td>' +
+              '<td>' + escapeHtml(ev.actor) + '</td>' +
+              '<td>' + escapeHtml(ev.action) + '</td>' +
+              '<td>' + escapeHtml(ev.detail) + '</td>' +
+              '</tr>';
+          }
+        }
+        html += '</tbody></table></div></div>';
+
+        el.innerHTML = html;
+      }
+
+      function renderAll() {
+        var evaluation = evaluateCurrent();
+        renderLockedBanner();
+        renderFacts();
+        renderFindings(evaluation);
+        renderVerdict(evaluation);
+        renderRecord(evaluation);
+      }
+
+      function bindEvents() {
+        var scholarInput = document.getElementById('scholar-name');
+        scholarInput.value = state.scholarName;
+        scholarInput.addEventListener('input', function () {
+          state.scholarName = this.value;
+          saveState();
+          updateSignButton(evaluateCurrent());
+          renderRecord(evaluateCurrent());
+        });
+
+        var stepperBtns = document.querySelectorAll('#stepper button[data-step]');
+        for (var i = 0; i < stepperBtns.length; i++) {
+          stepperBtns[i].addEventListener('click', function () {
+            setStep(Number(this.getAttribute('data-step')));
+          });
+        }
+
+        var gotoBtns = document.querySelectorAll('[data-goto]');
+        for (var g = 0; g < gotoBtns.length; g++) {
+          gotoBtns[g].addEventListener('click', function () {
+            setStep(Number(this.getAttribute('data-goto')));
+          });
+        }
+
+        document.getElementById('btn-load-sample').addEventListener('click', function () {
+          if (isLocked()) return;
+          var key = document.getElementById('sample-select').value;
+          if (!window.SAMPLES || !window.SAMPLES[key]) return;
+          state.sampleKey = key;
+          state.documentName = SAMPLE_NAMES[key] || key;
+          state.facts = normalizeFacts(clone(window.SAMPLES[key]));
+          state.decisions = {};
+          state.signedAt = null;
+          state.filter = 'all';
+          addAudit('load_sample', 'Loaded sample: ' + state.documentName);
+          setStep(2);
+        });
+
+        document.getElementById('btn-manual-start').addEventListener('click', function () {
+          if (isLocked()) return;
+          state.sampleKey = '';
+          state.documentName = 'Manual entry';
+          state.facts = emptyFacts();
+          state.decisions = {};
+          state.signedAt = null;
+          state.filter = 'all';
+          addAudit('manual_start', 'Started manual entry with all facts missing');
+          setStep(2);
+        });
+
+        var filterBtns = document.querySelectorAll('.btn-filter');
+        for (var f = 0; f < filterBtns.length; f++) {
+          filterBtns[f].addEventListener('click', function () {
+            state.filter = this.getAttribute('data-filter');
+            saveState();
+            renderFindings(evaluateCurrent());
+          });
+        }
+
+        document.getElementById('btn-sign').addEventListener('click', function () {
+          if (isLocked()) return;
+          if (!requireScholarName()) return;
+          var evaluation = evaluateCurrent();
+          if (!canSign(evaluation)) {
+            showActionError('Record a decision for every red, amber, or missing evidence rule (with a written reason for any override) before signing.');
+            return;
+          }
+          state.signedAt = nowISO();
+          addAudit('sign', 'Record signed and locked by ' + state.scholarName.trim());
+          saveState();
+          setStep(5);
+        });
+
+        document.getElementById('btn-download-json').addEventListener('click', function () {
+          var payload = buildExportPayload(evaluateCurrent());
+          var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'shariahos-review-' + (state.sampleKey || 'manual') + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('btn-print').addEventListener('click', function () {
+          window.print();
+        });
+      }
+
+      loadState();
+      updateStorageWarning();
+      bindEvents();
+      setStep(state.step);
+    })();
+  </script>
+</body>
+</html>
