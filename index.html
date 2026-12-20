@@ -58,18 +58,23 @@
     a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 4px; }
     a:focus-visible { outline: 2px solid var(--brass-text); outline-offset: 3px; }
     .skip-link {
-      position: fixed;
+      position: absolute;
       z-index: 1100;
       top: 48px;
-      left: 16px;
-      padding: 8px 12px;
-      transform: translateY(-160%);
+      left: -9999px;
+      padding: 8px 16px;
       background: var(--surface);
       border: 1px solid var(--hairline);
       border-radius: var(--radius);
       color: var(--ink);
     }
-    .skip-link:focus { transform: translateY(0); }
+    .skip-link:focus, .skip-link:focus-visible {
+      position: fixed;
+      top: 48px;
+      left: 8px;
+      outline: 2px solid var(--brass-text);
+      outline-offset: 2px;
+    }
 
     .readiness-banner {
       position: fixed;
@@ -130,7 +135,7 @@
       text-decoration: none;
       transition: background-color 160ms ease, border-color 160ms ease;
     }
-    .nav-cta:hover, .button-primary:hover { background: var(--ink); border-color: var(--ink); }
+    .nav-cta:hover, .button-primary:hover { background: var(--green); border-color: var(--green); }
 
     main { display: block; }
     .container { width: min(var(--content), calc(100% - 48px)); margin-inline: auto; }
@@ -350,7 +355,7 @@
     .cta-inner { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
     .cta-section h2 { max-width: 680px; margin: 0; color: #ffffff; }
     .cta-actions { flex: 0 0 auto; }
-    .cta-button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 12px 20px; border: 1px solid var(--surface); border-radius: var(--radius); background: var(--surface); color: var(--green); font-size: 15px; font-weight: 700; text-decoration: none; }
+    .cta-button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 12px 20px; border: 1px solid var(--surface); border-radius: var(--radius); background: var(--surface); color: var(--link); font-size: 15px; font-weight: 700; text-decoration: none; }
     .cta-button:hover { border-color: var(--hairline); background: var(--page); }
     .cta-note { margin: 12px 0 0; color: #ffffff; font-size: 12px; text-align: center; }
 
@@ -374,6 +379,9 @@
       .roadmap-row > div { grid-column: 1 / -1; grid-row: 2; }
       .roadmap-layer { grid-column: 1; grid-row: 1; }
       .roadmap-state { grid-column: 2; grid-row: 1; text-align: right; }
+    }
+    @media (min-width: 701px) and (max-width: 899px) {
+      .contract-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
     }
     @media (max-width: 700px) {
       .comparison-grid { grid-template-columns: 1fr; }
@@ -401,10 +409,12 @@
     @media (max-width: 700px) {
       body { padding-top: 40px; }
       .nav-inner, .container { width: min(var(--content), calc(100% - 40px)); }
-      .nav-inner { height: 64px; }
-      .nav-links { gap: 0; }
-      .nav-links a:not(.nav-cta) { display: none; }
-      .nav-cta { min-height: 40px; padding: 9px 13px; font-size: 13px; }
+      .nav-inner { height: auto; flex-wrap: wrap; justify-content: space-between; gap: 0; padding-top: 8px; }
+      .wordmark { order: 1; }
+      .nav-cta { order: 2; min-height: 44px; padding: 9px 13px; font-size: 13px; }
+      .nav-links { order: 3; flex: 0 0 100%; min-width: 0; gap: 0; overflow-x: auto; overflow-y: hidden; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+      .nav-links a { display: inline-flex; min-height: 44px; align-items: center; padding: 0 12px; white-space: nowrap; }
+      .deal-step { scroll-margin-top: 136px; }
       .hero { gap: 40px; padding-top: 64px; padding-bottom: 88px; }
       .eyebrow { margin-bottom: 16px; font-size: 11px; }
       h1 { margin-bottom: 20px; }
@@ -433,6 +443,9 @@
       .motion-enabled main section[data-reveal] { opacity: 1; transform: none; transition: none; }
       .nav-cta, .button-primary { transition: none; }
     }
+    @media print {
+      .skip-link { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -446,8 +459,8 @@
         <a href="#deal-moves">How it works</a>
         <a href="#contracts">Coverage</a>
         <a href="#roadmap">Roadmap</a>
-        <a class="nav-cta" href="demo.html">Try a deal</a>
       </div>
+      <a class="nav-cta" href="demo.html">Try a deal</a>
     </nav>
   </header>
 
