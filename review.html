@@ -578,6 +578,7 @@
       input[type="text"],
       input[type="date"],
       input[type="number"],
+      input[type="file"],
       select,
       .radio-label {
         min-height: 44px;
@@ -693,14 +694,21 @@
         </div>
 
         <div class="upload-card">
+          <h3>Upload a document</h3>
+          <p>The text of this file is sent to an external AI service to find facts. Use synthetic documents only.</p>
+          <label for="file-upload">Upload a document (.pdf, .docx, .xlsx, .txt)</label>
+          <input id="file-upload" type="file" accept=".pdf,.docx,.xlsx,.txt">
+          <div id="reader-status" class="inline-notice hidden" role="status"></div>
+          <div id="reader-fallback" class="action-row hidden">
+            <button type="button" class="btn btn-small" id="btn-fallback-sample">Use sample pack</button>
+            <button type="button" class="btn btn-small" id="btn-fallback-manual">Enter facts manually</button>
+          </div>
+          <hr style="border:0;border-top:1px solid var(--hairline);width:100%;margin:8px 0;">
           <h3>Manual entry</h3>
           <p>Start with every fact marked as missing evidence and enter values yourself.</p>
           <div class="action-row">
             <button type="button" class="btn" id="btn-manual-start">Enter facts manually</button>
           </div>
-          <hr style="border:0;border-top:1px solid var(--hairline);width:100%;margin:8px 0;">
-          <label for="file-upload">Upload a document (reader connects in the next phase)</label>
-          <input id="file-upload" type="file" disabled aria-disabled="true">
         </div>
       </div>
 
@@ -778,6 +786,11 @@
   <script src="engine/engine.js"></script>
   <script src="engine/samples.js"></script>
   <script src="engine/factlabels.js"></script>
+  <script src="vendor/pdf.min.js"></script>
+  <script src="vendor/pdf.worker.min.js"></script>
+  <script src="vendor/mammoth.browser.min.js"></script>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="reader/extract.js"></script>
   <script>
     (function () {
       'use strict';
@@ -1526,6 +1539,145 @@
           state.filter = 'all';
           addAudit('manual_start', 'Started manual entry with all facts missing');
           setStep(2);
+        });
+
+        function showReaderStatus(msg, showFallbacks) {
+          var box = document.getElementById('reader-status');
+          var fb = document.getElementById('reader-fallback');
+          if (!msg) {
+            box.textContent = '';
+            box.classList.add('hidden');
+            fb.classList.add('hidden');
+            return;
+          }
+          box.textContent = msg;
+          box.classList.remove('hidden');
+          if (showFallbacks) {
+            fb.classList.remove('hidden');
+          } else {
+            fb.classList.add('hidden');
+          }
+        }
+
+        function findSegmentLocator(segments, quote) {
+          if (!Array.isArray(segments) || !quote) return '';
+          var normQ = String(quote).replace(/\s+/g, ' ').trim().toLowerCase();
+          if (!normQ) return '';
+          for (var i = 0; i < segments.length; i++) {
+            var segText = String(segments[i].text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            if (segText && segText.indexOf(normQ) !== -1) {
+              return segments[i].locator || '';
+            }
+          }
+          return '';
+        }
+
+        function handleFileUpload(file) {
+          if (isLocked() || !file) return;
+          showReaderStatus('Reading document...', false);
+          if (!window.Reader || typeof window.Reader.extract !== 'function') {
+            showReaderStatus('Reader unavailable', true);
+            return;
+          }
+          window.Reader.extract(file).then(function (extracted) {
+            if (!extracted || !extracted.ok) {
+              var errMsg = (extracted && extracted.error && extracted.error.message) || 'Could not read the uploaded file.';
+              showReaderStatus(errMsg, true);
+              return;
+            }
+            if (window.location.protocol === 'file:' && !window.RELAY_URL) {
+              showReaderStatus('Reader unavailable', true);
+              return;
+            }
+            var relayUrl = window.RELAY_URL || '/extract';
+            var controller = new AbortController();
+            var timer = setTimeout(function () { controller.abort(); }, 30000);
+
+            return fetch(relayUrl, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ text: extracted.text, filename: file.name }),
+              signal: controller.signal
+            }).then(function (resp) {
+              clearTimeout(timer);
+              if (!resp.ok) {
+                throw new Error('relay_down');
+              }
+              return resp.text().then(function (rawText) {
+                try {
+                  return JSON.parse(rawText);
+                } catch (e) {
+                  throw new Error('bad_json');
+                }
+              });
+            }).then(function (data) {
+              if (!data || typeof data !== 'object' || !data.facts || typeof data.facts !== 'object') {
+                throw new Error('bad_json');
+              }
+              var cleanFacts = emptyFacts();
+              var rpFacts = (window.RULEPACK && window.RULEPACK.facts) || [];
+              var foundCount = 0;
+              var droppedCount = 0;
+              for (var i = 0; i < rpFacts.length; i++) {
+                var fid = rpFacts[i].id;
+                var raw = Object.prototype.hasOwnProperty.call(data.facts, fid) ? data.facts[fid] : null;
+                if (!raw || typeof raw !== 'object' || raw.state === 'missing' || raw.value === null || raw.value === undefined) {
+                  continue;
+                }
+                var quote = typeof raw.quote === 'string' ? raw.quote : '';
+                var okQuote = window.ShariahEngine.verifyQuote(quote, extracted.text);
+                if (!okQuote) {
+                  droppedCount += 1;
+                  cleanFacts[fid] = { value: null, quote: '', locator: '', confidence: 0, state: 'missing', confirmedBy: null };
+                  continue;
+                }
+                foundCount += 1;
+                var segLoc = findSegmentLocator(extracted.segments, quote);
+                cleanFacts[fid] = {
+                  value: raw.value,
+                  quote: quote,
+                  locator: segLoc || (typeof raw.locator === 'string' ? raw.locator : ''),
+                  confidence: typeof raw.confidence === 'number' ? raw.confidence : 0,
+                  state: raw.state === 'ambiguous' ? 'ambiguous' : 'found',
+                  confirmedBy: null
+                };
+              }
+              state.sampleKey = '';
+              state.documentName = file.name;
+              state.facts = cleanFacts;
+              state.decisions = {};
+              state.signedAt = null;
+              state.filter = 'all';
+              addAudit('upload', file.name + ' (' + file.size + ' bytes): ' + foundCount + ' facts found, ' + droppedCount + ' dropped by quote check');
+              showReaderStatus('', false);
+              setStep(2);
+            }).catch(function (err) {
+              clearTimeout(timer);
+              if (err && err.name === 'AbortError') {
+                showReaderStatus('Reader request timed out after 30 seconds. Try again or use a sample.', true);
+              } else if (err && err.message === 'bad_json') {
+                showReaderStatus('Reader returned unreadable data. Try again or use a sample.', true);
+              } else {
+                showReaderStatus('Reader unavailable', true);
+              }
+            });
+          });
+        }
+
+        document.getElementById('file-upload').addEventListener('change', function () {
+          var f = this.files && this.files[0];
+          if (f) handleFileUpload(f);
+          this.value = '';
+        });
+
+        document.getElementById('btn-fallback-sample').addEventListener('click', function () {
+          showReaderStatus('', false);
+          document.getElementById('sample-select').focus();
+        });
+
+        document.getElementById('btn-fallback-manual').addEventListener('click', function () {
+          showReaderStatus('', false);
+          document.getElementById('btn-manual-start').click();
         });
 
         var filterBtns = document.querySelectorAll('.btn-filter');

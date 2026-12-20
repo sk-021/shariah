@@ -1,0 +1,43 @@
+Synthetic Murabaha Deal Document (Clean Sample)
+
+Deal Reference: SYN-2026-001
+Customer: Qamar Horizon Trading LLC
+Supplier: Northbridge Industrial Equipment Ltd
+Two CNC milling machines, model NB-420
+Promise dated 2026-09-01
+The Customer gives a unilateral promise to purchase the Asset.
+This unilateral promise is binding on the Customer.
+Not a bilateral promise.
+Essential terms: two NB-420 units, cost AED 500,000, profit AED 50,000, 12 monthly instalments.
+The Murabaha Sale Contract shall be executed separately after the Bank takes possession.
+Sale does not occur automatically upon possession; both parties must sign an offer and acceptance.
+The Customer confirms it has no prior sale contract with the Supplier for the Asset.
+The Customer has not accepted any offer addressed by the Supplier to the Customer.
+The Supplier is an independent third party with no family or corporate affiliation to the Customer.
+The Customer holds 0% ownership in the Supplier.
+The Bank does not buy the Asset from the Customer or any agent of the Customer.
+Bank purchase order executed on 2026-09-10.
+Bank received bill of lading transfer on 2026-09-14.
+Constructive possession established via endorsed bill of lading.
+Endorsed Bill of Lading BOL-88412 attached as Schedule B.
+Murabaha Sale Contract executed on 2026-09-16.
+Cost price: AED 500,000.
+Fixed profit amount: AED 50,000.
+Total Murabaha sale price: AED 550,000.
+All amounts are denominated in AED.
+The sale price is fixed and not linked to any benchmark or index at sale.
+No benchmark index is referenced in the promise.
+Cost price and profit amount are disclosed separately in the sale offer.
+If the Customer breaches the binding promise, compensation is limited to actual damage (cost minus third-party resale price).
+No commitment fee is charged.
+No facility fee is charged.
+Customer places a security deposit (hamish jiddiyyah) of AED 15,000.
+The security deposit is fully refundable except to the extent of actual damage.
+No earnest money (urbun) is collected at the promise stage.
+No feasibility study was requested by the Customer.
+Contract preparation costs are shared proportionately between Bank and Customer.
+Customer undertakes to pay late payment amounts solely to charity.
+Amounts are directed to the Crescent Relief Foundation account specified in Schedule C.
+No fee shall be charged for rescheduling instalments.
+The Asset was never owned by or sold back to the Customer prior to this Murabaha.
+This facility is not a renewal or refinance of the same Asset.
