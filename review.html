@@ -723,6 +723,7 @@
     <section id="step-3" class="panel hidden" aria-labelledby="step-3-title">
       <h2 id="step-3-title">3. Findings</h2>
       <p class="inline-notice">Rule pack v1-draft. Official CBUAE text not yet checked.</p>
+      <p class="subtitle" style="margin-bottom:16px;font-size:13px;">Source tier: T1 official text, T2 AAOIFI standard, T3 secondary summary, T4 builder inference.</p>
       <div class="summary-strip" id="findings-summary"></div>
       <div class="filter-bar" role="group" aria-label="Filter rules by flag">
         <button type="button" class="btn btn-small btn-filter" data-filter="all" aria-pressed="true">All</button>
@@ -1251,10 +1252,10 @@
             '<h3 class="rule-title">' + escapeHtml(rule.id) + ': ' + escapeHtml(rule.title) + '</h3>' +
             '<span class="flag-badge flag-' + escapeHtml(rule.flag) + '">' + escapeHtml(rule.label) + '</span>' +
             '</div>' +
-            '<p class="rule-reason">' + escapeHtml(humanizeReason(rule.reason)) + '</p>' +
+            '<p class="rule-reason">' + escapeHtml(rule.flag === 'planned' ? 'Listed in the rule pack. Not yet checked by this prototype.' : humanizeReason(rule.reason)) + '</p>' +
             '<div class="rule-meta">' +
             '<span>' + escapeHtml(formatClauses(rule.clauses)) + '</span>' +
-            '<span class="tier-chip" title="' + escapeHtml(tierTip) + '">' + escapeHtml(tierText) + '</span>' +
+            '<span class="tier-chip" title="' + escapeHtml(tierTip) + '" aria-label="' + escapeHtml(tierTip) + '">' + escapeHtml(tierText) + '</span>' +
             '</div>' +
             quotesHtml +
             '</article>';
@@ -1413,17 +1414,20 @@
           '<div><dt>Rule pack version</dt><dd>' + escapeHtml(window.RULEPACK.version) + '</dd></div>' +
           '</dl>';
 
-        html += '<div class="record-section"><h3>Rule flags and scholar decisions</h3><div class="record-table-wrap"><table>' +
+        html += '<div class="record-section"><h3>Rule flags and scholar decisions</h3>' +
+          '<p class="subtitle" style="margin-bottom:10px;font-size:13px;">Source tier: T1 official text, T2 AAOIFI standard, T3 secondary summary, T4 builder inference.</p>' +
+          '<div class="record-table-wrap"><table>' +
           '<thead><tr><th>Rule</th><th>Flag</th><th>Reason</th><th>Decision &amp; written reason</th></tr></thead><tbody>';
         var rules = evaluation.rules || [];
         for (var i = 0; i < rules.length; i++) {
           var rule = rules[i];
           var dec = state.decisions[rule.id];
           var decText = dec && dec.choice ? dec.choice + (dec.reason ? ': ' + dec.reason : '') : (rule.flag === 'planned' ? 'Not checked' : 'No decision recorded');
+          var recReason = rule.flag === 'planned' ? 'Listed in the rule pack. Not yet checked by this prototype.' : humanizeReason(rule.reason);
           html += '<tr>' +
             '<td><strong>' + escapeHtml(rule.id) + '</strong> ' + escapeHtml(rule.title) + '</td>' +
             '<td><span class="flag-badge flag-' + escapeHtml(rule.flag) + '">' + escapeHtml(rule.label) + '</span></td>' +
-            '<td>' + escapeHtml(humanizeReason(rule.reason)) + '</td>' +
+            '<td>' + escapeHtml(recReason) + '</td>' +
             '<td>' + escapeHtml(decText) + '</td>' +
             '</tr>';
         }
