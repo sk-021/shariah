@@ -910,8 +910,8 @@
       var storageAvailable = true;
       var state = {
         step: 1,
-        documentName: 'Clean deal',
-        sampleKey: 'clean',
+        documentName: 'No deal loaded',
+        sampleKey: '',
         scholarName: '',
         facts: {},
         decisions: {},
@@ -1066,6 +1066,8 @@
       }
 
       function startFreshRecord(documentName, sampleKey, facts, detail) {
+        var hasWork = !isLocked() && state.auditLog.some(function (e) { return e.action !== 'review_start'; });
+        if (hasWork && !window.confirm('Start over? Unsigned edits and decisions will be cleared.')) return;
         state.sampleKey = sampleKey || '';
         state.documentName = documentName;
         state.facts = facts;
@@ -1501,6 +1503,8 @@
         delete factErrors[fid];
 
         var prev = state.facts[fid] ? state.facts[fid].value : null;
+        var rulesBefore = evaluateCurrent().rules;
+        if (!hasDeal()) state.documentName = 'Manual entry';
         state.facts[fid] = {
           value: parsedVal,
           quote: '',
@@ -1511,6 +1515,14 @@
         };
         var label = (window.FACTLABELS[fid] && window.FACTLABELS[fid].label) || fid;
         addAudit('fact_edit', label + ' changed from ' + auditValueText(fid, prev) + ' to ' + auditValueText(fid, parsedVal));
+        evaluateCurrent().rules.forEach(function (rule, i) {
+          var old = rulesBefore[i];
+          if (!state.decisions[rule.id] || (old.flag === rule.flag && old.reason === rule.reason)) return;
+          delete state.decisions[rule.id];
+          delete loggedOverrideReasons[rule.id];
+          delete lastOverrideReason[rule.id];
+          addAudit('decision', rule.id + ': cleared because the finding changed');
+        });
         saveState();
         renderAll();
       }
@@ -1612,8 +1624,13 @@
         return rule.flag === 'red' || rule.flag === 'amber' || rule.flag === 'grey';
       }
 
+      function hasDeal() {
+        return state.auditLog.some(function (e) { return e.action === 'review_start' || e.action === 'fact_edit'; });
+      }
+
       function canSign(evaluation) {
         if (isLocked()) return false;
+        if (!hasDeal()) return false;
         if (!state.scholarName.trim()) return false;
         var rules = evaluation.rules || [];
         for (var i = 0; i < rules.length; i++) {
@@ -1751,6 +1768,8 @@
         btn.disabled = !ready;
         if (isLocked()) {
           hint.textContent = 'Record already signed.';
+        } else if (!hasDeal()) {
+          hint.textContent = 'Load a sample or enter facts before signing.';
         } else if (!state.scholarName.trim()) {
           hint.textContent = 'Enter a scholar name above to enable signing.';
         } else if (!ready) {
@@ -2121,7 +2140,9 @@
 
         document.getElementById('btn-download-json').addEventListener('click', function () {
           var payload = buildExportPayload(evaluateCurrent());
-          var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          var blob = new Blob([JSON.stringify(payload, function (key, value) {
+            return typeof value === 'string' && value.indexOf('Not implemented for') !== -1 ? 'Planned. Not checked.' : value;
+          }, 2)], { type: 'application/json' });
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
           a.href = url;

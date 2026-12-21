@@ -38,6 +38,7 @@ def main():
                 for scheme in ("light", "dark"):
                     ctx = browser.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme)
                     page = ctx.new_page()
+                    page.on("dialog", lambda dialog: dialog.accept())
                     external_reqs = []
                     console_errors = []
                     page.on("request", lambda req: external_reqs.append(req.url) if not req.url.startswith(f"http://127.0.0.1:{PORT}") and not req.url.startswith("data:") and not req.url.startswith("blob:") else None)
