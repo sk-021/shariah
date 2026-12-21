@@ -2,7 +2,7 @@
 
 ## Walkthrough
 
-1. Open `review.html`. On step `1. Upload`, open `Choose a sample deal`, choose `Mixed issues`, and click `Use sample pack`. Click `Next: Facts`.
+1. Open `review.html`. On step `1. Upload`, open `Choose a sample deal`, choose `Mixed issues`, and click `Use sample pack`. The page moves to `2. Facts`.
 2. On `2. Facts`, review the loaded values and their evidence. Click `Next: Findings`.
 3. On `3. Findings`, the summary should read `Items to resolve: 3`, `Red: 1`, `Amber: 2`, `Missing: 0`, `Met: 7`, and `Planned: 3`. The cards should show:
    - R1, `Own and possess before sale`: `[✓] Met`.
@@ -19,7 +19,7 @@
    - R12, `No deferred Murabaha on gold, silver or currencies`: `Planned. Not checked.`
    - R13, `Cost disclosure and composition`: `Planned. Not checked.`
 4. Click `Next: Verdict`. In the field labelled `Scholar name (required to confirm or sign)`, enter the scholar's name. For each open flag, R2, R7, and R8, choose either `Confirm flag` or `Override` and enter a written reason in `Reason or scholar note`. If you choose `Override`, the written reason is required. Click `Sign record`.
-5. The page moves to `5. Review record`. The signed record shows the flags, decisions, reasons, facts, evidence, and audit log. Click `Download JSON` to export the record. `Print` is also available for a printable copy.
+5. The page moves to `5. Review record`. The signed record shows the flags, decisions, reasons, facts, evidence, and audit log. Click `Download JSON` to export the record. `Print` is also available for a printable copy. To run another review, download first, then click `Start new review`.
 
 ## What the tool is
 

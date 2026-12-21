@@ -79,6 +79,7 @@ def main():
                 else None,
             )
             page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.on("dialog", lambda dialog: dialog.accept())
 
             page.goto(URL, wait_until="load")
             page.evaluate("localStorage.clear()")

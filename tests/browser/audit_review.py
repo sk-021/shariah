@@ -154,6 +154,7 @@ def main():
         # ---------------- A & B ----------------
         ctx = browser.new_context(viewport={"width": 1366, "height": 900}, color_scheme="light", accept_downloads=True)
         page = ctx.new_page()
+        page.on("dialog", lambda dialog: dialog.accept())
         page.goto(URL, wait_until="domcontentloaded")
         page.evaluate("localStorage.clear()")
         page.reload(wait_until="domcontentloaded")
