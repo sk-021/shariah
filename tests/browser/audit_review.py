@@ -4,9 +4,9 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-REPO = Path(r"C:\Users\SK\Documents\shariah-repo")
+REPO = Path(__file__).resolve().parents[2]
 URL = (REPO / "review.html").as_uri()
-OUT_DIR = Path(r"C:\Users\SK\Documents\shariah-shots\review")
+OUT_DIR = REPO / "tests" / "browser" / "out"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 DUMP_PATH = OUT_DIR / "findings-dump.txt"
 

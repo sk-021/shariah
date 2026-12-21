@@ -3,9 +3,9 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-REPO = Path(r"C:\Users\SK\Documents\shariah-repo")
+REPO = Path(__file__).resolve().parents[2]
 URL = (REPO / "review.html").as_uri()
-SHOTS_DIR = Path(r"C:\Users\SK\Documents\shariah-shots\review")
+SHOTS_DIR = REPO / "tests" / "browser" / "out"
 SHOTS_DIR.mkdir(parents=True, exist_ok=True)
 
 WIDTHS = [390, 820, 1366]

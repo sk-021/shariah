@@ -855,12 +855,11 @@
           return;
         }
 
-        readerCard.classList.add('hidden');
-        privacyNotice.classList.add('hidden');
         disabledNote.classList.remove('hidden');
-        manualDivider.classList.add('hidden');
         manualEntry.classList.add('upload-card');
         startOptions.insertBefore(manualEntry, readerCard);
+        privacyNotice.remove();
+        readerCard.remove();
       }
 
       function clone(obj) {
@@ -1745,21 +1744,30 @@
           });
         }
 
-        document.getElementById('file-upload').addEventListener('change', function () {
-          var f = this.files && this.files[0];
-          if (f) handleFileUpload(f);
-          this.value = '';
-        });
+        var fileInput = document.getElementById('file-upload');
+        if (fileInput) {
+          fileInput.addEventListener('change', function () {
+            var f = this.files && this.files[0];
+            if (f) handleFileUpload(f);
+            this.value = '';
+          });
+        }
 
-        document.getElementById('btn-fallback-sample').addEventListener('click', function () {
-          showReaderStatus('', false);
-          document.getElementById('sample-select').focus();
-        });
+        var fallbackSample = document.getElementById('btn-fallback-sample');
+        if (fallbackSample) {
+          fallbackSample.addEventListener('click', function () {
+            showReaderStatus('', false);
+            document.getElementById('sample-select').focus();
+          });
+        }
 
-        document.getElementById('btn-fallback-manual').addEventListener('click', function () {
-          showReaderStatus('', false);
-          document.getElementById('btn-manual-start').click();
-        });
+        var fallbackManual = document.getElementById('btn-fallback-manual');
+        if (fallbackManual) {
+          fallbackManual.addEventListener('click', function () {
+            showReaderStatus('', false);
+            document.getElementById('btn-manual-start').click();
+          });
+        }
 
         var filterBtns = document.querySelectorAll('.btn-filter');
         for (var f = 0; f < filterBtns.length; f++) {
