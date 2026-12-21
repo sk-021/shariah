@@ -2,6 +2,7 @@ name: Browser and engine tests
 
 on:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
