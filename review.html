@@ -409,6 +409,16 @@
       color: var(--muted);
       background: var(--surface);
     }
+    .fact-group table { min-width: 1060px; }
+    .fact-group td:nth-child(1) { min-width: 180px; }
+    .fact-group td:nth-child(2) { min-width: 220px; }
+    .fact-group td:nth-child(3) { min-width: 280px; }
+    .fact-group td:nth-child(4) { min-width: 130px; }
+    .source-key { font-weight: 600; color: var(--ink); }
+    .sign-area { display: grid; gap: 8px; max-width: 560px; }
+    .sign-blockers { margin: 4px 0; padding-left: 22px; color: var(--muted); font-size: 13px; }
+    .sign-blockers li + li { margin-top: 4px; }
+    .sign-blockers a { font-weight: 600; }
     .fact-help { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.4; }
     .quote-text { display: block; font-size: 13px; color: var(--ink); font-style: italic; }
     .locator-text { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
@@ -824,7 +834,7 @@
     <div id="action-error" class="inline-error hidden" role="alert"></div>
 
     <ol class="stepper" id="stepper" aria-label="Review steps">
-      <li><button type="button" data-step="1" aria-current="step">1. Upload</button></li>
+      <li><button type="button" data-step="1" aria-current="step">1. <span id="step-1-label">Upload</span></button></li>
       <li><button type="button" data-step="2">2. Facts</button></li>
       <li><button type="button" data-step="3">3. Findings</button></li>
       <li><button type="button" data-step="4">4. Verdict</button></li>
@@ -914,6 +924,9 @@
       <p class="subtitle" style="margin-bottom:16px;">The scholar's decision is the verdict. Record a decision for every red, amber, or missing evidence rule before signing.</p>
       <div id="verdict-list"></div>
       <div class="sign-area">
+        <label for="sign-scholar-name">Scholar name</label>
+        <input id="sign-scholar-name" type="text" placeholder="Enter scholar full name" autocomplete="name">
+        <ul id="sign-blockers" class="sign-blockers" aria-live="polite"></ul>
         <button type="button" class="btn btn-primary" id="btn-sign" disabled>Sign record</button>
         <span id="sign-hint" class="subtitle" style="font-size:13px;"></span>
       </div>
@@ -1029,6 +1042,8 @@
         }
 
         disabledNote.classList.remove('hidden');
+        document.getElementById('step-1-label').textContent = 'Choose a deal';
+        document.getElementById('step-1-title').textContent = '1. Choose a deal';
         manualEntry.classList.add('upload-card');
         startOptions.insertBefore(manualEntry, readerCard);
         privacyNotice.remove();
@@ -1041,6 +1056,14 @@
 
       function nowISO() {
         return new Date().toISOString();
+      }
+
+      function formatLocalTimestamp(iso) {
+        if (!iso) return '';
+        var date = new Date(iso);
+        if (!isFinite(date.getTime())) return String(iso);
+        var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'local time';
+        return date.toLocaleString() + ' (' + zone + ')';
       }
 
       function escapeHtml(val) {
@@ -1274,7 +1297,7 @@
       }
 
       function auditValueText(factId, value) {
-        if (isMoneyFact(factId) && typeof value === 'number') return formatMoney(value);
+        if (isMoneyFact(factId) && typeof value === 'number') return 'AED ' + formatMoney(value);
         return String(value);
       }
 
@@ -1296,7 +1319,7 @@
           text = text.replace(re, fl[id].label);
         }
         text = text.replace(/\((\d{4,}(?:\.\d+)?)\)/g, function (_m, digits) {
-          return '(' + formatMoney(digits) + ')';
+          return '(AED ' + formatMoney(digits) + ')';
         });
         return text;
       }
@@ -1336,8 +1359,7 @@
           return displayEnum(val);
         }
         if (meta && meta.isMoney && typeof val === 'number') {
-          var cur = (state.facts.currency && state.facts.currency.value) || 'AED';
-          return cur + ' ' + formatMoney(val);
+          return 'AED ' + formatMoney(val);
         }
         return String(val);
       }
@@ -1654,7 +1676,7 @@
           red: 'Red',
           amber: 'Amber',
           grey: 'Missing',
-          green: 'Green'
+          green: 'Met'
         };
         var filterBtns = document.querySelectorAll('.btn-filter');
         for (var i = 0; i < filterBtns.length; i++) {
@@ -1698,6 +1720,7 @@
             '<p class="rule-reason">' + escapeHtml(rule.flag === 'planned' ? 'Listed in the rule pack. Not yet checked by this prototype.' : humanizeReason(rule.reason)) + '</p>' +
             '<div class="rule-meta">' +
             '<span>' + escapeHtml(formatClauses(rule.clauses)) + '</span>' +
+            '<span class="source-key">' + escapeHtml(rule.id + ' · ' + (rule.tier || 'Source')) + '</span>' +
             '<span class="tier-chip" title="' + escapeHtml(tierTip) + '" aria-label="' + escapeHtml(tierTip) + '">' + escapeHtml(tierText) + '</span>' +
             '</div>' +
             quotesHtml +
@@ -1736,7 +1759,7 @@
       function renderVerdict(evaluation) {
         var s = evaluation.summary;
         document.getElementById('proposed-summary').textContent =
-          'Proposed summary: ' + s.red + ' red, ' + s.amber + ' amber, ' + s.grey + ' missing evidence, ' + s.green + ' met.';
+          'Proposed summary: ' + s.red + ' red, ' + s.amber + ' amber, ' + s.grey + ' missing evidence, ' + s.green + ' met, ' + s.planned + ' planned.';
 
         var listEl = document.getElementById('verdict-list');
         var rules = (evaluation.rules || []).filter(needsDecision);
@@ -1756,7 +1779,7 @@
             var cardTierTip = TIER_TOOLTIPS[rule.tier] || rule.tier;
             var cardTierText = TIER_SHORT[rule.tier] || rule.tier;
 
-            html += '<div class="verdict-card" data-verdict-rule="' + escapeHtml(rule.id) + '">' +
+            html += '<div class="verdict-card" id="verdict-' + escapeHtml(rule.id) + '" data-verdict-rule="' + escapeHtml(rule.id) + '">' +
               '<div class="rule-card-head">' +
               '<h3 class="rule-title">' + escapeHtml(rule.id) + ': ' + escapeHtml(rule.title) + '</h3>' +
               '<span class="flag-badge flag-' + escapeHtml(rule.flag) + '">' + escapeHtml(rule.label) + '</span>' +
@@ -1764,8 +1787,10 @@
               '<p class="rule-reason">' + escapeHtml(humanizeReason(rule.reason)) + '</p>' +
               '<div class="rule-meta">' +
               '<span>' + escapeHtml(formatClauses(rule.clauses)) + '</span>' +
+            '<span class="source-key">' + escapeHtml(rule.id + ' · ' + (rule.tier || 'Source')) + '</span>' +
               '<span class="tier-chip" title="' + escapeHtml(cardTierTip) + '" aria-label="' + escapeHtml(cardTierTip) + '">' + escapeHtml(cardTierText) + '</span>' +
               '</div>' +
+              (rule.usedFacts && rule.usedFacts.length ? '<ul class="rule-quotes">' + rule.usedFacts.filter(function (f) { return f.quote || f.locator; }).map(function (f) { var label = (window.FACTLABELS[f.id] && window.FACTLABELS[f.id].label) || f.id; return '<li><strong>' + escapeHtml(label) + ':</strong> ' + (f.quote ? '<span class="quote-text">' + escapeHtml(f.quote) + '</span>' : '') + (f.locator ? '<span class="locator-text">' + escapeHtml(f.locator) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
               '<div class="verdict-options" role="radiogroup" aria-label="Scholar decision for ' + escapeHtml(rule.id) + '">' +
               '<label class="radio-label"><input type="radio" name="dec-' + rule.id + '" value="confirm" data-dec-rule="' + rule.id + '"' + (dec.choice === 'confirm' ? ' checked' : '') + dis + '> Confirm flag</label>' +
               '<label class="radio-label"><input type="radio" name="dec-' + rule.id + '" value="override" data-dec-rule="' + rule.id + '"' + (dec.choice === 'override' ? ' checked' : '') + dis + '> Override</label>' +
@@ -1856,6 +1881,12 @@
         var hint = document.getElementById('sign-hint');
         var ready = canSign(evaluation);
         btn.disabled = !ready;
+        var blockers = [];
+        if (!hasDeal()) blockers.push('<li>Start a deal in <a href="#step-1" data-blocker-step="1">Step 1: Choose a deal</a>.</li>');
+        if (!state.scholarName.trim()) blockers.push('<li>Enter the scholar name above.</li>');
+        (evaluation.rules || []).forEach(function (rule) { if (!needsDecision(rule)) return; var d = state.decisions[rule.id]; if (!d || !d.choice) blockers.push('<li><a href="#verdict-' + escapeHtml(rule.id) + '">' + escapeHtml(rule.id + ': ' + rule.title) + '</a> needs a decision.</li>'); else if (d.choice === 'override' && !(d.reason || '').trim()) blockers.push('<li><a href="#verdict-' + escapeHtml(rule.id) + '">' + escapeHtml(rule.id + ': ' + rule.title) + '</a> needs an override reason.</li>'); });
+        document.getElementById('sign-blockers').innerHTML = blockers.length ? blockers.join('') : '<li>No sign blockers.</li>';
+        var signInput = document.getElementById('sign-scholar-name'); if (signInput) signInput.disabled = isLocked();
         if (isLocked()) {
           hint.textContent = 'Record already signed.';
         } else if (!hasDeal()) {
@@ -1889,7 +1920,7 @@
         var html = '<dl class="record-meta">' +
           '<div><dt>Document / sample</dt><dd>' + escapeHtml(state.documentName) + '</dd></div>' +
           '<div><dt>Scholar</dt><dd>' + escapeHtml(state.scholarName.trim() || 'Not entered') + '</dd></div>' +
-          '<div><dt>Signed timestamp</dt><dd>' + escapeHtml(state.signedAt || 'Not signed yet') + '</dd></div>' +
+          '<div><dt>Signed timestamp</dt><dd>' + escapeHtml(state.signedAt ? formatLocalTimestamp(state.signedAt) : 'Not signed yet') + '</dd></div>' +
           '<div><dt>Rule pack version</dt><dd>' + escapeHtml(window.RULEPACK.version) + '</dd></div>' +
           '</dl>' +
           '<p class="record-rulepack">Rule pack ' + escapeHtml(window.RULEPACK.version) + '. Official CBUAE text not yet checked.</p>';
@@ -1935,14 +1966,14 @@
         html += '</tbody></table></div></div>';
 
         html += '<div class="record-section"><h3>Audit log</h3><div class="record-table-wrap"><table>' +
-          '<thead><tr><th>Timestamp (ISO, UTC)</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead><tbody>';
+          '<thead><tr><th>Timestamp (local time)</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead><tbody>';
         if (state.auditLog.length === 0) {
           html += '<tr><td colspan="4">No audit entries yet.</td></tr>';
         } else {
           for (var a = 0; a < state.auditLog.length; a++) {
             var ev = state.auditLog[a];
             html += '<tr>' +
-              '<td>' + escapeHtml(ev.timestamp) + '</td>' +
+              '<td>' + escapeHtml(formatLocalTimestamp(ev.timestamp)) + '</td>' +
               '<td>' + escapeHtml(ev.actor) + '</td>' +
               '<td>' + escapeHtml(actionLabel(ev.action)) + '</td>' +
               '<td>' + escapeHtml(formatAuditDetail(ev.detail)) + '</td>' +
@@ -1976,9 +2007,13 @@
       function bindEvents() {
         updateSampleCopy();
         var scholarInput = document.getElementById('scholar-name');
+        var signScholarInput = document.getElementById('sign-scholar-name');
         scholarInput.value = state.scholarName;
+        signScholarInput.value = state.scholarName;
+        signScholarInput.addEventListener('input', function () { scholarInput.value = this.value; scholarInput.dispatchEvent(new Event('input')); });
         scholarInput.addEventListener('input', function () {
           state.scholarName = this.value;
+          if (signScholarInput.value !== this.value) signScholarInput.value = this.value;
           saveState();
           updateSignButton(evaluateCurrent());
           renderRecord(evaluateCurrent());
