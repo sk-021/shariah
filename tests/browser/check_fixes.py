@@ -43,7 +43,7 @@ def decision_actions(page):
 
 
 def step_focus_checks(page, width, label, target):
-    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+    page.evaluate("window.scrollTo({top: document.body.scrollHeight, behavior: 'instant'})")
     page.wait_for_timeout(50)
     page.evaluate(f"document.querySelector('#stepper button[data-step=\"{target}\"]').click()")
     try:
