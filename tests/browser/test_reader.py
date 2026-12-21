@@ -171,9 +171,16 @@ def main():
             pf.goto((REPO / "review.html").as_uri() + "?reader=1", wait_until="domcontentloaded")
             pf.evaluate("localStorage.clear()")
             pf.reload(wait_until="domcontentloaded")
-            pf.wait_for_timeout(1500)
-            pf.set_input_files("#file-upload", str(FIX / "clean.txt"))
-            pf.wait_for_function("document.getElementById('reader-status').textContent.includes('Reader unavailable')", timeout=10000)
+            ok_unavail = False
+            for _try in range(4):
+                pf.set_input_files("#file-upload", str(FIX / "clean.txt"))
+                try:
+                    pf.wait_for_function("document.getElementById('reader-status').textContent.includes('Reader unavailable')", timeout=4000)
+                    ok_unavail = True
+                    break
+                except Exception:
+                    pf.wait_for_timeout(1000)
+            assert ok_unavail, "reader status never showed Reader unavailable"
             pf.select_option("#sample-select", "clean")
             pf.click("#btn-load-sample")
             pf.wait_for_selector("#step-2:not(.hidden)", timeout=10000)
