@@ -27,7 +27,7 @@ This is a draft readiness check showing proposed flags with source clauses. The 
 
 ## Limits to say out loud
 
-- This uses a draft rule pack v1.
+- This uses rule pack `v1-draft`.
 - No Shariah scholar or UAE lawyer has reviewed the rules.
 - Official CBUAE text has not yet been checked.
 - The sample deals are synthetic.

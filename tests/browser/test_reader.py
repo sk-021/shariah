@@ -5,12 +5,12 @@ import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-REPO = Path(r"C:\Users\SK\Documents\shariah-repo")
+REPO = Path(__file__).resolve().parents[2]
 FIX = REPO / "tests" / "fixtures"
-SHOTS = Path(r"C:\Users\SK\Documents\shariah-shots\reader")
+SHOTS = REPO / "tests" / "browser" / "out"
 SHOTS.mkdir(parents=True, exist_ok=True)
 PORT = 8792
-BASE = f"http://127.0.0.1:{PORT}/review.html"
+BASE = f"http://127.0.0.1:{PORT}/review.html?reader=1"
 
 results = []
 def record(check, width, scheme, ok, detail=""):
@@ -168,7 +168,7 @@ def main():
             # file:// check: shows 'Reader unavailable' and sample pack still works
             ctx_f = browser.new_context(viewport={"width": 1366, "height": 900}, color_scheme="light")
             pf = ctx_f.new_page()
-            pf.goto((REPO / "review.html").as_uri(), wait_until="domcontentloaded")
+            pf.goto((REPO / "review.html").as_uri() + "?reader=1", wait_until="domcontentloaded")
             pf.evaluate("localStorage.clear()")
             pf.reload(wait_until="domcontentloaded")
             pf.set_input_files("#file-upload", str(FIX / "clean.txt"))

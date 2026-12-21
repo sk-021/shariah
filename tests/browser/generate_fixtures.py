@@ -6,7 +6,7 @@ from openpyxl import Workbook
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 
-REPO = Path(r"C:\Users\SK\Documents\shariah-repo")
+REPO = Path(__file__).resolve().parents[2]
 FIX_DIR = REPO / "tests" / "fixtures"
 FIX_DIR.mkdir(parents=True, exist_ok=True)
 
