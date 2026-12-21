@@ -1,0 +1,1597 @@
+{
+  "name": "shariahos_murabaha_facts",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "facts"
+    ],
+    "properties": {
+      "facts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dealRef",
+          "customerName",
+          "supplierName",
+          "assetDescription",
+          "promiseDate",
+          "promiseType",
+          "promiseBinding",
+          "bilateralHasCancelOption",
+          "promiseEssentialTerms",
+          "saleContractSeparate",
+          "saleAutomaticOnPossession",
+          "clientSupplierPriorContract",
+          "clientAcceptedSupplierOffer",
+          "supplierRelationToClient",
+          "supplierClientOwnershipPct",
+          "boughtFromClientOrAgent",
+          "bankPurchaseDate",
+          "possessionDate",
+          "possessionType",
+          "possessionEvidence",
+          "saleDate",
+          "costPrice",
+          "profitAmount",
+          "salePrice",
+          "currency",
+          "indexLinkedAtSale",
+          "indexMentionedAtPromiseOnly",
+          "profitDisclosedSeparately",
+          "breachCompensationBasis",
+          "commitmentFee",
+          "facilityFee",
+          "securityDeposit",
+          "securityDepositRefundable",
+          "earnestMoneyAtPromise",
+          "feasibilityFeeRequestedByClient",
+          "documentCostSplit",
+          "latePaymentTerm",
+          "charityDestinationStated",
+          "rescheduleFee",
+          "clientSoldItemToBankThenRepurchased",
+          "renewalOrRefinanceOfSameItem"
+        ],
+        "properties": {
+          "dealRef": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "customerName": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "supplierName": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "assetDescription": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "promiseDate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "promiseType": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "unilateral",
+                  "bilateral",
+                  "none",
+                  "unknown",
+                  null
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "promiseBinding": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "binding",
+                  "non-binding",
+                  "unknown",
+                  null
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "bilateralHasCancelOption": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "promiseEssentialTerms": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "saleContractSeparate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "saleAutomaticOnPossession": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "clientSupplierPriorContract": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "none",
+                  "existed",
+                  "live",
+                  "unknown",
+                  null
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "clientAcceptedSupplierOffer": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "supplierRelationToClient": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "none",
+                  "blood-or-marital",
+                  "affiliate",
+                  "unknown",
+                  null
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "supplierClientOwnershipPct": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "boughtFromClientOrAgent": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "bankPurchaseDate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "possessionDate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "possessionType": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "actual",
+                  "constructive",
+                  "none",
+                  "unknown",
+                  null
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "possessionEvidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "saleDate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "costPrice": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "profitAmount": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "salePrice": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "currency": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "indexLinkedAtSale": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "indexMentionedAtPromiseOnly": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "profitDisclosedSeparately": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "breachCompensationBasis": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "actual-damage",
+                  "includes-lost-profit",
+                  "percentage",
+                  "fixed-amount",
+                  "penalty",
+                  "none",
+                  "unknown",
+                  null
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "commitmentFee": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "facilityFee": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "securityDeposit": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "securityDepositRefundable": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "earnestMoneyAtPromise": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "feasibilityFeeRequestedByClient": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "documentCostSplit": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "shared-proportionate",
+                  "all-on-client",
+                  "all-on-bank",
+                  "unknown",
+                  null
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "latePaymentTerm": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "none",
+                  "added-to-debt",
+                  "bank-income",
+                  "charity-undertaking",
+                  "unknown",
+                  null
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "charityDestinationStated": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "rescheduleFee": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "clientSoldItemToBankThenRepurchased": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          },
+          "renewalOrRefinanceOfSameItem": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "quote",
+              "locator",
+              "confidence",
+              "state"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "missing",
+                  "ambiguous"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
