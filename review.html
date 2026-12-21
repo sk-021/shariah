@@ -627,7 +627,7 @@
     }
     .record-table-wrap td { overflow-wrap: anywhere; }
     .record-rulepack {
-      margin: -12px 0 24px;
+      margin: 0 0 24px;
       color: var(--muted);
       font-size: 13px;
     }
@@ -690,7 +690,18 @@
         break-after: avoid;
         page-break-after: avoid;
       }
-      .record-rulepack { color: #000000; }
+      .record-rulepack {
+        display: block !important;
+        visibility: visible !important;
+        position: static;
+        margin: 8px 0 24px;
+        color: #000000;
+        font-family: Arial, sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
       .record-rule-meta { color: #000000; }
       .flag-badge,
       .state-pill,
