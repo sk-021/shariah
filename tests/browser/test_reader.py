@@ -48,6 +48,9 @@ def main():
                     page.evaluate("localStorage.clear()")
                     page.reload(wait_until="domcontentloaded")
 
+                    page.wait_for_load_state("load")
+                    page.wait_for_function("(() => { const f = document.getElementById('file-upload'); return f && !f.disabled; })()")
+                    page.wait_for_timeout(1500)
                     # Privacy notice check
                     body_txt = page.locator("#step-1").inner_text()
                     priv_ok = "The text of this file is sent to an external AI service to find facts. Use synthetic documents only." in body_txt
