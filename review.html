@@ -1691,7 +1691,7 @@
             if (isLocked()) return;
             var rid = this.getAttribute('data-dec-reason');
             if (!state.decisions[rid]) state.decisions[rid] = { choice: '', reason: '' };
-            state.decisions[rid].reason = this.value;
+            state.decisions[rid].reason = this.value; renderRecord(evaluateCurrent());
             saveState();
             updateSignButton(evaluateCurrent());
             var card = this.closest('.verdict-card');
@@ -1781,7 +1781,7 @@
         for (var i = 0; i < rules.length; i++) {
           var rule = rules[i];
           var dec = state.decisions[rule.id];
-          var decText = decisionText(dec, rule);
+          var decText = decisionText(dec && dec.choice === 'override' && !(dec.reason || '').trim() ? undefined : dec, rule);
           var recReason = rule.flag === 'planned' ? 'Listed in the rule pack. Not yet checked by this prototype.' : humanizeReason(rule.reason);
           var recTierTip = TIER_TOOLTIPS[rule.tier] || rule.tier;
           var recTierText = TIER_SHORT[rule.tier] || rule.tier;
