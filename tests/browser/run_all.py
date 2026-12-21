@@ -8,8 +8,9 @@ SCRIPTS = [
     REPO / "tests" / "browser" / "audit_review.py",
     REPO / "tests" / "browser" / "test_reader.py",
     REPO / "tests" / "browser" / "check_default_off.py",
+    REPO / "tests" / "browser" / "check_fixes.py",
 ]
-SUMMARY_RE = re.compile(r"(?:AUDIT SUMMARY|READER E2E SUMMARY|DEFAULT OFF SUMMARY):.*")
+SUMMARY_RE = re.compile(r"(?:AUDIT SUMMARY|READER E2E SUMMARY|DEFAULT OFF SUMMARY|CHECK FIXES SUMMARY):.*")
 
 
 def main():

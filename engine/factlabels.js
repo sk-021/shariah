@@ -265,12 +265,52 @@
     }
   };
 
+  // Display labels for every enum value carried by engine/rulepack.js facts.
+  // The raw value stays in state and in the JSON export; only the screen shows these.
+  var ENUM_LABELS = {
+    unilateral: 'Unilateral only',
+    bilateral: 'Bilateral (two sides)',
+    none: 'None',
+    unknown: 'Not stated',
+    binding: 'Binding',
+    'non-binding': 'Non-binding',
+    existed: 'Existed before',
+    live: 'Live at purchase',
+    'blood-or-marital': 'Blood or marital relation',
+    affiliate: 'Affiliate or group company',
+    actual: 'Actual possession',
+    constructive: 'Constructive possession',
+    'actual-damage': 'Actual damage only',
+    'includes-lost-profit': 'Includes lost profit',
+    percentage: 'Percentage of amount',
+    'fixed-amount': 'Fixed amount',
+    penalty: 'Penalty',
+    'shared-proportionate': 'Shared proportionately',
+    'all-on-client': 'All on client',
+    'all-on-bank': 'All on bank',
+    'added-to-debt': 'Added to debt',
+    'bank-income': 'Bank income',
+    'charity-undertaking': 'Charity undertaking'
+  };
+
+  function enumLabel(value) {
+    if (value === null || value === undefined) return '';
+    var raw = String(value);
+    if (Object.prototype.hasOwnProperty.call(ENUM_LABELS, raw)) return ENUM_LABELS[raw];
+    return raw.replace(/-/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = FACTLABELS;
+    module.exports.enumLabels = ENUM_LABELS;
+    module.exports.enumLabel = enumLabel;
   }
   if (typeof window !== 'undefined') {
     window.FACTLABELS = FACTLABELS;
+    window.ENUM_LABELS = ENUM_LABELS;
+    window.enumLabel = enumLabel;
   } else if (root && typeof root === 'object') {
     root.FACTLABELS = FACTLABELS;
+    root.ENUM_LABELS = ENUM_LABELS;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);
