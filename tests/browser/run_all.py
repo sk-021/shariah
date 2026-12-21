@@ -30,6 +30,8 @@ def main():
             print(f"{script.name}: NO TOTALS (exit {completed.returncode})")
         if completed.returncode != 0:
             failed = True
+            print(f"--- {script.name} failure output ---")
+            print(output.rstrip())
 
     print("FAIL" if failed else "PASS")
     if failed:

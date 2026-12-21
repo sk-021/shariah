@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   tests:
@@ -27,7 +28,10 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
       - name: Run browser test suite
-        run: python tests/browser/run_all.py
+        shell: bash
+        run: |
+          set -o pipefail
+          python tests/browser/run_all.py 2>&1 | tee browser-suite.log
       - name: Run all Node.js test files
         if: always()
         shell: bash
@@ -47,6 +51,39 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: browser-test-screenshots
-          path: tests/browser/out/
+          path: |
+            tests/browser/out/
+            browser-suite.log
           if-no-files-found: warn
           retention-days: 14
+      - name: Comment browser failures on pull request
+        if: failure() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        env:
+          BROWSER_LOG_PATH: browser-suite.log
+        with:
+          script: |
+            const fs = require('fs');
+            const logPath = process.env.BROWSER_LOG_PATH;
+            let log = fs.existsSync(logPath) ? fs.readFileSync(logPath, 'utf8') : 'Browser suite log was not created.';
+            const patterns = [
+              /(authorization\s*:\s*bearer\s+)[^\s]+/gi,
+              /((?:api[_-]?key|secret|password|token)["']?\s*[:=]\s*["']?)[^"'\s,}]+/gi,
+              /\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,})\b/g
+            ];
+            log = log.replace(patterns[0], '$1[REDACTED]');
+            log = log.replace(patterns[1], '$1[REDACTED]');
+            log = log.replace(patterns[2], '[REDACTED TOKEN]');
+            const lines = log.split(/\r?\n/);
+            const tail = lines.slice(-200).join('\n');
+            const marker = '<!-- browser-suite-failure-log -->';
+            const body = `${marker}\nBrowser suite failed in run ${context.runId}. Last 200 lines (credential-like values redacted):\n\`\`\`text\n${tail}\n\`\`\``;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const old = comments.find(comment => comment.body.includes(marker));
+            if (old) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: old.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
