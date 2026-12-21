@@ -91,6 +91,7 @@
       outline: 2px solid var(--brass-text);
       outline-offset: 2px;
     }
+    h2[tabindex="-1"]:focus { outline: none; }
 
     .skip-link {
       position: absolute;
@@ -616,10 +617,57 @@
       .btn { transition: none; }
     }
 
+    .fact-error { margin: 6px 0 0; }
+    textarea.value-long {
+      min-height: 56px;
+      height: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      resize: vertical;
+    }
+    .record-table-wrap td { overflow-wrap: anywhere; }
+    .record-rulepack {
+      margin: -12px 0 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .record-rule-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .verdict-card .rule-meta { justify-content: flex-start; }
+
+    @page { margin: 16mm 12mm 14mm; }
+
     @media print {
-      body { padding-top: 0; background: #ffffff; color: #000000; font-size: 12px; }
+      body {
+        padding-top: 44px;
+        background: #ffffff;
+        color: #000000;
+        font-size: 12px;
+      }
+      .readiness-banner {
+        display: block !important;
+        position: fixed;
+        z-index: 1000;
+        top: 0;
+        right: 0;
+        left: 0;
+        min-height: 0;
+        padding: 4px 0 6px;
+        border-bottom: 1px solid #000000;
+        background: #ffffff;
+        color: #000000;
+        text-align: left;
+        font-size: 10px;
+        font-weight: 700;
+      }
       .skip-link,
-      .readiness-banner,
       .site-header,
       .stepper,
       .step-nav,
@@ -636,7 +684,22 @@
       .panel { border: 0; padding: 0; background: #ffffff; }
       .record-table-wrap { overflow: visible; border: 1px solid #cccccc; }
       .record-table-wrap table { min-width: 0; font-size: 11px; }
-      .flag-badge, .state-pill { border: 1px solid #666666; color: #000000; background: #ffffff; }
+      #record-content table tr { break-inside: avoid; page-break-inside: avoid; }
+      .record-section h3,
+      #record-content h3 {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .record-rulepack { color: #000000; }
+      .record-rule-meta { color: #000000; }
+      .flag-badge,
+      .state-pill,
+      .tier-chip,
+      .summary-chip {
+        border: 1px solid #666666;
+        color: #000000;
+        background: #ffffff;
+      }
       .site-footer { border-top: 1px solid #cccccc; color: #333333; padding-top: 12px; }
     }
   </style>
@@ -679,14 +742,14 @@
     </ol>
 
     <section id="step-1" class="panel" aria-labelledby="step-1-title">
-      <h2 id="step-1-title">1. Upload deal or load a sample</h2>
+      <h2 id="step-1-title" tabindex="-1">1. Upload deal or load a sample</h2>
       <p id="reader-privacy-notice" class="inline-notice hidden">Use synthetic documents only.</p>
       <p id="reader-disabled-note" class="reader-disabled-note hidden">Document reader: planned, not in this demo. Use a sample deal.</p>
 
       <div class="upload-grid" id="start-options">
         <div class="upload-card">
           <h3>Sample pack</h3>
-          <p>Load one of four synthetic Murabaha deals to walk through facts, flags, and signing.</p>
+          <p id="sample-pack-copy">Load one of four synthetic Murabaha deals to walk through facts, flags, and signing.</p>
           <label for="sample-select">Choose a sample deal</label>
           <select id="sample-select">
             <option value="clean">Clean deal</option>
@@ -727,7 +790,7 @@
     </section>
 
     <section id="step-2" class="panel hidden" aria-labelledby="step-2-title">
-      <h2 id="step-2-title">2. Facts found</h2>
+      <h2 id="step-2-title" tabindex="-1">2. Facts found</h2>
       <p class="subtitle" style="margin-bottom:16px;">Confirm each fact as scholar or edit its value. Missing facts show "Missing evidence". Every edit and confirmation is recorded in the audit log.</p>
       <div id="facts-container"></div>
       <div class="step-nav">
@@ -737,7 +800,7 @@
     </section>
 
     <section id="step-3" class="panel hidden" aria-labelledby="step-3-title">
-      <h2 id="step-3-title">3. Findings</h2>
+      <h2 id="step-3-title" tabindex="-1">3. Findings</h2>
       <p class="inline-notice">Rule pack v1-draft. Official CBUAE text not yet checked.</p>
       <p class="subtitle" style="margin-bottom:16px;font-size:13px;">Source tier: T1 official text, T2 AAOIFI standard, T3 secondary summary, T4 builder inference.</p>
       <div class="summary-strip" id="findings-summary"></div>
@@ -756,7 +819,7 @@
     </section>
 
     <section id="step-4" class="panel hidden" aria-labelledby="step-4-title">
-      <h2 id="step-4-title">4. Scholar verdict</h2>
+      <h2 id="step-4-title" tabindex="-1">4. Scholar verdict</h2>
       <p class="inline-notice" id="proposed-summary"></p>
       <p class="subtitle" style="margin-bottom:16px;">The scholar's decision is the verdict. Record a decision for every red, amber, or missing evidence rule before signing.</p>
       <div id="verdict-list"></div>
@@ -771,7 +834,7 @@
     </section>
 
     <section id="step-5" class="panel hidden" aria-labelledby="step-5-title">
-      <h2 id="step-5-title">5. Review record</h2>
+      <h2 id="step-5-title" tabindex="-1">5. Review record</h2>
       <div class="action-row no-print" style="margin-bottom:20px;">
         <button type="button" class="btn btn-primary" id="btn-download-json">Download JSON</button>
         <button type="button" class="btn" id="btn-print">Print</button>
@@ -821,6 +884,28 @@
         T3: 'T3 Secondary summary',
         T4: 'T4 Builder inference'
       };
+      var DECISION_LABELS = {
+        confirm: 'Flag confirmed',
+        override: 'Overridden',
+        discuss: 'Needs discussion'
+      };
+      var ACTION_LABELS = {
+        review_start: 'Review started',
+        load_sample: 'Sample loaded',
+        manual_start: 'Manual entry started',
+        upload: 'Document uploaded',
+        fact_edit: 'Fact edited',
+        fact_confirm: 'Fact confirmed',
+        decision: 'Decision recorded',
+        decision_reason: 'Reason recorded',
+        sign: 'Record signed'
+      };
+      var NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+      var LONG_VALUE_LIMIT = 30;
+      var MONEY_FACTS = moneyFactMap();
+      var factErrors = {};
+      var loggedOverrideReasons = {};
+      var lastOverrideReason = {};
 
       var storageAvailable = true;
       var state = {
@@ -980,12 +1065,133 @@
         });
       }
 
+      function startFreshRecord(documentName, sampleKey, facts, detail) {
+        state.sampleKey = sampleKey || '';
+        state.documentName = documentName;
+        state.facts = facts;
+        state.decisions = {};
+        state.signedAt = null;
+        state.filter = 'all';
+        state.auditLog = [];
+        factErrors = {};
+        loggedOverrideReasons = {};
+        lastOverrideReason = {};
+        showActionError('');
+        addAudit('review_start', detail);
+        setStep(2);
+      }
+
       function evaluateCurrent() {
         return window.ShariahEngine.evaluate(state.facts, window.RULEPACK);
       }
 
       function formatMoney(num) {
         return Number(num).toLocaleString('en-US', { maximumFractionDigits: 2 });
+      }
+
+      function rulepackFact(factId) {
+        var list = (window.RULEPACK && window.RULEPACK.facts) || [];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === factId) return list[i];
+        }
+        return null;
+      }
+
+      function enumValuesFor(factId) {
+        var fromPack = rulepackFact(factId);
+        if (fromPack && Array.isArray(fromPack.values) && fromPack.values.length > 0) {
+          return fromPack.values;
+        }
+        var meta = (window.FACTLABELS || {})[factId] || {};
+        return Array.isArray(meta.options) ? meta.options : [];
+      }
+
+      function displayEnum(value) {
+        if (typeof window.enumLabel === 'function') return window.enumLabel(value);
+        return String(value);
+      }
+
+      function moneyFactMap() {
+        var out = {};
+        var list = (window.RULEPACK && window.RULEPACK.facts) || [];
+        var fl = window.FACTLABELS || {};
+        for (var i = 0; i < list.length; i++) {
+          var fid = list[i].id;
+          if (list[i].type === 'number' && fl[fid] && fl[fid].isMoney) out[fid] = true;
+        }
+        return out;
+      }
+
+      function isMoneyFact(factId) {
+        return Boolean(MONEY_FACTS[factId]);
+      }
+
+      function moneyInputText(value) {
+        if (value === null || value === undefined || value === '') return '';
+        var num = Number(value);
+        if (!isFinite(num)) return String(value);
+        return num.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      }
+
+      function parseNumberInput(raw, money) {
+        var text = String(raw === null || raw === undefined ? '' : raw).trim();
+        if (text === '') return { value: null, invalid: false };
+        if (money) text = text.replace(/,/g, '').replace(/\s+/g, '');
+        if (!/^-?\d+(?:\.\d+)?$/.test(text)) return { value: null, invalid: true };
+        var num = Number(text);
+        if (!isFinite(num)) return { value: null, invalid: true };
+        return { value: num, invalid: false };
+      }
+
+      function isValidISODate(text) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+        var parts = text.split('-');
+        var y = Number(parts[0]);
+        var m = Number(parts[1]);
+        var d = Number(parts[2]);
+        if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+        var dt = new Date(Date.UTC(y, m - 1, d));
+        return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+      }
+
+      function stateText(entry) {
+        if (!entry || entry.state === 'missing' || !entry.state) return 'Missing evidence';
+        if (entry.state === 'found') return 'Found';
+        if (entry.state === 'ambiguous') return 'Ambiguous';
+        return String(entry.state);
+      }
+
+      function actionLabel(action) {
+        if (action === null || action === undefined) return 'Not stated';
+        var raw = String(action);
+        if (Object.prototype.hasOwnProperty.call(ACTION_LABELS, raw)) return ACTION_LABELS[raw];
+        var words = raw.replace(/_/g, ' ');
+        return words.charAt(0).toUpperCase() + words.slice(1);
+      }
+
+      function truthWord(text) {
+        return text
+          .replace(/\btrue\b/g, 'Yes')
+          .replace(/\bfalse\b/g, 'No')
+          .replace(/\bnull\b/g, 'not stated')
+          .replace(/\bundefined\b/g, 'not stated');
+      }
+
+      function formatAuditDetail(detail) {
+        return truthWord(String(detail === null || detail === undefined ? 'not stated' : detail));
+      }
+
+      function auditValueText(factId, value) {
+        if (isMoneyFact(factId) && typeof value === 'number') return formatMoney(value);
+        return String(value);
+      }
+
+      function decisionText(dec, rule) {
+        if (dec && dec.choice) {
+          var label = DECISION_LABELS[dec.choice] || dec.choice;
+          return dec.reason ? label + ': ' + dec.reason : label;
+        }
+        return rule.flag === 'planned' ? 'Not checked' : 'No decision recorded';
       }
 
       function humanizeReason(reason) {
@@ -1034,6 +1240,9 @@
         if (typeof val === 'boolean') {
           return val ? 'Yes' : 'No';
         }
+        if (meta && meta.type === 'enum') {
+          return displayEnum(val);
+        }
         if (meta && meta.isMoney && typeof val === 'number') {
           var cur = (state.facts.currency && state.facts.currency.value) || 'AED';
           return cur + ' ' + formatMoney(val);
@@ -1041,7 +1250,33 @@
         return String(val);
       }
 
-      function setStep(num) {
+      function stepHeading(num) {
+        return document.getElementById('step-' + num + '-title');
+      }
+
+      function moveToStepTop(num) {
+        var root = document.documentElement;
+        var previousBehavior = root.style.scrollBehavior;
+        root.style.scrollBehavior = 'auto';
+        try {
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        } catch (err) {
+          window.scrollTo(0, 0);
+        }
+        window.scrollTo(0, 0);
+        root.style.scrollBehavior = previousBehavior;
+        var heading = stepHeading(num);
+        if (heading && typeof heading.focus === 'function') {
+          try {
+            heading.focus({ preventScroll: true });
+          } catch (err) {
+            heading.focus();
+          }
+        }
+      }
+
+      function setStep(num, options) {
+        var opts = options || {};
         state.step = num;
         showActionError('');
         for (var i = 1; i <= 5; i++) {
@@ -1058,6 +1293,7 @@
         }
         saveState();
         renderAll();
+        if (opts.focus !== false) moveToStepTop(num);
       }
 
       function renderLockedBanner() {
@@ -1094,18 +1330,38 @@
         }
         if (meta.type === 'enum') {
           var opts = '<option value="">(not set)</option>';
-          var arr = meta.options || [];
+          var arr = enumValuesFor(factId);
           for (var i = 0; i < arr.length; i++) {
             var opt = arr[i];
             var selected = val === opt ? ' selected' : '';
-            opts += '<option value="' + escapeHtml(opt) + '"' + selected + '>' + escapeHtml(opt) + '</option>';
+            opts += '<option value="' + escapeHtml(opt) + '"' + selected + '>' + escapeHtml(displayEnum(opt)) + '</option>';
           }
           return '<select id="' + inputId + '" data-fact-id="' + factId + '" data-type="enum" aria-label="' + escapeHtml(meta.label) + '"' + disabledAttr + '>' + opts + '</select>';
         }
-        var inputType = meta.type === 'date' ? 'date' : (meta.type === 'number' ? 'number' : 'text');
+        if (meta.type === 'date') {
+          var dateText = (val === null || val === undefined) ? '' : String(val);
+          return '<input id="' + inputId + '" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" value="' + escapeHtml(dateText) + '" data-fact-id="' + factId + '" data-type="date" aria-label="' + escapeHtml(meta.label) + '"' + disabledAttr + '>';
+        }
+        if (meta.type === 'string') {
+          var strText = (val === null || val === undefined) ? '' : String(val);
+          if (strText.length > LONG_VALUE_LIMIT) {
+            return '<textarea id="' + inputId + '" class="value-long" rows="2" data-fact-id="' + factId + '" data-type="string" data-long="1" aria-label="' + escapeHtml(meta.label) + '"' + disabledAttr + '>' + escapeHtml(strText) + '</textarea>';
+          }
+        }
+        if (meta.type === 'number' && isMoneyFact(factId)) {
+          return '<input id="' + inputId + '" type="text" inputmode="decimal" value="' + escapeHtml(moneyInputText(val)) + '" data-fact-id="' + factId + '" data-type="number" data-money="1" aria-label="' + escapeHtml(meta.label) + '"' + disabledAttr + '>';
+        }
+        var inputType = meta.type === 'number' ? 'number' : 'text';
         var stepAttr = meta.type === 'number' ? ' step="any"' : '';
         var valAttr = (val === null || val === undefined) ? '' : escapeHtml(val);
         return '<input id="' + inputId + '" type="' + inputType + '"' + stepAttr + ' value="' + valAttr + '" data-fact-id="' + factId + '" data-type="' + meta.type + '" aria-label="' + escapeHtml(meta.label) + '"' + disabledAttr + '>';
+      }
+
+      function autoSizeTextarea(el) {
+        if (!el || el.tagName !== 'TEXTAREA') return;
+        el.style.height = 'auto';
+        var next = el.scrollHeight;
+        if (next > 0) el.style.height = (next + 2) + 'px';
       }
 
       function renderFacts() {
@@ -1149,11 +1405,13 @@
               ? '<span class="confirmed-note">Confirmed by ' + escapeHtml(entry.confirmedBy) + '</span>'
               : '';
             var dis = isLocked() ? ' disabled' : '';
+            var errMsg = factErrors[item.id];
+            var errHtml = errMsg ? '<p class="inline-error fact-error" role="alert">' + escapeHtml(errMsg) + '</p>' : '';
 
             html += '<tr>' +
               '<td><label for="fact-input-' + item.id + '"><strong>' + escapeHtml(item.meta.label) + '</strong></label>' +
               '<span class="fact-help">' + escapeHtml(item.meta.help) + '</span></td>' +
-              '<td>' + buildControl(item.id, item.meta, entry) + '</td>' +
+              '<td>' + buildControl(item.id, item.meta, entry) + errHtml + '</td>' +
               '<td>' + quoteHtml + '</td>' +
               '<td><span class="state-pill ' + stateClass + '">' + escapeHtml(stateLabel) + '</span>' + confirmedHtml + '</td>' +
               '<td><div class="fact-actions">' +
@@ -1175,6 +1433,13 @@
         for (var c = 0; c < confirmBtns.length; c++) {
           confirmBtns[c].addEventListener('click', onFactConfirm);
         }
+        var longValues = container.querySelectorAll('textarea.value-long');
+        for (var t = 0; t < longValues.length; t++) {
+          autoSizeTextarea(longValues[t]);
+          longValues[t].addEventListener('input', function () {
+            autoSizeTextarea(this);
+          });
+        }
         var editBtns = container.querySelectorAll('[data-edit-fact]');
         for (var e = 0; e < editBtns.length; e++) {
           editBtns[e].addEventListener('click', function () {
@@ -1192,17 +1457,36 @@
         var type = el.getAttribute('data-type');
         var raw = el.value;
         var parsedVal = null;
+        var problem = '';
 
         if (raw === '') {
           parsedVal = null;
         } else if (type === 'bool') {
           parsedVal = raw === 'true';
         } else if (type === 'number') {
-          var n = Number(raw);
-          parsedVal = isFinite(n) ? n : null;
+          var parsed = parseNumberInput(raw, isMoneyFact(fid));
+          if (parsed.invalid) {
+            problem = 'Enter a number, for example 1,250.00.';
+          } else {
+            parsedVal = parsed.value;
+          }
+        } else if (type === 'date') {
+          var dateText = String(raw).trim();
+          if (!isValidISODate(dateText)) {
+            problem = 'Enter the date as YYYY-MM-DD, for example 2026-01-15.';
+          } else {
+            parsedVal = dateText;
+          }
         } else {
           parsedVal = raw;
         }
+
+        if (problem) {
+          factErrors[fid] = problem;
+          renderFacts();
+          return;
+        }
+        delete factErrors[fid];
 
         var prev = state.facts[fid] ? state.facts[fid].value : null;
         state.facts[fid] = {
@@ -1214,7 +1498,7 @@
           confirmedBy: null
         };
         var label = (window.FACTLABELS[fid] && window.FACTLABELS[fid].label) || fid;
-        addAudit('fact_edit', label + ' changed from ' + String(prev) + ' to ' + String(parsedVal));
+        addAudit('fact_edit', label + ' changed from ' + auditValueText(fid, prev) + ' to ' + auditValueText(fid, parsedVal));
         saveState();
         renderAll();
       }
@@ -1350,6 +1634,8 @@
             if (dec.choice === 'override' && (!dec.reason || !dec.reason.trim())) {
               errHtml = '<p class="inline-error" role="alert">A written reason is required to override a flag.</p>';
             }
+            var cardTierTip = TIER_TOOLTIPS[rule.tier] || rule.tier;
+            var cardTierText = TIER_SHORT[rule.tier] || rule.tier;
 
             html += '<div class="verdict-card" data-verdict-rule="' + escapeHtml(rule.id) + '">' +
               '<div class="rule-card-head">' +
@@ -1357,6 +1643,10 @@
               '<span class="flag-badge flag-' + escapeHtml(rule.flag) + '">' + escapeHtml(rule.label) + '</span>' +
               '</div>' +
               '<p class="rule-reason">' + escapeHtml(humanizeReason(rule.reason)) + '</p>' +
+              '<div class="rule-meta">' +
+              '<span>' + escapeHtml(formatClauses(rule.clauses)) + '</span>' +
+              '<span class="tier-chip" title="' + escapeHtml(cardTierTip) + '" aria-label="' + escapeHtml(cardTierTip) + '">' + escapeHtml(cardTierText) + '</span>' +
+              '</div>' +
               '<div class="verdict-options" role="radiogroup" aria-label="Scholar decision for ' + escapeHtml(rule.id) + '">' +
               '<label class="radio-label"><input type="radio" name="dec-' + rule.id + '" value="confirm" data-dec-rule="' + rule.id + '"' + (dec.choice === 'confirm' ? ' checked' : '') + dis + '> Confirm flag</label>' +
               '<label class="radio-label"><input type="radio" name="dec-' + rule.id + '" value="override" data-dec-rule="' + rule.id + '"' + (dec.choice === 'override' ? ' checked' : '') + dis + '> Override</label>' +
@@ -1378,7 +1668,17 @@
             var rid = this.getAttribute('data-dec-rule');
             if (!state.decisions[rid]) state.decisions[rid] = { choice: '', reason: '' };
             state.decisions[rid].choice = this.value;
-            addAudit('decision', rid + ' set to ' + this.value);
+            if (this.value !== 'override') {
+              delete loggedOverrideReasons[rid];
+              delete lastOverrideReason[rid];
+            }
+            if (this.value === 'confirm' || this.value === 'discuss') {
+              addAudit('decision', rid + ': ' + DECISION_LABELS[this.value]);
+            } else if (this.value === 'override' && (state.decisions[rid].reason || '').trim()) {
+              addAudit('decision', rid + ': ' + DECISION_LABELS.override);
+              loggedOverrideReasons[rid] = true;
+              lastOverrideReason[rid] = (state.decisions[rid].reason || '').trim();
+            }
             saveState();
             renderVerdict(evaluateCurrent());
             renderRecord(evaluateCurrent());
@@ -1410,7 +1710,20 @@
           notes[n].addEventListener('change', function () {
             if (isLocked()) return;
             var rid = this.getAttribute('data-dec-reason');
-            addAudit('decision_reason', rid + ' reason updated');
+            var noteText = String(this.value || '').trim();
+            var choice = (state.decisions[rid] && state.decisions[rid].choice) || '';
+            if (!noteText) return;
+            if (choice === 'override') {
+              if (!loggedOverrideReasons[rid]) {
+                addAudit('decision', rid + ': ' + DECISION_LABELS.override);
+                loggedOverrideReasons[rid] = true;
+              } else if (lastOverrideReason[rid] && lastOverrideReason[rid] !== noteText) {
+                addAudit('decision_reason', rid + ' override reason updated');
+              }
+              lastOverrideReason[rid] = noteText;
+            } else {
+              addAudit('decision_reason', rid + ' scholar note updated');
+            }
             saveState();
             renderRecord(evaluateCurrent());
           });
@@ -1457,7 +1770,8 @@
           '<div><dt>Scholar</dt><dd>' + escapeHtml(state.scholarName.trim() || 'Not entered') + '</dd></div>' +
           '<div><dt>Signed timestamp</dt><dd>' + escapeHtml(state.signedAt || 'Not signed yet') + '</dd></div>' +
           '<div><dt>Rule pack version</dt><dd>' + escapeHtml(window.RULEPACK.version) + '</dd></div>' +
-          '</dl>';
+          '</dl>' +
+          '<p class="record-rulepack">Rule pack ' + escapeHtml(window.RULEPACK.version) + '. Official CBUAE text not yet checked.</p>';
 
         html += '<div class="record-section"><h3>Rule flags and scholar decisions</h3>' +
           '<p class="subtitle" style="margin-bottom:10px;font-size:13px;">Source tier: T1 official text, T2 AAOIFI standard, T3 secondary summary, T4 builder inference.</p>' +
@@ -1467,10 +1781,15 @@
         for (var i = 0; i < rules.length; i++) {
           var rule = rules[i];
           var dec = state.decisions[rule.id];
-          var decText = dec && dec.choice ? dec.choice + (dec.reason ? ': ' + dec.reason : '') : (rule.flag === 'planned' ? 'Not checked' : 'No decision recorded');
+          var decText = decisionText(dec, rule);
           var recReason = rule.flag === 'planned' ? 'Listed in the rule pack. Not yet checked by this prototype.' : humanizeReason(rule.reason);
+          var recTierTip = TIER_TOOLTIPS[rule.tier] || rule.tier;
+          var recTierText = TIER_SHORT[rule.tier] || rule.tier;
           html += '<tr>' +
-            '<td><strong>' + escapeHtml(rule.id) + '</strong> ' + escapeHtml(rule.title) + '</td>' +
+            '<td><strong>' + escapeHtml(rule.id) + '</strong> ' + escapeHtml(rule.title) +
+            '<span class="record-rule-meta"><span>' + escapeHtml(formatClauses(rule.clauses)) + '</span>' +
+            '<span class="tier-chip" title="' + escapeHtml(recTierTip) + '" aria-label="' + escapeHtml(recTierTip) + '">' + escapeHtml(recTierText) + '</span>' +
+            '</span></td>' +
             '<td><span class="flag-badge flag-' + escapeHtml(rule.flag) + '">' + escapeHtml(rule.label) + '</span></td>' +
             '<td>' + escapeHtml(recReason) + '</td>' +
             '<td>' + escapeHtml(decText) + '</td>' +
@@ -1478,7 +1797,7 @@
         }
         html += '</tbody></table></div></div>';
 
-        html += '<div class="record-section"><h3>Facts and evidence</h3><div class="record-table-wrap"><table>' +
+        html += '<div class="record-section record-facts-section"><h3 class="record-heading">Facts and evidence</h3><div class="record-table-wrap"><table>' +
           '<thead><tr><th>Fact</th><th>Value</th><th>Quote &amp; locator</th><th>State / confirmed by</th></tr></thead><tbody>';
         var rpFacts = window.RULEPACK.facts || [];
         for (var f = 0; f < rpFacts.length; f++) {
@@ -1489,13 +1808,13 @@
             '<td>' + escapeHtml(lbl) + '</td>' +
             '<td>' + escapeHtml(formatDisplayValue(fid, entry.value)) + '</td>' +
             '<td>' + escapeHtml(entry.quote || 'No quote') + (entry.locator ? ' (' + escapeHtml(entry.locator) + ')' : '') + '</td>' +
-            '<td>' + escapeHtml(entry.state) + (entry.confirmedBy ? ' / confirmed by ' + escapeHtml(entry.confirmedBy) : '') + '</td>' +
+            '<td>' + escapeHtml(stateText(entry)) + (entry.confirmedBy ? ' / Confirmed by ' + escapeHtml(entry.confirmedBy) : '') + '</td>' +
             '</tr>';
         }
         html += '</tbody></table></div></div>';
 
         html += '<div class="record-section"><h3>Audit log</h3><div class="record-table-wrap"><table>' +
-          '<thead><tr><th>Timestamp (ISO)</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead><tbody>';
+          '<thead><tr><th>Timestamp (ISO, UTC)</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead><tbody>';
         if (state.auditLog.length === 0) {
           html += '<tr><td colspan="4">No audit entries yet.</td></tr>';
         } else {
@@ -1504,8 +1823,8 @@
             html += '<tr>' +
               '<td>' + escapeHtml(ev.timestamp) + '</td>' +
               '<td>' + escapeHtml(ev.actor) + '</td>' +
-              '<td>' + escapeHtml(ev.action) + '</td>' +
-              '<td>' + escapeHtml(ev.detail) + '</td>' +
+              '<td>' + escapeHtml(actionLabel(ev.action)) + '</td>' +
+              '<td>' + escapeHtml(formatAuditDetail(ev.detail)) + '</td>' +
               '</tr>';
           }
         }
@@ -1523,7 +1842,18 @@
         renderRecord(evaluation);
       }
 
+      function updateSampleCopy() {
+        var copy = document.getElementById('sample-pack-copy');
+        var select = document.getElementById('sample-select');
+        if (!copy || !select || !select.options) return;
+        var count = select.options.length;
+        var word = count < NUMBER_WORDS.length ? NUMBER_WORDS[count] : String(count);
+        copy.textContent = 'Load one of ' + word + ' synthetic Murabaha deal' + (count === 1 ? '' : 's') +
+          ' to walk through facts, flags, and signing.';
+      }
+
       function bindEvents() {
+        updateSampleCopy();
         var scholarInput = document.getElementById('scholar-name');
         scholarInput.value = state.scholarName;
         scholarInput.addEventListener('input', function () {
@@ -1551,26 +1881,13 @@
           if (isLocked()) return;
           var key = document.getElementById('sample-select').value;
           if (!window.SAMPLES || !window.SAMPLES[key]) return;
-          state.sampleKey = key;
-          state.documentName = SAMPLE_NAMES[key] || key;
-          state.facts = normalizeFacts(clone(window.SAMPLES[key]));
-          state.decisions = {};
-          state.signedAt = null;
-          state.filter = 'all';
-          addAudit('load_sample', 'Loaded sample: ' + state.documentName);
-          setStep(2);
+          var name = SAMPLE_NAMES[key] || key;
+          startFreshRecord(name, key, normalizeFacts(clone(window.SAMPLES[key])), 'Loaded sample: ' + name);
         });
 
         document.getElementById('btn-manual-start').addEventListener('click', function () {
           if (isLocked()) return;
-          state.sampleKey = '';
-          state.documentName = 'Manual entry';
-          state.facts = emptyFacts();
-          state.decisions = {};
-          state.signedAt = null;
-          state.filter = 'all';
-          addAudit('manual_start', 'Started manual entry with all facts missing');
-          setStep(2);
+          startFreshRecord('Manual entry', '', emptyFacts(), 'Started manual entry with all facts missing');
         });
 
         function showReaderStatus(msg, showFallbacks) {
@@ -1814,7 +2131,7 @@
       loadState();
       updateStorageWarning();
       bindEvents();
-      setStep(state.step);
+      setStep(state.step, { focus: false });
     })();
   </script>
 </body>

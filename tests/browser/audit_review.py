@@ -374,7 +374,7 @@ def main():
         # C9: Print emulation + page.pdf
         page.emulate_media(media="print")
         nav_hidden = not page.locator(".site-header").is_visible()
-        banner_hidden = not page.locator(".readiness-banner").is_visible()
+        banner_visible = page.locator(".readiness-banner").is_visible()
         stepper_hidden = not page.locator("#stepper").is_visible()
         rec_visible = page.locator("#step-5").is_visible()
         pdf_path = OUT_DIR / "audit-print.pdf"
@@ -382,8 +382,8 @@ def main():
         page_count = len(re.findall(rb"/Type\s*/Page\b", pdf_bytes))
         page.emulate_media(media="screen")
         log_check("C", "9. Print emulation + PDF output",
-                  nav_hidden and banner_hidden and stepper_hidden and rec_visible and page_count >= 1,
-                  f"navHidden={nav_hidden}, bannerHidden={banner_hidden}, pages={page_count}")
+                  nav_hidden and banner_visible and stepper_hidden and rec_visible and page_count >= 1,
+                  f"navHidden={nav_hidden}, bannerVisible={banner_visible}, pages={page_count}")
 
         ctx.close()
 
