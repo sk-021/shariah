@@ -28,6 +28,7 @@ jobs:
       - name: Run browser test suite
         run: python tests/browser/run_all.py
       - name: Run all Node.js test files
+        if: always()
         shell: bash
         run: |
           shopt -s nullglob
