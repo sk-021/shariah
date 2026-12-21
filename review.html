@@ -1301,6 +1301,18 @@
         var nameInput = document.getElementById('scholar-name');
         if (isLocked()) {
           el.textContent = 'Record signed and locked by ' + state.scholarName + ' on ' + state.signedAt + '.';
+          var again = document.createElement('button');
+          again.type = 'button';
+          again.id = 'btn-new-review';
+          again.className = 'btn no-print';
+          again.style.marginLeft = '12px';
+          again.textContent = 'Start new review';
+          again.addEventListener('click', function () {
+            if (!window.confirm('Start a new review? This signed record is cleared from this browser. Download JSON first to keep it.')) return;
+            try { window.localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+            window.location.reload();
+          });
+          el.appendChild(again);
           el.classList.remove('hidden');
           nameInput.disabled = true;
           document.getElementById('btn-load-sample').disabled = true;
