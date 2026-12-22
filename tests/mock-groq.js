@@ -34,12 +34,12 @@ function startMockServer() {
       }
       if (mockMode === '429') {
         res.writeHead(429, { 'content-type': 'application/json', 'x-upstream-secret': 'leak-me' });
-        res.end(JSON.stringify({ error: 'upstream rate limit detail ' + FAKE_KEY }));
+        res.end(JSON.stringify({ error: { message: 'upstream rate limit detail ' + FAKE_KEY, code: 'rate_limit_exceeded' } }));
         return;
       }
       if (mockMode === '500') {
         res.writeHead(500, { 'content-type': 'application/json', 'x-upstream-secret': 'leak-me' });
-        res.end(JSON.stringify({ error: 'upstream crash detail ' + FAKE_KEY }));
+        res.end(JSON.stringify({ error: { message: 'upstream crash detail ' + FAKE_KEY, code: 'server_error' } }));
         return;
       }
       if (mockMode === 'wrong_shape') {
@@ -192,7 +192,11 @@ async function run() {
     });
     raw = await resp.text(); leaked = raw.includes(FAKE_KEY);
     const noHeaderLeak = !resp.headers.get('x-upstream-secret');
-    report('429', resp.status, leaked, resp.status === 429 && mockCalls === 1 && !leaked && noHeaderLeak, 'calls=' + mockCalls);
+    const upstream429 = JSON.parse(raw);
+    const safe429 = upstream429.error === 'Model relay request failed.' && upstream429.upstreamStatus === 429 &&
+      upstream429.upstreamCode === 'rate_limit_exceeded' && upstream429.upstreamMessage.length <= 300 &&
+      !raw.includes(FAKE_KEY) && !raw.includes(DOC_TEXT);
+    report('429', resp.status, leaked, resp.status === 429 && mockCalls === 1 && !leaked && noHeaderLeak && safe429, 'calls=' + mockCalls + ', shaped=' + safe429);
 
     // 6. 500
     mockMode = '500'; mockCalls = 0;
