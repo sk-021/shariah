@@ -1,0 +1,31 @@
+name: Node tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run all Node.js test files
+        shell: bash
+        run: |
+          shopt -s nullglob
+          tests=(engine/*.test.js tests/*.test.js)
+          if (( ${#tests[@]} == 0 )); then
+            echo 'No Node.js test files found.'
+            exit 1
+          fi
+          for test_file in "${tests[@]}"; do
+            echo "Running ${test_file}"
+            node "$test_file"
+          done
