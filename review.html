@@ -416,6 +416,11 @@
     .fact-group td:nth-child(4) { min-width: 130px; }
     .source-key { font-weight: 600; color: var(--ink); }
     .sign-area { display: grid; gap: 8px; max-width: 560px; }
+    #new-review-dialog { width: min(480px, calc(100% - 32px)); padding: 0; border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.28); }
+    #new-review-dialog::backdrop { background: rgba(0,0,0,.58); }
+    .new-review-modal { padding: 24px; }
+    .new-review-modal h2 { margin-bottom: 10px; }
+    .new-review-modal p { color: var(--muted); }
     .sign-blockers { margin: 4px 0; padding-left: 22px; color: var(--muted); font-size: 13px; }
     .sign-blockers li + li { margin-top: 4px; }
     .sign-blockers a { font-weight: 600; }
@@ -843,7 +848,6 @@
 
     <section id="step-1" class="panel" aria-labelledby="step-1-title">
       <h2 id="step-1-title" tabindex="-1">1. Upload deal or load a sample</h2>
-      <p id="reader-privacy-notice" class="inline-notice hidden">Use synthetic documents only.</p>
       <p id="reader-disabled-note" class="reader-disabled-note hidden">Document reader: planned, not in this demo. Use a sample deal.</p>
 
       <div class="upload-grid" id="start-options">
@@ -864,7 +868,8 @@
 
         <div class="upload-card hidden" id="reader-card">
           <h3>Upload a document</h3>
-          <p>The text of this file is sent to an external AI service to find facts. Use synthetic documents only.</p>
+          <p id="reader-privacy-notice" class="inline-notice hidden">Text is sent to an AI service. Use synthetic or redacted documents.</p>
+          <p>The document's text will be sent to an external AI service to find facts.</p>
           <label for="file-upload">Upload a document (.pdf, .docx, .xlsx, .txt)</label>
           <input id="file-upload" type="file" accept=".pdf,.docx,.xlsx,.txt">
           <div id="reader-status" class="inline-notice hidden" role="status"></div>
@@ -892,9 +897,10 @@
     <section id="step-2" class="panel hidden" aria-labelledby="step-2-title">
       <h2 id="step-2-title" tabindex="-1">2. Facts found</h2>
       <p class="subtitle" style="margin-bottom:16px;">Confirm each fact as scholar or edit its value. Missing facts show "Missing evidence". Every edit and confirmation is recorded in the audit log.</p>
+      <p id="extraction-warning" class="inline-notice hidden" role="status"></p>
       <div id="facts-container"></div>
       <div class="step-nav">
-        <button type="button" class="btn" data-goto="1">Back: Upload</button>
+        <button type="button" class="btn" data-goto="1">Back: <span id="step-1-back-label">Upload</span></button>
         <button type="button" class="btn btn-primary" data-goto="3">Next: Findings</button>
       </div>
     </section>
@@ -940,6 +946,7 @@
       <h2 id="step-5-title" tabindex="-1">5. Review record</h2>
       <div class="action-row no-print" style="margin-bottom:20px;">
         <button type="button" class="btn btn-primary" id="btn-download-json">Download JSON</button>
+        <button type="button" class="btn" id="btn-start-new-review">Start new review</button>
         <button type="button" class="btn" id="btn-print">Print</button>
       </div>
       <div id="record-content"></div>
@@ -955,6 +962,17 @@
       Rules are fixed and documented. A scholar signs every verdict.
     </div>
   </footer>
+
+  <dialog id="new-review-dialog" aria-labelledby="new-review-title">
+    <div class="new-review-modal">
+      <h2 id="new-review-title">Start a new review?</h2>
+      <p>This clears the current review, including the scholar name and selected sample. Download the record first if you need to keep it.</p>
+      <div class="action-row">
+        <button type="button" class="btn" id="cancel-new-review">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirm-new-review">Clear and start new</button>
+      </div>
+    </div>
+  </dialog>
 
   <script src="engine/rulepack.js"></script>
   <script src="engine/engine.js"></script>
@@ -1005,6 +1023,7 @@
       };
       var NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
       var LONG_VALUE_LIMIT = 30;
+      var RELAY_TEXT_LIMIT = 60000;
       var MONEY_FACTS = moneyFactMap();
       var factErrors = {};
       var loggedOverrideReasons = {};
@@ -1043,6 +1062,7 @@
 
         disabledNote.classList.remove('hidden');
         document.getElementById('step-1-label').textContent = 'Choose a deal';
+        document.getElementById('step-1-back-label').textContent = 'Choose a deal';
         document.getElementById('step-1-title').textContent = '1. Choose a deal';
         manualEntry.classList.add('upload-card');
         startOptions.insertBefore(manualEntry, readerCard);
@@ -1183,6 +1203,8 @@
         if (hasWork && !window.confirm('Start over? Unsigned edits and decisions will be cleared.')) return;
         state.sampleKey = sampleKey || '';
         state.documentName = documentName;
+        var extractionWarning = document.getElementById('extraction-warning');
+        if (extractionWarning) { extractionWarning.textContent = ''; extractionWarning.classList.add('hidden'); }
         state.facts = facts;
         state.decisions = {};
         state.signedAt = null;
@@ -1415,18 +1437,6 @@
         var nameInput = document.getElementById('scholar-name');
         if (isLocked()) {
           el.textContent = 'Record signed and locked by ' + state.scholarName + ' on ' + state.signedAt + '.';
-          var again = document.createElement('button');
-          again.type = 'button';
-          again.id = 'btn-new-review';
-          again.className = 'btn no-print';
-          again.style.marginLeft = '12px';
-          again.textContent = 'Start new review';
-          again.addEventListener('click', function () {
-            if (!window.confirm('Start a new review? This signed record is cleared from this browser. Download JSON first to keep it.')) return;
-            try { window.localStorage.removeItem(STORAGE_KEY); } catch (err) {}
-            window.location.reload();
-          });
-          el.appendChild(again);
           el.classList.remove('hidden');
           nameInput.disabled = true;
           document.getElementById('btn-load-sample').disabled = true;
@@ -1882,22 +1892,58 @@
         var ready = canSign(evaluation);
         btn.disabled = !ready;
         var blockers = [];
-        if (!hasDeal()) blockers.push('<li>Start a deal in <a href="#step-1" data-blocker-step="1">Step 1: Choose a deal</a>.</li>');
-        if (!state.scholarName.trim()) blockers.push('<li>Enter the scholar name above.</li>');
-        (evaluation.rules || []).forEach(function (rule) { if (!needsDecision(rule)) return; var d = state.decisions[rule.id]; if (!d || !d.choice) blockers.push('<li><a href="#verdict-' + escapeHtml(rule.id) + '">' + escapeHtml(rule.id + ': ' + rule.title) + '</a> needs a decision.</li>'); else if (d.choice === 'override' && !(d.reason || '').trim()) blockers.push('<li><a href="#verdict-' + escapeHtml(rule.id) + '">' + escapeHtml(rule.id + ': ' + rule.title) + '</a> needs an override reason.</li>'); });
-        document.getElementById('sign-blockers').innerHTML = blockers.length ? blockers.join('') : '<li>No sign blockers.</li>';
-        var signInput = document.getElementById('sign-scholar-name'); if (signInput) signInput.disabled = isLocked();
+        if (!hasDeal()) blockers.push({ text: 'Start a deal in Step 1: Choose a deal.', html: 'Start a deal in <a href="#step-1" data-blocker-step="1">Step 1: Choose a deal</a>.' });
+        if (!state.scholarName.trim()) blockers.push({ text: 'Enter the scholar name above.', html: 'Enter the scholar name above.' });
+        (evaluation.rules || []).forEach(function (rule) {
+          if (!needsDecision(rule)) return;
+          var decision = state.decisions[rule.id];
+          var title = rule.id + ': ' + rule.title;
+          if (!decision || !decision.choice) {
+            blockers.push({ text: title + ' needs a decision.', html: '<a href="#verdict-' + escapeHtml(rule.id) + '">' + escapeHtml(title) + '</a> needs a decision.' });
+          } else if (decision.choice === 'override' && !(decision.reason || '').trim()) {
+            blockers.push({ text: title + ' needs an override reason.', html: '<a href="#verdict-' + escapeHtml(rule.id) + '">' + escapeHtml(title) + '</a> needs an override reason.' });
+          }
+        });
+        var blockerList = document.getElementById('sign-blockers');
+        blockerList.innerHTML = blockers.length
+          ? blockers.map(function (blocker) { return '<li>' + blocker.html + '</li>'; }).join('')
+          : '<li>No sign blockers.</li>';
+        var stepLinks = blockerList.querySelectorAll('[data-blocker-step]');
+        for (var linkIndex = 0; linkIndex < stepLinks.length; linkIndex++) {
+          stepLinks[linkIndex].addEventListener('click', function (event) {
+            event.preventDefault();
+            setStep(Number(this.getAttribute('data-blocker-step')));
+          });
+        }
+        var signInput = document.getElementById('sign-scholar-name');
+        if (signInput) signInput.disabled = isLocked();
         if (isLocked()) {
           hint.textContent = 'Record already signed.';
-        } else if (!hasDeal()) {
-          hint.textContent = 'Load a sample or enter facts before signing.';
-        } else if (!state.scholarName.trim()) {
-          hint.textContent = 'Enter a scholar name above to enable signing.';
-        } else if (!ready) {
-          hint.textContent = 'Record a decision (and written reason for any override) for every red, amber, or missing evidence rule.';
+        } else if (blockers.length) {
+          hint.textContent = 'Signing blocked: ' + blockers.map(function (blocker) { return blocker.text; }).join(' ');
         } else {
-          hint.textContent = 'Ready to sign and lock this record.';
+          hint.textContent = 'No blockers. Ready to sign and lock this record.';
         }
+      }
+
+      function resetReview() {
+        state.step = 1;
+        state.documentName = 'No deal loaded';
+        state.sampleKey = '';
+        state.scholarName = '';
+        state.facts = emptyFacts();
+        state.decisions = {};
+        state.auditLog = [];
+        state.signedAt = null;
+        state.filter = 'all';
+        factErrors = {};
+        loggedOverrideReasons = {};
+        lastOverrideReason = {};
+        document.getElementById('scholar-name').value = '';
+        document.getElementById('sign-scholar-name').value = '';
+        document.getElementById('sample-select').value = 'clean';
+        showActionError('');
+        setStep(1);
       }
 
       function buildExportPayload(evaluation) {
@@ -2006,6 +2052,17 @@
 
       function bindEvents() {
         updateSampleCopy();
+        var newReviewDialog = document.getElementById('new-review-dialog');
+        document.getElementById('btn-start-new-review').addEventListener('click', function () {
+          if (typeof newReviewDialog.showModal === 'function') newReviewDialog.showModal();
+        });
+        document.getElementById('cancel-new-review').addEventListener('click', function () {
+          newReviewDialog.close();
+        });
+        document.getElementById('confirm-new-review').addEventListener('click', function () {
+          resetReview();
+          newReviewDialog.close();
+        });
         var scholarInput = document.getElementById('scholar-name');
         var signScholarInput = document.getElementById('sign-scholar-name');
         scholarInput.value = state.scholarName;
@@ -2125,16 +2182,33 @@
             return;
           }
           showReaderStatus('Reading document...', false);
+          var currentExtractionWarning = document.getElementById('extraction-warning');
+          currentExtractionWarning.textContent = '';
+          currentExtractionWarning.classList.add('hidden');
           if (!window.Reader || typeof window.Reader.extract !== 'function') {
             showReaderStatus(readerLoadFailed ? 'Reader unavailable' : 'Document reader is still loading. Try again in a moment.', true);
             return;
           }
           window.Reader.extract(file).then(function (extracted) {
             if (!extracted || !extracted.ok) {
-              var errMsg = (extracted && extracted.error && extracted.error.message) || 'Could not read the uploaded file.';
+              var extractCode = extracted && extracted.error && extracted.error.code;
+              var errMsg = extractCode === 'empty' || extractCode === 'scanned'
+                ? 'No readable text (scanned file?). Use a text-based file or enter facts manually'
+                : ((extracted && extracted.error && extracted.error.message) || 'Could not read the uploaded file.');
               showReaderStatus(errMsg, true);
               return;
             }
+            if (!extracted.text || !String(extracted.text).trim()) {
+              showReaderStatus('No readable text (scanned file?). Use a text-based file or enter facts manually', true);
+              return;
+            }
+            var submittedText = String(extracted.text).slice(0, RELAY_TEXT_LIMIT);
+            var textWasCut = String(extracted.text).length > RELAY_TEXT_LIMIT;
+            var extractionWarning = document.getElementById('extraction-warning');
+            extractionWarning.textContent = textWasCut
+              ? 'Warning: document text was cut at the 60,000 character limit. Only the first 60,000 characters were sent to the AI service.'
+              : '';
+            extractionWarning.classList.toggle('hidden', !textWasCut);
             if (window.location.protocol === 'file:' && !window.RELAY_URL) {
               showReaderStatus('Reader unavailable', true);
               return;
@@ -2147,7 +2221,7 @@
             return fetch(relayUrl, {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({ text: extracted.text, filename: file.name }),
+              body: JSON.stringify({ text: submittedText, filename: file.name }),
               signal: controller.signal
             }).then(function (resp) {
               clearTimeout(timer);
@@ -2176,7 +2250,7 @@
                   continue;
                 }
                 var quote = typeof raw.quote === 'string' ? raw.quote : '';
-                var okQuote = window.ShariahEngine.verifyQuote(quote, extracted.text);
+                var okQuote = window.ShariahEngine.verifyQuote(quote, submittedText);
                 if (!okQuote) {
                   droppedCount += 1;
                   cleanFacts[fid] = { value: null, quote: '', locator: '', confidence: 0, state: 'missing', confirmedBy: null };
