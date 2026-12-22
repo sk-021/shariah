@@ -1,0 +1,56 @@
+{
+  "deal": "C",
+  "name": "edge-cases",
+  "rules": [
+    {
+      "id": "R1",
+      "state": "red",
+      "reason": "Sale date (2026-03-12) is before possession date (2026-03-14)."
+    },
+    {
+      "id": "R2",
+      "state": "amber",
+      "reason": "Index is mentioned at promise stage only and not linked at sale; scholar review needed."
+    },
+    {
+      "id": "R3",
+      "state": "amber",
+      "reason": "Prior client-supplier sale contract status is unknown."
+    },
+    {
+      "id": "R10",
+      "state": "red",
+      "reason": "Asset was purchased from the client or the client agent."
+    },
+    {
+      "id": "R4",
+      "state": "amber",
+      "reason": "Promise is bilateral with a cancellation option; flagged for scholar review."
+    },
+    {
+      "id": "R5",
+      "state": "amber",
+      "reason": "Essential terms in the promise are present but ambiguous or incomplete."
+    },
+    {
+      "id": "R6",
+      "state": "amber",
+      "reason": "Ambiguous evidence for: breachCompensationBasis."
+    },
+    {
+      "id": "R7",
+      "state": "amber",
+      "reason": "Refundable security deposit exists but promise binding status is unknown."
+    },
+    {
+      "id": "R8",
+      "state": "amber",
+      "reason": "Charity undertaking is present but charity destination is not stated."
+    },
+    {
+      "id": "R9",
+      "state": "amber",
+      "reason": "Ambiguous evidence for: renewalOrRefinanceOfSameItem."
+    }
+  ]
+}

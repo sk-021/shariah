@@ -1,0 +1,294 @@
+{
+  "deal": "D",
+  "name": "sparse",
+  "document": "D-sparse.txt",
+  "facts": {
+    "dealRef": {
+      "value": "SYN-D-004",
+      "quote": "This synthetic file is assigned reference SYN-D-004.",
+      "sentenceId": "1.1",
+      "state": "found",
+      "locator": "Clause 1.1"
+    },
+    "customerName": {
+      "value": "Customer-SYN-D",
+      "quote": "The customer under this synthetic agreement is Customer-SYN-D.",
+      "sentenceId": "1.2",
+      "state": "found",
+      "locator": "Clause 1.2"
+    },
+    "supplierName": {
+      "value": "Supplier-SYN-D",
+      "quote": "The supplier for the listed goods is Supplier-SYN-D.",
+      "sentenceId": "1.3",
+      "state": "found",
+      "locator": "Clause 1.3"
+    },
+    "assetDescription": {
+      "value": "industrial spare parts, model SP-04",
+      "quote": "The goods covered by this agreement are industrial spare parts, model SP-04.",
+      "sentenceId": "1.4",
+      "state": "found",
+      "locator": "Clause 1.4"
+    },
+    "promiseDate": {
+      "value": "2026-04-02",
+      "quote": "The customer submitted the purchase promise on 2026-04-02.",
+      "sentenceId": "2.1",
+      "state": "found",
+      "locator": "Clause 2.1"
+    },
+    "promiseType": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "promiseBinding": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "bilateralHasCancelOption": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "promiseEssentialTerms": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "saleContractSeparate": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "saleAutomaticOnPossession": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "clientSupplierPriorContract": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "clientAcceptedSupplierOffer": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "supplierRelationToClient": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "supplierClientOwnershipPct": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "boughtFromClientOrAgent": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "bankPurchaseDate": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "possessionDate": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "possessionType": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "possessionEvidence": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "saleDate": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "currency": {
+      "value": "AED",
+      "quote": "All scheduled amounts are stated in AED.",
+      "sentenceId": "Schedule A.1",
+      "state": "found",
+      "locator": "Clause Schedule A.1"
+    },
+    "costPrice": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "profitAmount": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "salePrice": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "indexLinkedAtSale": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "indexMentionedAtPromiseOnly": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "profitDisclosedSeparately": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "breachCompensationBasis": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "commitmentFee": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "facilityFee": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "securityDeposit": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "securityDepositRefundable": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "earnestMoneyAtPromise": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "feasibilityFeeRequestedByClient": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "documentCostSplit": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "latePaymentTerm": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "charityDestinationStated": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "rescheduleFee": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "clientSoldItemToBankThenRepurchased": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    },
+    "renewalOrRefinanceOfSameItem": {
+      "value": null,
+      "quote": "",
+      "sentenceId": null,
+      "state": "missing",
+      "locator": null
+    }
+  }
+}

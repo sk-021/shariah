@@ -1,0 +1,294 @@
+{
+  "deal": "B",
+  "name": "mixed",
+  "document": "B-mixed.txt",
+  "facts": {
+    "dealRef": {
+      "value": "SYN-B-002",
+      "quote": "This synthetic file is assigned reference SYN-B-002.",
+      "sentenceId": "1.1",
+      "state": "found",
+      "locator": "Clause 1.1"
+    },
+    "customerName": {
+      "value": "Customer-SYN-B",
+      "quote": "The customer under this synthetic agreement is Customer-SYN-B.",
+      "sentenceId": "1.2",
+      "state": "found",
+      "locator": "Clause 1.2"
+    },
+    "supplierName": {
+      "value": "Supplier-SYN-B",
+      "quote": "The supplier for the listed goods is Supplier-SYN-B.",
+      "sentenceId": "1.3",
+      "state": "found",
+      "locator": "Clause 1.3"
+    },
+    "assetDescription": {
+      "value": "two synthetic packaging units, model PK-02",
+      "quote": "The goods covered by this agreement are two synthetic packaging units, model PK-02.",
+      "sentenceId": "1.4",
+      "state": "found",
+      "locator": "Clause 1.4"
+    },
+    "promiseDate": {
+      "value": "2026-02-04",
+      "quote": "The customer submitted the purchase promise on 2026-02-04.",
+      "sentenceId": "2.1",
+      "state": "found",
+      "locator": "Clause 2.1"
+    },
+    "promiseType": {
+      "value": "unilateral",
+      "quote": "The customer gives a unilateral promise to purchase the goods.",
+      "sentenceId": "2.2",
+      "state": "found",
+      "locator": "Clause 2.2"
+    },
+    "promiseBinding": {
+      "value": "binding",
+      "quote": "The purchase promise is binding on the customer.",
+      "sentenceId": "2.3",
+      "state": "found",
+      "locator": "Clause 2.3"
+    },
+    "bilateralHasCancelOption": {
+      "value": false,
+      "quote": "No bilateral cancellation option applies to this promise.",
+      "sentenceId": "2.4",
+      "state": "found",
+      "locator": "Clause 2.4"
+    },
+    "promiseEssentialTerms": {
+      "value": "two PK-02 units, cost AED 320000, profit AED 32000, 18 monthly instalments",
+      "quote": "The promise states the essential sale terms as follows: two PK-02 units, cost AED 320000, profit AED 32000, 18 monthly instalments.",
+      "sentenceId": "2.5",
+      "state": "found",
+      "locator": "Clause 2.5"
+    },
+    "saleContractSeparate": {
+      "value": true,
+      "quote": "The parties will execute a separate sale contract after the bank acquires possession.",
+      "sentenceId": "3.1",
+      "state": "found",
+      "locator": "Clause 3.1"
+    },
+    "saleAutomaticOnPossession": {
+      "value": true,
+      "quote": "The sale takes effect automatically when possession transfers.",
+      "sentenceId": "3.2",
+      "state": "found",
+      "locator": "Clause 3.2"
+    },
+    "clientSupplierPriorContract": {
+      "value": "live",
+      "quote": "A live sale contract between the customer and supplier predates this bank purchase.",
+      "sentenceId": "4.1",
+      "state": "found",
+      "locator": "Clause 4.1"
+    },
+    "clientAcceptedSupplierOffer": {
+      "value": true,
+      "quote": "Before the bank purchase, the customer accepted the supplier offer addressed to the customer.",
+      "sentenceId": "4.2",
+      "state": "found",
+      "locator": "Clause 4.2"
+    },
+    "supplierRelationToClient": {
+      "value": "blood-or-marital",
+      "quote": "The supplier has a family relationship with the customer.",
+      "sentenceId": "4.3",
+      "state": "found",
+      "locator": "Clause 4.3"
+    },
+    "supplierClientOwnershipPct": {
+      "value": 20,
+      "quote": "The customer owns 20% of the supplier.",
+      "sentenceId": "4.4",
+      "state": "found",
+      "locator": "Clause 4.4"
+    },
+    "boughtFromClientOrAgent": {
+      "value": false,
+      "quote": "The bank does not purchase the goods from the customer or the customer agent.",
+      "sentenceId": "4.5",
+      "state": "found",
+      "locator": "Clause 4.5"
+    },
+    "bankPurchaseDate": {
+      "value": "2026-02-10",
+      "quote": "The bank purchase order for the goods is dated 2026-02-10.",
+      "sentenceId": "5.1",
+      "state": "found",
+      "locator": "Clause 5.1"
+    },
+    "possessionDate": {
+      "value": "2026-02-08",
+      "quote": "The bank obtains control of the goods on 2026-02-08.",
+      "sentenceId": "5.2",
+      "state": "found",
+      "locator": "Clause 5.2"
+    },
+    "possessionType": {
+      "value": "actual",
+      "quote": "Possession is actual and physical.",
+      "sentenceId": "5.3",
+      "state": "found",
+      "locator": "Clause 5.3"
+    },
+    "possessionEvidence": {
+      "value": "goods receipt GR-SYN-B-02",
+      "quote": "The possession record is goods receipt GR-SYN-B-02.",
+      "sentenceId": "5.4",
+      "state": "found",
+      "locator": "Clause 5.4"
+    },
+    "saleDate": {
+      "value": "2026-02-12",
+      "quote": "The Murabaha sale contract is executed on 2026-02-12.",
+      "sentenceId": "5.5",
+      "state": "found",
+      "locator": "Clause 5.5"
+    },
+    "currency": {
+      "value": "AED",
+      "quote": "All scheduled amounts are stated in AED.",
+      "sentenceId": "Schedule A.1",
+      "state": "found",
+      "locator": "Clause Schedule A.1"
+    },
+    "costPrice": {
+      "value": 320000,
+      "quote": "The net purchase cost is AED 320000.",
+      "sentenceId": "Schedule A.2",
+      "state": "found",
+      "locator": "Clause Schedule A.2"
+    },
+    "profitAmount": {
+      "value": 32000,
+      "quote": "The fixed profit amount is AED 32000.",
+      "sentenceId": "Schedule A.3",
+      "state": "found",
+      "locator": "Clause Schedule A.3"
+    },
+    "salePrice": {
+      "value": 350000,
+      "quote": "The total deferred sale price is AED 350000.",
+      "sentenceId": "Schedule A.4",
+      "state": "found",
+      "locator": "Clause Schedule A.4"
+    },
+    "indexLinkedAtSale": {
+      "value": false,
+      "quote": "The sale price is fixed and is not linked to an index at sale.",
+      "sentenceId": "Schedule A.5",
+      "state": "found",
+      "locator": "Clause Schedule A.5"
+    },
+    "indexMentionedAtPromiseOnly": {
+      "value": false,
+      "quote": "No index is mentioned at the promise stage only.",
+      "sentenceId": "Schedule A.6",
+      "state": "found",
+      "locator": "Clause Schedule A.6"
+    },
+    "profitDisclosedSeparately": {
+      "value": true,
+      "quote": "The cost price and profit amount are disclosed separately.",
+      "sentenceId": "Schedule A.7",
+      "state": "found",
+      "locator": "Clause Schedule A.7"
+    },
+    "breachCompensationBasis": {
+      "value": "percentage",
+      "quote": "On breach, compensation is calculated as a percentage of the deferred sale price.",
+      "sentenceId": "6.1",
+      "state": "found",
+      "locator": "Clause 6.1"
+    },
+    "commitmentFee": {
+      "value": 1200,
+      "quote": "The commitment fee payable at promise stage is AED 1200.",
+      "sentenceId": "7.1",
+      "state": "found",
+      "locator": "Clause 7.1"
+    },
+    "facilityFee": {
+      "value": 0,
+      "quote": "The promise-stage facility fee is AED 0.",
+      "sentenceId": "7.2",
+      "state": "found",
+      "locator": "Clause 7.2"
+    },
+    "securityDeposit": {
+      "value": 0,
+      "quote": "The customer provides a security deposit of AED 0.",
+      "sentenceId": "7.3",
+      "state": "found",
+      "locator": "Clause 7.3"
+    },
+    "securityDepositRefundable": {
+      "value": false,
+      "quote": "The security deposit is not refundable.",
+      "sentenceId": "7.4",
+      "state": "found",
+      "locator": "Clause 7.4"
+    },
+    "earnestMoneyAtPromise": {
+      "value": 0,
+      "quote": "Earnest money collected at the promise stage is AED 0.",
+      "sentenceId": "7.5",
+      "state": "found",
+      "locator": "Clause 7.5"
+    },
+    "feasibilityFeeRequestedByClient": {
+      "value": false,
+      "quote": "The customer did not request a feasibility study fee.",
+      "sentenceId": "7.6",
+      "state": "found",
+      "locator": "Clause 7.6"
+    },
+    "documentCostSplit": {
+      "value": "shared-proportionate",
+      "quote": "Document costs are shared between the parties in proportion to their actual costs.",
+      "sentenceId": "7.7",
+      "state": "found",
+      "locator": "Clause 7.7"
+    },
+    "latePaymentTerm": {
+      "value": "added-to-debt",
+      "quote": "Any late payment amount is added to the customer debt.",
+      "sentenceId": "8.1",
+      "state": "found",
+      "locator": "Clause 8.1"
+    },
+    "charityDestinationStated": {
+      "value": false,
+      "quote": "The charity undertaking does not identify its destination.",
+      "sentenceId": "8.2",
+      "state": "found",
+      "locator": "Clause 8.2"
+    },
+    "rescheduleFee": {
+      "value": true,
+      "quote": "A fee is charged when instalments are rescheduled.",
+      "sentenceId": "8.3",
+      "state": "found",
+      "locator": "Clause 8.3"
+    },
+    "clientSoldItemToBankThenRepurchased": {
+      "value": true,
+      "quote": "The customer previously sold this same item to the bank and then repurchased it.",
+      "sentenceId": "9.1",
+      "state": "found",
+      "locator": "Clause 9.1"
+    },
+    "renewalOrRefinanceOfSameItem": {
+      "value": false,
+      "quote": "This facility does not renew or refinance the same item.",
+      "sentenceId": "9.2",
+      "state": "found",
+      "locator": "Clause 9.2"
+    }
+  }
+}

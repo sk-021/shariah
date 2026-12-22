@@ -1,0 +1,68 @@
+Synthetic Murabaha Sale Agreement A
+Synthetic training fixture only. All parties, assets, references, dates and amounts are invented.
+
+1. Parties and asset
+Clause 1.1 This synthetic file is assigned reference SYN-A-001.
+Clause 1.2 The customer under this synthetic agreement is Customer-SYN-A.
+Clause 1.3 The supplier for the listed goods is Supplier-SYN-A.
+Clause 1.4 The goods covered by this agreement are one synthetic industrial pump, model P-01.
+
+2. Purchase promise
+Clause 2.1 The customer submitted the purchase promise on 2026-01-05.
+Clause 2.2 The customer gives a unilateral promise to purchase the goods.
+Clause 2.3 The purchase promise is binding on the customer.
+Clause 2.4 No bilateral cancellation option applies to this promise.
+Clause 2.5 The promise states the essential sale terms as follows: one pump P-01, cost AED 210000, profit AED 21000, 12 monthly instalments.
+
+3. Separate sale
+Clause 3.1 The parties will execute a separate sale contract after the bank acquires possession.
+Clause 3.2 Possession alone does not complete the sale; a separate offer and acceptance are required.
+
+4. Supplier and prior dealings
+Clause 4.1 The customer confirms there is no prior sale contract with the supplier.
+Clause 4.2 Before the bank purchase, the customer did not accept a supplier offer addressed to the customer.
+Clause 4.3 The supplier is independent, with no family or corporate affiliation to the customer.
+Clause 4.4 The customer owns 0% of the supplier.
+Clause 4.5 The bank does not purchase the goods from the customer or the customer agent.
+
+5. Purchase, possession and sale sequence
+Clause 5.1 The bank purchase order for the goods is dated 2026-01-10.
+Clause 5.2 The bank obtains control of the goods on 2026-01-12.
+Clause 5.3 Possession is constructive through documentary control.
+Clause 5.4 The possession record is warehouse release certificate WH-SYN-A-01.
+Clause 5.5 The Murabaha sale contract is executed on 2026-01-13.
+
+Schedule A. Price calculation
+| Schedule item | Contract statement |
+|---|---|
+| [Schedule A.1] | All scheduled amounts are stated in AED. |
+| [Schedule A.2] | The net purchase cost is AED 210000. |
+| [Schedule A.3] | The fixed profit amount is AED 21000. |
+| [Schedule A.4] | The total deferred sale price is AED 231000. |
+| [Schedule A.5] | The sale price is fixed and is not linked to an index at sale. |
+| [Schedule A.6] | No index is mentioned at the promise stage only. |
+| [Schedule A.7] | The cost price and profit amount are disclosed separately. |
+
+6. Breach compensation
+Clause 6.1 On breach, compensation is limited to actual damage after third-party resale.
+
+7. Promise-stage fees and costs
+Clause 7.1 The commitment fee payable at promise stage is AED 0.
+Clause 7.2 The promise-stage facility fee is AED 0.
+Clause 7.3 The customer provides a security deposit of AED 5000.
+Clause 7.4 The security deposit is refundable, subject only to actual damage.
+Clause 7.5 Earnest money collected at the promise stage is AED 0.
+Clause 7.6 The customer did not request a feasibility study fee.
+Clause 7.7 Document costs are shared between the parties in proportion to their actual costs.
+
+8. Late payment and rescheduling
+Clause 8.1 The customer gives a late-payment charity undertaking.
+Clause 8.2 The undertaking names a charity destination and excludes the bank from receiving the amount.
+Clause 8.3 No fee is charged for rescheduling instalments.
+
+9. Same-item restrictions
+Clause 9.1 The customer did not previously sell this item to the bank and repurchase it.
+Clause 9.2 This facility does not renew or refinance the same item.
+
+Operative price confirmation
+The amount payable under this agreement is the total deferred sale price of AED 231000.
