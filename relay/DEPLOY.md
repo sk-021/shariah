@@ -1,13 +1,38 @@
-# Deploying the relay on Cloudflare Pages
+# Deploying the site and relay on Cloudflare Pages
 
-1. Sign in to Cloudflare Pages and connect the GitHub repository `sk-021/shariah`.
-2. Production branch: `main`.
-3. Build command: leave blank (no build step).
-4. Build output directory: `/` (repo root).
-5. The `functions/extract.js` file is automatically deployed as `POST /extract`.
-6. Under Settings > Environment variables, add encrypted secrets:
-   - `GROQ_API_KEY`: your Groq API key.
-   - `GROQ_MODEL`: `openai/gpt-oss-120b` (see `relay/MODEL.md`).
-   - Do not set `RELAY_MODE=dummy` in production (omit it or set `live`).
-7. Trigger Deploy. Verify `POST /extract` with a synthetic text payload.
-8. Never commit API keys or `.dev.vars` to the repository.
+## Create the Pages project
+
+1. In Cloudflare, open **Workers & Pages** and choose **Create application** > **Pages** > **Connect to Git**.
+2. Authorize GitHub if prompted, then select the `sk-021/shariah` repository.
+3. Set the production branch to `main`.
+4. Set the build command to `npm run build`.
+5. Set the build output directory to `dist`.
+6. Save and deploy. The build copies only `index.html`, `demo.html`, `review.html`, `commodity.html`, `engine/`, `reader/`, and `vendor/` into `dist/`. It does not publish `docs/`, `tests/`, or `relay/` as site files. Cloudflare Pages Functions are discovered from the repository's top-level `functions/` directory; `functions/extract.js` handles `POST /extract`.
+
+## Configure environment variables
+
+In the Pages project's **Settings** > **Variables and Secrets**, add these names for both Production and Preview as appropriate:
+
+- `GROQ_API_KEY`
+- `GROQ_MODEL`
+- `RELAY_MODE`
+- `GROQ_BASE_URL`
+- `ALLOWED_ORIGINS`
+- `UPSTREAM_TIMEOUT_MS`
+
+`GROQ_API_KEY` is a secret. The function supports the optional `ALLOWED_ORIGINS` origin allowlist. When set, it accepts requests only when the request's `Origin` matches an entry. Do not commit credentials or `.dev.vars` to the repository.
+
+After changing variables, redeploy the project so the new deployment receives them.
+
+## Verify the deployment
+
+Replace `<project>` with the Pages project hostname. This synthetic payload checks that the function is reachable and returns a JSON response:
+
+```sh
+curl -i -X POST 'https://<project>.pages.dev/extract' \
+  -H 'Content-Type: application/json' \
+  -H 'Origin: https://<project>.pages.dev' \
+  --data '{"filename":"synthetic.txt","text":"The bank purchased the goods from the supplier and took possession before selling them to the customer."}'
+```
+
+With `ALLOWED_ORIGINS` configured, use the deployed site's exact origin in the `Origin` header and include it in the allowlist. A successful request returns HTTP 200 and JSON containing `mode` and `facts`. The text is processed by the configured AI service when live mode is enabled, so test only with synthetic or appropriately redacted documents.

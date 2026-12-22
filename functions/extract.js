@@ -8,6 +8,7 @@ import SCHEMA from '../relay/schema.json' with { type: 'json' };
 
 const MAX_BODY_BYTES = 200 * 1024;
 const MAX_TEXT_CHARS = 60000;
+const NO_READABLE_TEXT_MESSAGE = 'No readable text (scanned file?). Use a text-based file or enter facts manually';
 const MAX_STRING_LEN = 500;
 const MAX_QUOTE_LEN = 600;
 const MAX_LOCATOR_LEN = 120;
@@ -173,7 +174,7 @@ export async function onRequestPost(context) {
   const text = body && typeof body.text === 'string' ? body.text : '';
   const filename = body && typeof body.filename === 'string' ? capStr(body.filename, 200) : 'document';
   if (!text.trim()) {
-    return jsonResponse({ error: 'Document text is required.' }, 400);
+    return jsonResponse({ error: NO_READABLE_TEXT_MESSAGE }, 400);
   }
   if (text.length > MAX_TEXT_CHARS) {
     return jsonResponse({ error: 'Document text exceeds the 60000 character limit.' }, 413);

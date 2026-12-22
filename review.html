@@ -848,7 +848,6 @@
 
     <section id="step-1" class="panel" aria-labelledby="step-1-title">
       <h2 id="step-1-title" tabindex="-1">1. Upload deal or load a sample</h2>
-      <p id="reader-privacy-notice" class="inline-notice hidden">Use synthetic documents only.</p>
       <p id="reader-disabled-note" class="reader-disabled-note hidden">Document reader: planned, not in this demo. Use a sample deal.</p>
 
       <div class="upload-grid" id="start-options">
@@ -869,7 +868,8 @@
 
         <div class="upload-card hidden" id="reader-card">
           <h3>Upload a document</h3>
-          <p>The text of this file is sent to an external AI service to find facts. Use synthetic documents only.</p>
+          <p id="reader-privacy-notice" class="inline-notice hidden">Text is sent to an AI service. Use synthetic or redacted documents.</p>
+          <p>The document's text will be sent to an external AI service to find facts.</p>
           <label for="file-upload">Upload a document (.pdf, .docx, .xlsx, .txt)</label>
           <input id="file-upload" type="file" accept=".pdf,.docx,.xlsx,.txt">
           <div id="reader-status" class="inline-notice hidden" role="status"></div>
@@ -897,6 +897,7 @@
     <section id="step-2" class="panel hidden" aria-labelledby="step-2-title">
       <h2 id="step-2-title" tabindex="-1">2. Facts found</h2>
       <p class="subtitle" style="margin-bottom:16px;">Confirm each fact as scholar or edit its value. Missing facts show "Missing evidence". Every edit and confirmation is recorded in the audit log.</p>
+      <p id="extraction-warning" class="inline-notice hidden" role="status"></p>
       <div id="facts-container"></div>
       <div class="step-nav">
         <button type="button" class="btn" data-goto="1">Back: <span id="step-1-back-label">Upload</span></button>
@@ -1022,6 +1023,7 @@
       };
       var NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
       var LONG_VALUE_LIMIT = 30;
+      var RELAY_TEXT_LIMIT = 60000;
       var MONEY_FACTS = moneyFactMap();
       var factErrors = {};
       var loggedOverrideReasons = {};
@@ -1201,6 +1203,8 @@
         if (hasWork && !window.confirm('Start over? Unsigned edits and decisions will be cleared.')) return;
         state.sampleKey = sampleKey || '';
         state.documentName = documentName;
+        var extractionWarning = document.getElementById('extraction-warning');
+        if (extractionWarning) { extractionWarning.textContent = ''; extractionWarning.classList.add('hidden'); }
         state.facts = facts;
         state.decisions = {};
         state.signedAt = null;
@@ -2178,16 +2182,33 @@
             return;
           }
           showReaderStatus('Reading document...', false);
+          var currentExtractionWarning = document.getElementById('extraction-warning');
+          currentExtractionWarning.textContent = '';
+          currentExtractionWarning.classList.add('hidden');
           if (!window.Reader || typeof window.Reader.extract !== 'function') {
             showReaderStatus(readerLoadFailed ? 'Reader unavailable' : 'Document reader is still loading. Try again in a moment.', true);
             return;
           }
           window.Reader.extract(file).then(function (extracted) {
             if (!extracted || !extracted.ok) {
-              var errMsg = (extracted && extracted.error && extracted.error.message) || 'Could not read the uploaded file.';
+              var extractCode = extracted && extracted.error && extracted.error.code;
+              var errMsg = extractCode === 'empty' || extractCode === 'scanned'
+                ? 'No readable text (scanned file?). Use a text-based file or enter facts manually'
+                : ((extracted && extracted.error && extracted.error.message) || 'Could not read the uploaded file.');
               showReaderStatus(errMsg, true);
               return;
             }
+            if (!extracted.text || !String(extracted.text).trim()) {
+              showReaderStatus('No readable text (scanned file?). Use a text-based file or enter facts manually', true);
+              return;
+            }
+            var submittedText = String(extracted.text).slice(0, RELAY_TEXT_LIMIT);
+            var textWasCut = String(extracted.text).length > RELAY_TEXT_LIMIT;
+            var extractionWarning = document.getElementById('extraction-warning');
+            extractionWarning.textContent = textWasCut
+              ? 'Warning: document text was cut at the 60,000 character limit. Only the first 60,000 characters were sent to the AI service.'
+              : '';
+            extractionWarning.classList.toggle('hidden', !textWasCut);
             if (window.location.protocol === 'file:' && !window.RELAY_URL) {
               showReaderStatus('Reader unavailable', true);
               return;
@@ -2200,7 +2221,7 @@
             return fetch(relayUrl, {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({ text: extracted.text, filename: file.name }),
+              body: JSON.stringify({ text: submittedText, filename: file.name }),
               signal: controller.signal
             }).then(function (resp) {
               clearTimeout(timer);
@@ -2229,7 +2250,7 @@
                   continue;
                 }
                 var quote = typeof raw.quote === 'string' ? raw.quote : '';
-                var okQuote = window.ShariahEngine.verifyQuote(quote, extracted.text);
+                var okQuote = window.ShariahEngine.verifyQuote(quote, submittedText);
                 if (!okQuote) {
                   droppedCount += 1;
                   cleanFacts[fid] = { value: null, quote: '', locator: '', confidence: 0, state: 'missing', confirmedBy: null };
