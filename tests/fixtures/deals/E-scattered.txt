@@ -1,0 +1,136 @@
+Synthetic scattered contract fixture E
+All parties, contract terms, dates, assets and amounts in this file are invented for testing.
+
+This synthetic agreement is governed by its signed schedules and the following operative language.
+
+For avoidance of doubt, invalid provisions are severable and do not alter the other terms.
+
+Loose commercial note: [E-01] This synthetic file is assigned reference SYN-A-001.
+
+The parties agree that routine notices may be delivered through their agreed document channel.
+
+A calculation cross-reference is included in the commercial schedule below.
+
+Schedule A: amounts and commercial calculations
+
+| Entry | Contract statement |
+
+|---|---|
+
+| currency | [E-02] All scheduled amounts are stated in AED. |
+
+| costPrice | [E-03] The net purchase cost is AED 210000. |
+
+| profitAmount | [E-04] The fixed profit amount is AED 21000. |
+
+| salePrice | [E-05] The total deferred sale price is AED 231000. |
+
+| promiseEssentialTerms | [E-06] The promise states the essential sale terms as follows: one pump P-01, cost AED 210000, profit AED 21000, 12 monthly instalments. |
+
+| indexLinkedAtSale | [E-07] The sale price is fixed and is not linked to an index at sale. |
+
+| indexMentionedAtPromiseOnly | [E-08] No index is mentioned at the promise stage only. |
+
+| profitDisclosedSeparately | [E-09] The cost price and profit amount are disclosed separately. |
+
+
+
+No implied waiver arises from the commercial summary above.
+
+Definitions
+
+For the purposes of the remaining provisions, the following dates define the sequence of this transaction.
+
+[E-10] The customer submitted the purchase promise on 2026-01-05.
+
+A date in this definition is not a change to any other contractual time limit.
+
+[E-11] The bank purchase order for the goods is dated 2026-01-10.
+
+The parties retain copies of the ordinary purchase records.
+
+[E-12] The bank obtains control of the goods on 2026-01-12.
+
+Control documents are identified separately from the goods themselves.
+
+[E-13] Possession is constructive through documentary control.
+
+[E-14] The possession record is warehouse release certificate WH-SYN-A-01.
+
+[E-15] The Murabaha sale contract is executed on 2026-01-13.
+
+General conditions and counterparty representations
+
+[E-16] The goods covered by this agreement are one synthetic industrial pump, model P-01.
+
+This paragraph is included between operative statements to make the file deliberately non-linear.
+
+[E-17] The customer under this synthetic agreement is Customer-SYN-A.
+
+[E-18] The supplier for the listed goods is Supplier-SYN-A.
+
+[E-19] The customer submitted the purchase promise on 2026-01-05.
+
+[E-20] The customer gives a unilateral promise to purchase the goods.
+
+Execution copies may contain administrative formatting that does not change these terms.
+
+[E-21] The purchase promise is binding on the customer.
+
+[E-22] No bilateral cancellation option applies to this promise.
+
+[E-23] The promise states the essential sale terms as follows: one pump P-01, cost AED 210000, profit AED 21000, 12 monthly instalments.
+
+The following statements are distributed across the contract rather than collected in a single checklist.
+
+[E-24] Possession alone does not complete the sale; a separate offer and acceptance are required.
+
+[E-25] The parties will execute a separate sale contract after the bank acquires possession.
+
+[E-26] The supplier is independent, with no family or corporate affiliation to the customer.
+
+[E-27] The customer confirms there is no prior sale contract with the supplier.
+
+[E-28] The bank does not purchase the goods from the customer or the customer agent.
+
+Each party will retain the supporting paperwork in its ordinary records.
+
+[E-29] The customer owns 0% of the supplier.
+
+[E-30] Before the bank purchase, the customer did not accept a supplier offer addressed to the customer.
+
+[E-31] On breach, compensation is limited to actual damage after third-party resale.
+
+The ordinary interpretation and severability provisions remain in force.
+
+[E-32] The customer did not previously sell this item to the bank and repurchase it.
+
+[E-33] This facility does not renew or refinance the same item.
+
+Footnote 1: operational treatment after the due date
+
+[E-34] The customer gives a late-payment charity undertaking.
+
+[E-35] The undertaking names a charity destination and excludes the bank from receiving the amount.
+
+[E-36] No fee is charged for rescheduling instalments.
+
+End schedule: promise-stage fees and deposits
+
+| Schedule item | Contract statement |
+
+|---|---|
+
+| commitmentFee | [E-37] The commitment fee payable at promise stage is AED 0. |
+
+| facilityFee | [E-38] The promise-stage facility fee is AED 0. |
+
+| securityDeposit | [E-39] The customer provides a security deposit of AED 5000. |
+
+| securityDepositRefundable | [E-40] The security deposit is refundable, subject only to actual damage. |
+
+| earnestMoneyAtPromise | [E-41] Earnest money collected at the promise stage is AED 0. |
+
+| feasibilityFeeRequestedByClient | [E-42] The customer did not request a feasibility study fee. |
+
+| documentCostSplit | [E-43] Document costs are shared between the parties in proportion to their actual costs. |

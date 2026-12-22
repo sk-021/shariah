@@ -9,7 +9,7 @@ const schema = require('../relay/schema.json').schema.properties.facts.required;
 
 const fixtureDir = path.join(__dirname, 'fixtures', 'deals');
 const factsFiles = fs.readdirSync(fixtureDir).filter((name) => name.endsWith('.expected-facts.json')).sort();
-assert.equal(factsFiles.length, 4, 'expected exactly four synthetic deal fixture sets');
+assert.equal(factsFiles.length, 6, 'expected six synthetic deal fixture sets');
 
 for (const factsFile of factsFiles) {
   const expectedFacts = JSON.parse(fs.readFileSync(path.join(fixtureDir, factsFile), 'utf8'));
@@ -26,7 +26,11 @@ for (const factsFile of factsFiles) {
       assert.equal(entry.sentenceId, null, `${expectedFacts.deal}.${field} missing values must not invent a source sentence`);
     } else {
       assert.ok(entry.quote, `${expectedFacts.deal}.${field} must include an evidence sentence`);
-      assert.ok(document.includes(entry.quote), `${expectedFacts.deal}.${field} quote must occur in its text document`);
+      const evidenceQuotes = [entry.quote].concat(entry.additionalQuotes || []);
+      for (const quote of evidenceQuotes) {
+        assert.ok(quote, `${expectedFacts.deal}.${field} evidence quotes must be non-empty`);
+        assert.ok(document.includes(quote), `${expectedFacts.deal}.${field} quote must occur verbatim in its text document`);
+      }
     }
   }
 

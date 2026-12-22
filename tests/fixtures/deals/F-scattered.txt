@@ -1,0 +1,122 @@
+Synthetic scattered contract fixture F
+All parties, contract terms, dates, assets and amounts in this file are invented for testing.
+
+The parties enter this synthetic agreement on the terms recorded in several nonconsecutive provisions.
+
+Intervening boilerplate 1: notices, severability and document retention provisions remain effective.
+
+[F-P01] This synthetic file is assigned reference SYN-B-002.
+
+Intervening boilerplate 2: notices, severability and document retention provisions remain effective.
+
+[F-P02] The supplier for the listed goods is Supplier-SYN-B.
+
+Intervening boilerplate 2.5: notices, severability and document retention provisions remain effective.
+
+[F-P03] The customer submitted the purchase promise on 2026-02-04.
+
+[F-P04] The customer gives a unilateral promise to purchase the goods.
+
+Intervening boilerplate 3: notices, severability and document retention provisions remain effective.
+
+[F-P05] The net purchase cost is AED 320000.
+
+[F-P06] The fixed profit amount is AED 32000.
+
+Intervening boilerplate 4: notices, severability and document retention provisions remain effective.
+
+[F-P07] The total deferred sale price is AED 350000.
+
+[F-P08] All scheduled amounts are stated in AED.
+
+Intervening boilerplate 5: notices, severability and document retention provisions remain effective.
+
+[F-P09] The bank purchase order for the goods is dated 2026-02-10.
+
+[F-P10] The bank obtains control of the goods on 2026-02-08.
+
+Intervening boilerplate 6: notices, severability and document retention provisions remain effective.
+
+[F-P11] Possession is actual and physical.
+
+[F-P12] The Murabaha sale contract is executed on 2026-02-12.
+
+Intervening boilerplate 7: notices, severability and document retention provisions remain effective.
+
+[F-P13] A live sale contract between the customer and supplier predates this bank purchase.
+
+[F-P14] Before the bank purchase, the customer accepted the supplier offer addressed to the customer.
+
+Intervening boilerplate 8: notices, severability and document retention provisions remain effective.
+
+[F-P07] The supplier has a family relationship with the customer.
+
+Intervening boilerplate 9: notices, severability and document retention provisions remain effective.
+
+[F-P15] The customer owns 20% of the supplier.
+
+[F-P16] The bank does not purchase the goods from the customer or the customer agent.
+
+Intervening boilerplate 10: notices, severability and document retention provisions remain effective.
+
+[F-P17] The sale takes effect automatically when possession transfers.
+
+[F-P18] The parties will execute a separate sale contract after the bank acquires possession.
+
+Intervening boilerplate 11: notices, severability and document retention provisions remain effective.
+
+[F-P19] The purchase promise is binding on the customer.
+
+[F-P20] No bilateral cancellation option applies to this promise.
+
+Intervening boilerplate 12: notices, severability and document retention provisions remain effective.
+
+[F-P21] The promise states the essential sale terms as follows: two PK-02 units, cost AED 320000, profit AED 32000, 18 monthly instalments.
+
+[F-P22] The sale price is fixed and is not linked to an index at sale.
+
+Intervening boilerplate 13: notices, severability and document retention provisions remain effective.
+
+[F-P23] No index is mentioned at the promise stage only.
+
+[F-P24] The cost price and profit amount are disclosed separately.
+
+Intervening boilerplate 14: notices, severability and document retention provisions remain effective.
+
+[F-P25] On breach, compensation is calculated as a percentage of the deferred sale price.
+
+[F-P15] The commitment fee payable at promise stage is AED 1200.
+
+Intervening boilerplate 15: notices, severability and document retention provisions remain effective.
+
+[F-P26] The customer provides a security deposit of AED 0.
+
+[F-P27] The security deposit is not refundable.
+
+Intervening boilerplate 16: notices, severability and document retention provisions remain effective.
+
+[F-P28] Earnest money collected at the promise stage is AED 0.
+
+[F-P29] The customer did not request a feasibility study fee.
+
+[F-P30] Document costs are shared between the parties in proportion to their actual costs.
+
+Intervening boilerplate 17: notices, severability and document retention provisions remain effective.
+
+[F-P31] Any late payment amount is added to the customer debt.
+
+[F-P32] A fee is charged when instalments are rescheduled.
+
+Intervening boilerplate 18: notices, severability and document retention provisions remain effective.
+
+[F-P33] The customer previously sold this same item to the bank and then repurchased it.
+
+[F-P34] This facility does not renew or refinance the same item.
+
+Intervening boilerplate 19: notices, severability and document retention provisions remain effective.
+
+[F-P24] The commitment fee payable at promise stage is AED 1200.
+
+Intervening boilerplate 20: notices, severability and document retention provisions remain effective.
+
+[F-P19] The supplier is independent, with no family or corporate affiliation to the customer.

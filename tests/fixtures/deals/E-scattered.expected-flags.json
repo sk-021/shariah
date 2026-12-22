@@ -1,0 +1,56 @@
+{
+  "deal": "E",
+  "name": "scattered",
+  "rules": [
+    {
+      "id": "R1",
+      "state": "green",
+      "reason": "Bank purchase date (2026-01-10) is on or before possession date (2026-01-12), which is on or before sale date (2026-01-13), with constructive possession."
+    },
+    {
+      "id": "R2",
+      "state": "green",
+      "reason": "Cost price, profit amount, and sale price are positive and consistent, profit is disclosed separately, and no index is linked at sale."
+    },
+    {
+      "id": "R3",
+      "state": "green",
+      "reason": "No prior client-supplier sale contract and no acceptance of a supplier offer by the client."
+    },
+    {
+      "id": "R10",
+      "state": "green",
+      "reason": "Supplier is an independent third party with no client relationship or ownership."
+    },
+    {
+      "id": "R4",
+      "state": "green",
+      "reason": "Promise is unilateral and the sale contract is executed separately without automatic transfer."
+    },
+    {
+      "id": "R5",
+      "state": "green",
+      "reason": "Essential terms of the sale are stated in the promise."
+    },
+    {
+      "id": "R6",
+      "state": "green",
+      "reason": "Breach compensation is limited to actual damage."
+    },
+    {
+      "id": "R7",
+      "state": "green",
+      "reason": "Refundable security deposit held with a binding promise and no prohibited promise-stage fees."
+    },
+    {
+      "id": "R8",
+      "state": "green",
+      "reason": "Late payment term is a charity undertaking with a stated charity destination and no rescheduling fee."
+    },
+    {
+      "id": "R9",
+      "state": "green",
+      "reason": "No sell-back to the client and no refinance of the same item."
+    }
+  ]
+}
