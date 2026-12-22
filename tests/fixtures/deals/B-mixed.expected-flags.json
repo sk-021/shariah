@@ -1,0 +1,56 @@
+{
+  "deal": "B",
+  "name": "mixed",
+  "rules": [
+    {
+      "id": "R1",
+      "state": "amber",
+      "reason": "Possession date (2026-02-08) is before bank purchase date (2026-02-10)."
+    },
+    {
+      "id": "R2",
+      "state": "red",
+      "reason": "Sale price (350000) differs from cost price plus profit (352000)."
+    },
+    {
+      "id": "R3",
+      "state": "red",
+      "reason": "Prior client-supplier sale contract status is live. Client accepted a supplier offer prior to bank purchase."
+    },
+    {
+      "id": "R10",
+      "state": "amber",
+      "reason": "Supplier relationship to client (blood-or-marital) needs scholar review to confirm the sale is genuine."
+    },
+    {
+      "id": "R4",
+      "state": "red",
+      "reason": "Sale executes automatically upon possession."
+    },
+    {
+      "id": "R5",
+      "state": "green",
+      "reason": "Essential terms of the sale are stated in the promise."
+    },
+    {
+      "id": "R6",
+      "state": "red",
+      "reason": "Breach compensation basis (percentage) goes beyond actual damage."
+    },
+    {
+      "id": "R7",
+      "state": "red",
+      "reason": "Commitment fee charged (1200)."
+    },
+    {
+      "id": "R8",
+      "state": "red",
+      "reason": "Late payment amount goes to added-to-debt. A rescheduling fee is charged."
+    },
+    {
+      "id": "R9",
+      "state": "red",
+      "reason": "Item was sold by the client to the bank and repurchased by the client."
+    }
+  ]
+}

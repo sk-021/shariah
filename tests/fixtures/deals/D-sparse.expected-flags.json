@@ -1,0 +1,56 @@
+{
+  "deal": "D",
+  "name": "sparse",
+  "rules": [
+    {
+      "id": "R1",
+      "state": "grey",
+      "reason": "Missing evidence for: bankPurchaseDate, possessionDate, possessionType, saleDate."
+    },
+    {
+      "id": "R2",
+      "state": "grey",
+      "reason": "Missing evidence for: costPrice, profitAmount, salePrice, indexLinkedAtSale."
+    },
+    {
+      "id": "R3",
+      "state": "grey",
+      "reason": "Missing evidence for: clientSupplierPriorContract, clientAcceptedSupplierOffer."
+    },
+    {
+      "id": "R10",
+      "state": "grey",
+      "reason": "Missing evidence for: supplierRelationToClient, supplierClientOwnershipPct, boughtFromClientOrAgent."
+    },
+    {
+      "id": "R4",
+      "state": "grey",
+      "reason": "Missing evidence for: promiseType, saleContractSeparate, saleAutomaticOnPossession."
+    },
+    {
+      "id": "R5",
+      "state": "grey",
+      "reason": "Missing evidence for promiseEssentialTerms."
+    },
+    {
+      "id": "R6",
+      "state": "grey",
+      "reason": "Missing evidence for: breachCompensationBasis."
+    },
+    {
+      "id": "R7",
+      "state": "grey",
+      "reason": "Missing evidence for: commitmentFee, facilityFee, earnestMoneyAtPromise."
+    },
+    {
+      "id": "R8",
+      "state": "grey",
+      "reason": "Missing evidence for: latePaymentTerm, rescheduleFee."
+    },
+    {
+      "id": "R9",
+      "state": "grey",
+      "reason": "Missing evidence for: clientSoldItemToBankThenRepurchased, renewalOrRefinanceOfSameItem."
+    }
+  ]
+}
