@@ -264,6 +264,7 @@ export async function onRequestPost(context) {
     const usage = upstreamBody && upstreamBody.usage;
     const diagnostic = {
       error: 'Model relay request failed.',
+      model: model,
       upstreamStatus: status,
       upstreamMessage: message,
       upstreamCode: code
@@ -318,10 +319,21 @@ export async function onRequestPost(context) {
   }
 
   const facts = sanitizeModelFacts(parsed.facts);
-  return jsonResponse({
+  const choice = completion && completion.choices && completion.choices[0];
+  const usage = completion && completion.usage;
+  const result = {
     mode: 'live',
-    model: model,
+    model: completion && typeof completion.model === 'string' ? completion.model : model,
     filename: filename,
     facts: facts
-  }, 200);
+  };
+  if (usage) {
+    result.usage = {
+      prompt_tokens: usage.prompt_tokens,
+      completion_tokens: usage.completion_tokens,
+      total_tokens: usage.total_tokens
+    };
+  }
+  if (choice && choice.finish_reason !== undefined) result.finish_reason = choice.finish_reason;
+  return jsonResponse(result, 200);
 }
