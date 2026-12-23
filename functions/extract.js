@@ -93,7 +93,7 @@ export function sanitizeModelFacts(rawFacts) {
     const conf = typeof entry.confidence === 'number' && Number.isFinite(entry.confidence)
       ? Math.max(0, Math.min(1, entry.confidence))
       : 0;
-    if (rawState === 'missing' || val === null) {
+    if (rawState === 'missing' || (rawState === 'found' && val === null)) {
       out[id] = makeMissing();
     } else {
       out[id] = {

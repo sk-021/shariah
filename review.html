@@ -2302,24 +2302,21 @@
               for (var i = 0; i < rpFacts.length; i++) {
                 var fid = rpFacts[i].id;
                 var raw = Object.prototype.hasOwnProperty.call(data.facts, fid) ? data.facts[fid] : null;
-                if (!raw || typeof raw !== 'object' || raw.state === 'missing' || raw.value === null || raw.value === undefined) {
+                var normalized = window.Reader.normalizeRelayFact(raw, function (quote) {
+                  return window.ShariahEngine.verifyQuote(quote, submittedText);
+                });
+                if (!normalized) {
+                  if (raw && raw.state !== 'missing') droppedCount += 1;
                   continue;
                 }
-                var quote = typeof raw.quote === 'string' ? raw.quote : '';
-                var okQuote = window.ShariahEngine.verifyQuote(quote, submittedText);
-                if (!okQuote) {
-                  droppedCount += 1;
-                  cleanFacts[fid] = { value: null, quote: '', locator: '', confidence: 0, state: 'missing', confirmedBy: null };
-                  continue;
-                }
-                foundCount += 1;
-                var segLoc = findSegmentLocator(extracted.segments, quote);
+                if (normalized.state !== 'ambiguous') foundCount += 1;
+                var segLoc = findSegmentLocator(extracted.segments, normalized.quote);
                 cleanFacts[fid] = {
-                  value: raw.value,
-                  quote: quote,
-                  locator: segLoc || (typeof raw.locator === 'string' ? raw.locator : ''),
-                  confidence: typeof raw.confidence === 'number' ? raw.confidence : 0,
-                  state: raw.state === 'ambiguous' ? 'ambiguous' : 'found',
+                  value: normalized.value,
+                  quote: normalized.quote,
+                  locator: segLoc || normalized.locator,
+                  confidence: normalized.confidence,
+                  state: normalized.state,
                   confirmedBy: null
                 };
               }

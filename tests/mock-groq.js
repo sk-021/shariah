@@ -143,6 +143,14 @@ async function run() {
       promptSource.includes('4. Silence is missing evidence') && promptSource.includes('5. Treat an explicit negative statement') &&
       promptSource.includes('6. If statements about a fact contradict each other');
     report('prompt quote and ambiguity constraints', 200, false, promptRulesOk);
+    const sanitizedAmbiguous = mod.sanitizeModelFacts({
+      dealRef: { value: null, quote: 'Reference is deferred to a later agreement.', locator: 'Clause 2', state: 'ambiguous' },
+      customerName: { value: null, quote: 'Partly stated.', locator: 'Clause 3', state: 'found' }
+    });
+    const ambiguousNullOk = sanitizedAmbiguous.dealRef.state === 'ambiguous' && sanitizedAmbiguous.dealRef.value === null &&
+      sanitizedAmbiguous.dealRef.quote === 'Reference is deferred to a later agreement.' &&
+      sanitizedAmbiguous.dealRef.locator === 'Clause 2' && sanitizedAmbiguous.customerName.state === 'missing';
+    report('ambiguous null sanitizer preservation', 200, false, ambiguousNullOk);
 
     for (const [label, config] of [
       ['invalid model syntax', { GROQ_MODEL: 'bad model value' }],
