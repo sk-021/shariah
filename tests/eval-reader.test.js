@@ -8,7 +8,13 @@ const http = require('node:http');
 const { spawn } = require('node:child_process');
 
 async function main() {
+  let responseMode = 'error';
   const server = http.createServer((req, res) => {
+    if (responseMode === 'success') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ model: 'gsk_secret_value', facts: {} }));
+      return;
+    }
     res.writeHead(502, { 'content-type': 'application/json' });
     res.end(JSON.stringify({
       error: 'Model relay request failed.',
@@ -46,7 +52,28 @@ async function main() {
     assert.equal(saved.upstreamMessage, 'mock upstream error');
     assert.equal(saved.exactMatches, 0);
     assert.equal(saved.wronglyMissing, 0);
-    console.log('PASS: evaluator reports non-200 as ERROR and saves upstream metadata');
+
+    responseMode = 'success';
+    const sanitizedChild = spawn(process.execPath, [script, '--url', `http://127.0.0.1:${server.address().port}`, '--deals', 'A'], {
+      cwd: tempDir,
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    let sanitizedOut = '';
+    let sanitizedErr = '';
+    sanitizedChild.stdout.on('data', (chunk) => { sanitizedOut += chunk; });
+    sanitizedChild.stderr.on('data', (chunk) => { sanitizedErr += chunk; });
+    const sanitizedCode = await new Promise((resolve, reject) => {
+      sanitizedChild.on('error', reject);
+      sanitizedChild.on('close', resolve);
+    });
+    assert.equal(sanitizedCode, 0, sanitizedErr);
+    assert.match(sanitizedOut, /Model: redacted-model/);
+    const sanitizedFile = fs.readdirSync(tempDir).find((name) => name.includes('redacted-model'));
+    assert.ok(sanitizedFile);
+    const sanitizedSaved = JSON.parse(fs.readFileSync(path.join(tempDir, sanitizedFile), 'utf8'));
+    assert.equal(sanitizedSaved.model, 'redacted-model');
+    assert.equal(sanitizedFile.includes('gsk_'), false);
+    console.log('PASS: evaluator reports ERROR metadata and sanitizes model output');
   } finally {
     server.close();
     fs.rmSync(tempDir, { recursive: true, force: true });
