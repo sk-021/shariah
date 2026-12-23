@@ -2309,6 +2309,7 @@
                   if (errorData && Number(errorData.retryAfterSeconds) > 0) setUploadCooldown(errorData.retryAfterSeconds);
                   relayError.status = resp.status;
                   relayError.upstreamStatus = errorData && errorData.upstreamStatus;
+                  relayError.upstreamCode = errorData && errorData.upstreamCode;
                   relayError.serverMessage = errorData && typeof errorData.error === 'string' ? errorData.error : 'Model relay request failed.';
                   throw relayError;
                 });
@@ -2370,9 +2371,11 @@
               } else if (err && err.message === 'bad_json') {
                 showReaderStatus('Reader returned unreadable data. Try again or use a sample.', true);
               } else if (err && typeof err.status === 'number') {
-                var relayMessage = err.status === 429
-                  ? 'AI service is busy. Wait 60 seconds and retry.'
-                  : (err.serverMessage || 'Model relay request failed.');
+                var relayMessage = err.upstreamCode === 'json_validate_failed'
+                  ? 'The AI returned an unreadable result. Retry in 90 seconds or use a sample.'
+                  : (err.status === 429
+                    ? 'AI service is busy. Wait 60 seconds and retry.'
+                    : (err.serverMessage || 'Model relay request failed.'));
                 showReaderStatus(relayMessage, true);
                 var statusDetail = document.createElement('small');
                 statusDetail.textContent = '(status ' + err.status + ', upstream ' + (err.upstreamStatus == null ? 'unknown' : err.upstreamStatus) + ')';
