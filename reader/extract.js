@@ -169,6 +169,30 @@
     return { ok: true, text: text, segments: segments, error: null };
   }
 
+  function normalizeRelayFact(entry, verifyQuote) {
+    if (!entry || typeof entry !== 'object') return null;
+    var ambiguousNull = entry.state === 'ambiguous' && (entry.value === null || entry.value === undefined);
+    var quote = typeof entry.quote === 'string' ? entry.quote : '';
+    var quoteValid = Boolean(quote && typeof verifyQuote === 'function' && verifyQuote(quote));
+    if (ambiguousNull) {
+      return {
+        value: null,
+        quote: quoteValid ? quote : '',
+        locator: typeof entry.locator === 'string' ? entry.locator : '',
+        confidence: typeof entry.confidence === 'number' ? entry.confidence : 0,
+        state: 'ambiguous'
+      };
+    }
+    if (entry.state === 'missing' || entry.value === null || entry.value === undefined || !quoteValid) return null;
+    return {
+      value: entry.value,
+      quote: quote,
+      locator: typeof entry.locator === 'string' ? entry.locator : '',
+      confidence: typeof entry.confidence === 'number' ? entry.confidence : 0,
+      state: entry.state === 'ambiguous' ? 'ambiguous' : 'found'
+    };
+  }
+
   function extract(file, libs) {
     if (!file) {
       return Promise.resolve(makeError('empty', 'No file selected.'));
@@ -201,6 +225,7 @@
 
   var api = {
     extract: extract,
+    normalizeRelayFact: normalizeRelayFact,
     MAX_BYTES: MAX_BYTES,
     SCANNED_CHARS_PER_PAGE: SCANNED_CHARS_PER_PAGE
   };

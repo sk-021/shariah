@@ -55,6 +55,14 @@ function postExtract(port, payload, devMode) {
 }
 
 async function main() {
+  const ambiguousNoQuote = reader.normalizeRelayFact({ value: null, quote: '', locator: 'Clause 1', state: 'ambiguous' }, (quote) => engine.verifyQuote(quote, ''));
+  const validAmbiguousQuote = reader.normalizeRelayFact({ value: null, quote: 'Deal Reference: SYN-2026-001', locator: 'p.1', state: 'ambiguous' }, (quote) => engine.verifyQuote(quote, 'Deal Reference: SYN-2026-001'));
+  const invalidAmbiguousQuote = reader.normalizeRelayFact({ value: null, quote: 'not in source', state: 'ambiguous' }, (quote) => engine.verifyQuote(quote, 'Deal Reference: SYN-2026-001'));
+  check('Ambiguous null survives client quote validation with or without quote',
+    ambiguousNoQuote && ambiguousNoQuote.state === 'ambiguous' && ambiguousNoQuote.value === null &&
+    validAmbiguousQuote && validAmbiguousQuote.state === 'ambiguous' && validAmbiguousQuote.quote === 'Deal Reference: SYN-2026-001' &&
+    invalidAmbiguousQuote && invalidAmbiguousQuote.state === 'ambiguous' && invalidAmbiguousQuote.value === null && invalidAmbiguousQuote.quote === '');
+
   // 1. Reader error handling checks
   const resEmpty = await reader.extract({ name: 'empty.txt', size: 0, arrayBuffer: async () => new ArrayBuffer(0) });
   check('Reader rejects empty file', !resEmpty.ok && resEmpty.error.code === 'empty', resEmpty.error && resEmpty.error.code);
