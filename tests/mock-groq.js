@@ -82,6 +82,16 @@ function startMockServer() {
         res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(content) } }] }));
         return;
       }
+      if (mockMode === 'ambiguous_bad_quote') {
+        const content = {
+          facts: {
+            dealRef: { value: null, quote: 'Fabricated quote not in source document', locator: 'p.999', confidence: 0.2, state: 'ambiguous' }
+          }
+        };
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(content) } }] }));
+        return;
+      }
       if (mockMode === 'bad_quote') {
         const content = {
           facts: {
@@ -151,6 +161,20 @@ async function run() {
       sanitizedAmbiguous.dealRef.quote === 'Reference is deferred to a later agreement.' &&
       sanitizedAmbiguous.dealRef.locator === 'Clause 2' && sanitizedAmbiguous.customerName.state === 'missing';
     report('ambiguous null sanitizer preservation', 200, false, ambiguousNullOk);
+    mockMode = 'ambiguous_bad_quote'; mockCalls = 0;
+    const fabricatedQuoteResp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+      })
+    });
+    const fabricatedQuoteData = await fabricatedQuoteResp.json();
+    const fabricatedFact = fabricatedQuoteData.facts.dealRef;
+    report('server clears fabricated ambiguous quote and locator', fabricatedQuoteResp.status, false,
+      fabricatedQuoteResp.status === 200 && fabricatedFact.state === 'ambiguous' && fabricatedFact.value === null &&
+      fabricatedFact.quote === '' && fabricatedFact.locator === '');
+    mockCalls = 0;
 
     for (const [label, config] of [
       ['invalid model syntax', { GROQ_MODEL: 'bad model value' }],

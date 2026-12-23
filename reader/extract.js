@@ -178,7 +178,7 @@
       return {
         value: null,
         quote: quoteValid ? quote : '',
-        locator: typeof entry.locator === 'string' ? entry.locator : '',
+        locator: quoteValid && typeof entry.locator === 'string' ? entry.locator : '',
         confidence: typeof entry.confidence === 'number' ? entry.confidence : 0,
         state: 'ambiguous'
       };
