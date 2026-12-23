@@ -225,17 +225,41 @@ export async function onRequestPost(context) {
     });
   } catch (err) {
     clearTimeout(timer);
-    if (err && err.name === 'AbortError') {
-      return jsonResponse({ error: 'Model relay request timed out.' }, 504);
+    const name = err && typeof err.name === 'string' ? err.name : 'Error';
+    let message = String(err && err.message || '');
+    if (apiKey) message = message.split(apiKey).join('[REDACTED]');
+    if (text) message = message.split(text).join('[REDACTED]');
+    message = capStr(message, 300);
+    console.log('Model relay request failed:', JSON.stringify({ status: null, code: null, name, message }));
+    if (name === 'AbortError') {
+      return jsonResponse({ error: 'Model relay request timed out.', upstreamStatus: null, upstreamMessage: message, upstreamCode: null }, 504);
     }
-    return jsonResponse({ error: 'Model relay request failed.' }, 502);
+    return jsonResponse({ error: 'Model relay request failed.', upstreamStatus: null, upstreamMessage: message, upstreamCode: null, upstreamErrorName: name }, 502);
   } finally {
     clearTimeout(timer);
   }
 
   if (!upstream.ok) {
-    const status = upstream.status === 429 ? 429 : 502;
-    return jsonResponse({ error: status === 429 ? 'Model relay rate limited.' : 'Model relay request failed.' }, status);
+    let upstreamError = {};
+    try {
+      const body = await upstream.json();
+      upstreamError = body && body.error && typeof body.error === 'object' ? body.error : {};
+    } catch {
+      upstreamError = {};
+    }
+    const status = upstream.status;
+    const code = typeof upstreamError.code === 'string' || typeof upstreamError.code === 'number' ? upstreamError.code : null;
+    let message = typeof upstreamError.message === 'string' ? upstreamError.message : '';
+    if (apiKey) message = message.split(apiKey).join('[REDACTED]');
+    if (text) message = message.split(text).join('[REDACTED]');
+    message = capStr(message, 300);
+    console.log('Model relay upstream error:', JSON.stringify({ status, code, message }));
+    return jsonResponse({
+      error: 'Model relay request failed.',
+      upstreamStatus: status,
+      upstreamMessage: message,
+      upstreamCode: code
+    }, status === 429 ? 429 : 502);
   }
 
   let completion;
