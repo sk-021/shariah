@@ -23,4 +23,8 @@ assert.match(review, /No single quote\. Check the document for conflicting state
 assert.match(review, /Facts confirmed by scholar: /);
 assert.match(review, /e\.action === 'upload'/);
 assert.match(review, /factEntry\.state === 'ambiguous'[\s\S]*?AMBIGUOUS_NO_QUOTE_MESSAGE/);
-console.log('PASS: review upload lifecycle, ambiguity display, and confirmation counts are present');
+assert.match(review, /relayError\.upstreamCode = errorData && errorData\.upstreamCode/);
+assert.match(review, /err\.upstreamCode === 'json_validate_failed'[\s\S]*?'The AI returned an unreadable result\. Retry in 90 seconds or use a sample\.'/);
+assert.match(review, /AI service is busy\. Wait 60 seconds and retry\./);
+assert.doesNotMatch(review, /failed_generation/);
+console.log('PASS: review upload lifecycle, ambiguity display, and relay error messaging are present');
