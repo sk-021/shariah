@@ -14,7 +14,7 @@ const MAX_QUOTE_LEN = 600;
 const MAX_LOCATOR_LEN = 120;
 const DEFAULT_GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const DEFAULT_TIMEOUT_MS = 25000;
-const DEFAULT_MAX_TOKENS = 4096;
+const DEFAULT_MAX_TOKENS = 8192;
 
 const FACT_SPECS = {};
 for (const f of RULEPACK.facts) {
@@ -240,26 +240,48 @@ export async function onRequestPost(context) {
   }
 
   if (!upstream.ok) {
-    let upstreamError = {};
+    let upstreamBody = {};
     try {
-      const body = await upstream.json();
-      upstreamError = body && body.error && typeof body.error === 'object' ? body.error : {};
+      upstreamBody = await upstream.json();
     } catch {
-      upstreamError = {};
+      upstreamBody = {};
     }
+    const upstreamError = upstreamBody && upstreamBody.error && typeof upstreamBody.error === 'object'
+      ? upstreamBody.error
+      : {};
     const status = upstream.status;
     const code = typeof upstreamError.code === 'string' || typeof upstreamError.code === 'number' ? upstreamError.code : null;
     let message = typeof upstreamError.message === 'string' ? upstreamError.message : '';
     if (apiKey) message = message.split(apiKey).join('[REDACTED]');
     if (text) message = message.split(text).join('[REDACTED]');
     message = capStr(message, 300);
-    console.log('Model relay upstream error:', JSON.stringify({ status, code, message }));
-    return jsonResponse({
+    const choice = upstreamBody && upstreamBody.choices && upstreamBody.choices[0];
+    const usage = upstreamBody && upstreamBody.usage;
+    const diagnostic = {
       error: 'Model relay request failed.',
       upstreamStatus: status,
       upstreamMessage: message,
       upstreamCode: code
-    }, status === 429 ? 429 : 502);
+    };
+    if (choice && choice.finish_reason !== undefined) diagnostic.finishReason = choice.finish_reason;
+    if (usage && usage.completion_tokens !== undefined) diagnostic.completionTokens = usage.completion_tokens;
+    if (status === 400 && code === 'json_validate_failed') {
+      const generated = typeof upstreamError.failed_generation === 'string' ? upstreamError.failed_generation : '';
+      const redact = (value) => {
+        let safe = value;
+        if (apiKey) safe = safe.split(apiKey).join('[REDACTED]');
+        if (text) safe = safe.split(text).join('[REDACTED]');
+        return safe;
+      };
+      diagnostic.failedGenerationLength = generated.length;
+      diagnostic.failedGenerationEndsCleanly = generated.trimEnd().endsWith('}');
+      diagnostic.failedGenerationTail = capStr(redact(generated.slice(-300)), 300);
+      if (String(env.DEBUG_FAILED_GENERATION || '') === '1') {
+        diagnostic.failedGenerationHead = capStr(redact(generated.slice(0, 300)), 300);
+      }
+    }
+    console.log('Model relay upstream error:', JSON.stringify({ status, code, message }));
+    return jsonResponse(diagnostic, status === 429 ? 429 : 502);
   }
 
   let completion;
