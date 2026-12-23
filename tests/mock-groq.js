@@ -33,8 +33,19 @@ function startMockServer() {
         return;
       }
       if (mockMode === '429') {
-        res.writeHead(429, { 'content-type': 'application/json', 'x-upstream-secret': 'leak-me' });
+        res.writeHead(429, {
+          'content-type': 'application/json', 'x-upstream-secret': 'leak-me',
+          'retry-after': '37', 'x-ratelimit-remaining-tokens': '1234', 'x-ratelimit-reset-tokens': '2m'
+        });
         res.end(JSON.stringify({ error: { message: 'upstream rate limit detail ' + FAKE_KEY, code: 'rate_limit_exceeded' } }));
+        return;
+      }
+      if (mockMode === '413') {
+        res.writeHead(413, {
+          'content-type': 'application/json', 'retry-after': '12',
+          'x-ratelimit-remaining-tokens': '0', 'x-ratelimit-reset-tokens': '45s'
+        });
+        res.end(JSON.stringify({ error: { message: 'upstream payload too large', code: 'request_too_large' } }));
         return;
       }
       if (mockMode === '500') {
@@ -135,7 +146,9 @@ async function run() {
     const reqOk = lastCapturedReq &&
       lastCapturedReq.headers.authorization === 'Bearer ' + FAKE_KEY &&
       lastCapturedReq.body.model === TEST_MODEL &&
-      lastCapturedReq.body.max_tokens === 8192 &&
+      lastCapturedReq.body.max_tokens === 4000 &&
+      lastCapturedReq.body.temperature === 0 &&
+      lastCapturedReq.body.reasoning_effort === 'low' &&
       lastCapturedReq.body.response_format &&
       lastCapturedReq.body.response_format.type === 'json_schema' &&
       lastCapturedReq.body.response_format.json_schema.strict === true &&
@@ -146,6 +159,20 @@ async function run() {
       lastCapturedReq.body.messages[1].content.includes(DOC_TEXT);
     const noWildcard = resp.headers.get('access-control-allow-origin') !== '*';
     report('valid', resp.status, leaked, resp.status === 200 && !leaked && reqOk && noWildcard, 'reqContract=' + reqOk);
+
+    // Env overrides and empty reasoning effort omission
+    mockMode = 'valid';
+    await onRequestPost({
+      env: Object.assign({}, baseEnv, { GROQ_REASONING_EFFORT: '', GROQ_TEMPERATURE: '0.4', GROQ_MAX_TOKENS: '7777' }),
+      request: new Request('http://localhost/extract', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+      })
+    });
+    const overridesOk = lastCapturedReq.body.temperature === 0.4 && lastCapturedReq.body.max_tokens === 7777 &&
+      !Object.prototype.hasOwnProperty.call(lastCapturedReq.body, 'reasoning_effort') &&
+      lastCapturedReq.body.response_format.json_schema.strict === true;
+    report('env request overrides', 200, false, overridesOk);
 
     // 2. Wrong shape
     mockMode = 'wrong_shape'; mockCalls = 0;
@@ -205,8 +232,21 @@ async function run() {
     const upstream429 = JSON.parse(raw);
     const safe429 = upstream429.error === 'Model relay request failed.' && upstream429.upstreamStatus === 429 &&
       upstream429.upstreamCode === 'rate_limit_exceeded' && upstream429.upstreamMessage.length <= 300 &&
+      upstream429.retryAfterSeconds === 37 && upstream429.remainingTokens === 1234 && upstream429.resetTokens === '2m' &&
       !raw.includes(FAKE_KEY) && !raw.includes(DOC_TEXT);
     report('429', resp.status, leaked, resp.status === 429 && mockCalls === 1 && !leaked && noHeaderLeak && safe429, 'calls=' + mockCalls + ', shaped=' + safe429);
+
+    mockMode = '413';
+    resp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+      })
+    });
+    const error413 = await resp.json();
+    report('413 rate metadata', resp.status, false, resp.status === 413 && error413.retryAfterSeconds === 12 &&
+      error413.remainingTokens === 0 && error413.resetTokens === '45s' && error413.upstreamMessage === 'upstream payload too large');
 
     // 6. 500
     mockMode = '500'; mockCalls = 0;

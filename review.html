@@ -884,6 +884,7 @@
           <p>The document's text will be sent to an external AI service to find facts.</p>
           <label for="file-upload">Upload a document (.pdf, .docx, .xlsx, .txt)</label>
           <input id="file-upload" type="file" accept=".pdf,.docx,.xlsx,.txt">
+          <p id="upload-cooldown" class="inline-notice hidden" role="status"></p>
           <div id="reader-status" class="inline-notice hidden" role="status"></div>
           <div id="reader-fallback" class="action-row hidden">
             <button type="button" class="btn btn-small" id="btn-fallback-sample">Use sample pack</button>
@@ -2133,6 +2134,39 @@
           }
         }
 
+        var uploadCooldownUntil = 0;
+        var uploadCooldownTimer = null;
+        function setUploadCooldown(seconds) {
+          var requestedUntil = Date.now() + Math.max(0, Number(seconds) || 0) * 1000;
+          uploadCooldownUntil = Math.max(uploadCooldownUntil, requestedUntil);
+          try { sessionStorage.setItem('reader-upload-cooldown-until', String(uploadCooldownUntil)); } catch (e) {}
+          renderUploadCooldown();
+        }
+        function renderUploadCooldown() {
+          var remaining = Math.max(0, Math.ceil((uploadCooldownUntil - Date.now()) / 1000));
+          var input = document.getElementById('file-upload');
+          var notice = document.getElementById('upload-cooldown');
+          if (notice) {
+            notice.textContent = remaining > 0 ? 'Next upload available in ' + remaining + 's' : '';
+            notice.classList.toggle('hidden', remaining <= 0);
+          }
+          if (input && remaining > 0) input.disabled = true;
+          else if (input && readerReady && !isLocked()) input.disabled = false;
+          if (remaining <= 0) {
+            uploadCooldownUntil = 0;
+            try { sessionStorage.removeItem('reader-upload-cooldown-until'); } catch (e) {}
+            if (uploadCooldownTimer) clearInterval(uploadCooldownTimer);
+            uploadCooldownTimer = null;
+          } else if (!uploadCooldownTimer) {
+            uploadCooldownTimer = setInterval(renderUploadCooldown, 250);
+          }
+        }
+        try {
+          var savedCooldown = Number(sessionStorage.getItem('reader-upload-cooldown-until'));
+          if (Number.isFinite(savedCooldown) && savedCooldown > Date.now()) uploadCooldownUntil = savedCooldown;
+        } catch (e) {}
+        renderUploadCooldown();
+
         function loadReaderScripts() {
           if (!window.READER_ENABLED) return;
           var sources = [
@@ -2230,6 +2264,7 @@
             var controller = new AbortController();
             var timer = setTimeout(function () { controller.abort(); }, clientTimeout);
 
+            setUploadCooldown(60);
             return fetch(relayUrl, {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
@@ -2242,6 +2277,7 @@
                   var errorData = {};
                   try { errorData = JSON.parse(rawText); } catch (e) {}
                   var relayError = new Error('relay_down');
+                  if (errorData && Number(errorData.retryAfterSeconds) > 0) setUploadCooldown(errorData.retryAfterSeconds);
                   relayError.status = resp.status;
                   relayError.upstreamStatus = errorData && errorData.upstreamStatus;
                   relayError.serverMessage = errorData && typeof errorData.error === 'string' ? errorData.error : 'Model relay request failed.';
