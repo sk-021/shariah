@@ -940,6 +940,7 @@
     <section id="step-4" class="panel hidden" aria-labelledby="step-4-title">
       <h2 id="step-4-title" tabindex="-1">4. Scholar verdict</h2>
       <p class="inline-notice" id="proposed-summary"></p>
+      <p class="subtitle" id="verdict-fact-confirmations"></p>
       <p class="subtitle" style="margin-bottom:16px;">The scholar's decision is the verdict. Record a decision for every red, amber, or missing evidence rule before signing.</p>
       <div id="verdict-list"></div>
       <div class="sign-area">
@@ -1037,6 +1038,7 @@
       var NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
       var LONG_VALUE_LIMIT = 30;
       var RELAY_TEXT_LIMIT = 60000;
+      var AMBIGUOUS_NO_QUOTE_MESSAGE = 'No single quote. Check the document for conflicting statements.';
       var MONEY_FACTS = moneyFactMap();
       var factErrors = {};
       var loggedOverrideReasons = {};
@@ -1122,6 +1124,22 @@
           };
         }
         return out;
+      }
+
+      function factConfirmationCounts() {
+        var facts = (window.RULEPACK && window.RULEPACK.facts) || [];
+        var confirmed = 0;
+        var total = 0;
+        for (var i = 0; i < facts.length; i++) {
+          var entry = state.facts[facts[i].id];
+          if (!entry) continue;
+          var hasValue = entry.value !== null && entry.value !== undefined;
+          var isAmbiguous = entry.state === 'ambiguous';
+          if (!hasValue && !isAmbiguous) continue;
+          total += 1;
+          if (entry.confirmedBy) confirmed += 1;
+        }
+        return { confirmed: confirmed, total: total };
       }
 
       function normalizeFacts(input) {
@@ -1549,7 +1567,7 @@
             var quoteHtml = entry.quote
               ? '<span class="quote-text">' + escapeHtml(entry.quote) + '</span>' +
                 (entry.locator ? '<span class="locator-text">' + escapeHtml(entry.locator) + '</span>' : '')
-              : '<span class="locator-text">' + (isMissingState ? 'Missing evidence' : (entry.locator ? escapeHtml(entry.locator) : 'No quote recorded')) + '</span>';
+              : '<span class="locator-text">' + (entry.state === 'ambiguous' && (entry.value === null || entry.value === undefined) ? AMBIGUOUS_NO_QUOTE_MESSAGE : (isMissingState ? 'Missing evidence' : (entry.locator ? escapeHtml(entry.locator) : 'No quote recorded'))) + '</span>';
             var confirmedHtml = entry.confirmedBy
               ? '<span class="confirmed-note">Confirmed by ' + escapeHtml(entry.confirmedBy) + '</span>'
               : '';
@@ -1560,7 +1578,7 @@
             html += '<tr>' +
               '<td><label for="fact-input-' + item.id + '"><strong>' + escapeHtml(item.meta.label) + '</strong></label>' +
               '<span class="fact-help">' + escapeHtml(item.meta.help) + '</span></td>' +
-              '<td>' + buildControl(item.id, item.meta, entry) + errHtml + '</td>' +
+              '<td>' + (entry.state === 'ambiguous' && (entry.value === null || entry.value === undefined) ? '<span>Ambiguous</span>' : buildControl(item.id, item.meta, entry)) + errHtml + '</td>' +
               '<td>' + quoteHtml + '</td>' +
               '<td><span class="state-pill ' + stateClass + '">' + escapeHtml(stateLabel) + '</span>' + confirmedHtml + '</td>' +
               '<td><div class="fact-actions">' +
@@ -1761,7 +1779,7 @@
       }
 
       function hasDeal() {
-        return state.auditLog.some(function (e) { return e.action === 'review_start' || e.action === 'fact_edit'; });
+        return state.auditLog.some(function (e) { return e.action === 'review_start' || e.action === 'upload' || e.action === 'fact_edit'; });
       }
 
       function canSign(evaluation) {
@@ -1780,6 +1798,9 @@
       }
 
       function renderVerdict(evaluation) {
+        var counts = factConfirmationCounts();
+        document.getElementById('verdict-fact-confirmations').textContent =
+          'Facts confirmed by scholar: ' + counts.confirmed + ' of ' + counts.total;
         var s = evaluation.summary;
         document.getElementById('proposed-summary').textContent =
           'Proposed summary: ' + s.red + ' red, ' + s.amber + ' amber, ' + s.grey + ' missing evidence, ' + s.green + ' met, ' + s.planned + ' planned.';
@@ -1813,7 +1834,7 @@
             '<span class="source-key">' + escapeHtml(rule.id + ' · ' + (rule.tier || 'Source')) + '</span>' +
               '<span class="tier-chip" title="' + escapeHtml(cardTierTip) + '" aria-label="' + escapeHtml(cardTierTip) + '">' + escapeHtml(cardTierText) + '</span>' +
               '</div>' +
-              (rule.usedFacts && rule.usedFacts.length ? '<ul class="rule-quotes">' + rule.usedFacts.filter(function (f) { return f.quote || f.locator; }).map(function (f) { var label = (window.FACTLABELS[f.id] && window.FACTLABELS[f.id].label) || f.id; return '<li><strong>' + escapeHtml(label) + ':</strong> ' + (f.quote ? '<span class="quote-text">' + escapeHtml(f.quote) + '</span>' : '') + (f.locator ? '<span class="locator-text">' + escapeHtml(f.locator) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
+              (rule.usedFacts && rule.usedFacts.length ? '<ul class="rule-quotes">' + rule.usedFacts.filter(function (f) { var factEntry = state.facts[f.id]; return f.quote || f.locator || (factEntry && factEntry.state === 'ambiguous' && (factEntry.value === null || factEntry.value === undefined)); }).map(function (f) { var label = (window.FACTLABELS[f.id] && window.FACTLABELS[f.id].label) || f.id; var factEntry = state.facts[f.id]; var noQuoteText = factEntry && factEntry.state === 'ambiguous' && (factEntry.value === null || factEntry.value === undefined) && !f.quote ? AMBIGUOUS_NO_QUOTE_MESSAGE : ''; return '<li><strong>' + escapeHtml(label) + ':</strong> ' + (f.quote ? '<span class="quote-text">' + escapeHtml(f.quote) + '</span>' : (noQuoteText ? '<span class="locator-text">' + escapeHtml(noQuoteText) + '</span>' : '')) + (f.locator ? '<span class="locator-text">' + escapeHtml(f.locator) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
               '<div class="verdict-options" role="radiogroup" aria-label="Scholar decision for ' + escapeHtml(rule.id) + '">' +
               '<label class="radio-label"><input type="radio" name="dec-' + rule.id + '" value="confirm" data-dec-rule="' + rule.id + '"' + (dec.choice === 'confirm' ? ' checked' : '') + dis + '> Confirm flag</label>' +
               '<label class="radio-label"><input type="radio" name="dec-' + rule.id + '" value="override" data-dec-rule="' + rule.id + '"' + (dec.choice === 'override' ? ' checked' : '') + dis + '> Override</label>' +
@@ -1981,6 +2002,7 @@
           '<div><dt>Scholar</dt><dd>' + escapeHtml(state.scholarName.trim() || 'Not entered') + '</dd></div>' +
           '<div><dt>Signed timestamp</dt><dd>' + escapeHtml(state.signedAt ? formatLocalTimestamp(state.signedAt) : 'Not signed yet') + '</dd></div>' +
           '<div><dt>Rule pack version</dt><dd>' + escapeHtml(window.RULEPACK.version) + '</dd></div>' +
+          '<div><dt>Facts confirmed by scholar:</dt><dd>' + (function () { var counts = factConfirmationCounts(); return counts.confirmed + ' of ' + counts.total; })() + '</dd></div>' +
           '</dl>' +
           '<p class="record-rulepack">Rule pack ' + escapeHtml(window.RULEPACK.version) + '. Official CBUAE text not yet checked.</p>';
 
@@ -2017,8 +2039,8 @@
           var lbl = (fl[fid] && fl[fid].label) || fid;
           html += '<tr>' +
             '<td>' + escapeHtml(lbl) + '</td>' +
-            '<td>' + escapeHtml(formatDisplayValue(fid, entry.value)) + '</td>' +
-            '<td>' + escapeHtml(entry.quote || 'No quote') + (entry.locator ? ' (' + escapeHtml(entry.locator) + ')' : '') + '</td>' +
+            '<td>' + escapeHtml(entry.state === 'ambiguous' && (entry.value === null || entry.value === undefined) ? 'Ambiguous' : formatDisplayValue(fid, entry.value)) + '</td>' +
+            '<td>' + escapeHtml(entry.quote || (entry.state === 'ambiguous' && (entry.value === null || entry.value === undefined) ? AMBIGUOUS_NO_QUOTE_MESSAGE : 'No quote')) + (entry.locator ? ' (' + escapeHtml(entry.locator) + ')' : '') + '</td>' +
             '<td>' + escapeHtml(stateText(entry)) + (entry.confirmedBy ? ' / Confirmed by ' + escapeHtml(entry.confirmedBy) : '') + '</td>' +
             '</tr>';
         }
@@ -2261,6 +2283,13 @@
             }
             var relayUrl = window.RELAY_URL || '/extract';
             var clientTimeout = Number(window.RELAY_TIMEOUT_MS) > 0 ? Number(window.RELAY_TIMEOUT_MS) : 30000;
+            var hasUnsignedWork = state.auditLog.some(function (entry) { return entry.action !== 'review_start'; });
+            if (hasUnsignedWork && !window.confirm('Start over? Unsigned edits and decisions will be cleared.')) {
+              var cancelledInput = document.getElementById('file-upload');
+              if (cancelledInput) cancelledInput.value = '';
+              showReaderStatus('', false);
+              return;
+            }
             var controller = new AbortController();
             var timer = setTimeout(function () { controller.abort(); }, clientTimeout);
 
@@ -2326,6 +2355,11 @@
               state.decisions = {};
               state.signedAt = null;
               state.filter = 'all';
+              state.auditLog = [];
+              factErrors = {};
+              loggedOverrideReasons = {};
+              lastOverrideReason = {};
+              showActionError('');
               addAudit('upload', file.name + ' (' + file.size + ' bytes): ' + foundCount + ' facts found, ' + droppedCount + ' dropped by quote check');
               showReaderStatus('', false);
               setStep(2);
