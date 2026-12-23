@@ -99,7 +99,11 @@ function startMockServer() {
         }
       };
       res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(content) } }] }));
+      res.end(JSON.stringify({
+        model: 'mock-model-actual',
+        usage: { prompt_tokens: 101, completion_tokens: 202, total_tokens: 303 },
+        choices: [{ message: { content: JSON.stringify(content) }, finish_reason: 'stop' }]
+      }));
     });
     server.listen(0, '127.0.0.1', () => resolve(server));
   });
@@ -158,7 +162,10 @@ async function run() {
       /DATA/i.test(lastCapturedReq.body.messages[0].content) &&
       lastCapturedReq.body.messages[1].content.includes(DOC_TEXT);
     const noWildcard = resp.headers.get('access-control-allow-origin') !== '*';
-    report('valid', resp.status, leaked, resp.status === 200 && !leaked && reqOk && noWildcard, 'reqContract=' + reqOk);
+    const success = JSON.parse(raw);
+    const successMeta = success.model === 'mock-model-actual' && success.finish_reason === 'stop' &&
+      success.usage.prompt_tokens === 101 && success.usage.completion_tokens === 202 && success.usage.total_tokens === 303;
+    report('valid', resp.status, leaked, resp.status === 200 && !leaked && reqOk && noWildcard && successMeta, 'reqContract=' + reqOk + ', metadata=' + successMeta);
 
     // Env overrides and empty reasoning effort omission
     mockMode = 'valid';
