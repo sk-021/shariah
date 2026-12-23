@@ -1345,8 +1345,30 @@
           .replace(/\bundefined\b/g, 'not stated');
       }
 
-      function formatAuditDetail(detail) {
-        return truthWord(String(detail === null || detail === undefined ? 'not stated' : detail));
+      function formatAuditDetail(detail, action) {
+        var rawDetail = String(detail === null || detail === undefined ? 'not stated' : detail);
+        if (action === 'fact_edit') {
+          var labels = window.FACTLABELS || {};
+          var factIds = Object.keys(labels);
+          for (var i = 0; i < factIds.length; i++) {
+            var factId = factIds[i];
+            var label = labels[factId] && labels[factId].label;
+            var prefix = label + ' changed from ';
+            if (!label || rawDetail.indexOf(prefix) !== 0) continue;
+            var change = rawDetail.slice(prefix.length);
+            var separator = change.lastIndexOf(' to ');
+            if (separator < 0) break;
+            var before = change.slice(0, separator);
+            var after = change.slice(separator + 4);
+            var spec = rulepackFact(factId);
+            if (spec && spec.type === 'enum') {
+              before = displayEnum(before);
+              after = displayEnum(after);
+            }
+            return prefix + truthWord(before) + ' to ' + truthWord(after);
+          }
+        }
+        return truthWord(rawDetail);
       }
 
       function auditValueText(factId, value) {
@@ -1467,7 +1489,7 @@
         var el = document.getElementById('locked-banner');
         var nameInput = document.getElementById('scholar-name');
         if (isLocked()) {
-          el.textContent = 'Record signed and locked by ' + state.scholarName + ' on ' + state.signedAt + '.';
+          el.textContent = 'Record signed and locked by ' + state.scholarName + ' on ' + formatLocalTimestamp(state.signedAt) + '.';
           el.classList.remove('hidden');
           nameInput.disabled = true;
           document.getElementById('btn-load-sample').disabled = true;
@@ -2057,7 +2079,7 @@
               '<td>' + escapeHtml(formatLocalTimestamp(ev.timestamp)) + '</td>' +
               '<td>' + escapeHtml(ev.actor) + '</td>' +
               '<td>' + escapeHtml(actionLabel(ev.action)) + '</td>' +
-              '<td>' + escapeHtml(formatAuditDetail(ev.detail)) + '</td>' +
+              '<td>' + escapeHtml(formatAuditDetail(ev.detail, ev.action)) + '</td>' +
               '</tr>';
           }
         }
