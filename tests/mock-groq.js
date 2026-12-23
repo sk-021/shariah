@@ -42,6 +42,16 @@ function startMockServer() {
         res.end(JSON.stringify({ error: { message: 'upstream crash detail ' + FAKE_KEY, code: 'server_error' } }));
         return;
       }
+      if (mockMode === 'json_validate_failed') {
+        const generated = '{"bad":"' + FAKE_KEY + ' ' + DOC_TEXT + '","unfinished":';
+        res.writeHead(400, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({
+          error: { message: 'JSON schema validation failed', code: 'json_validate_failed', failed_generation: generated },
+          choices: [{ finish_reason: 'length' }],
+          usage: { completion_tokens: 8192 }
+        }));
+        return;
+      }
       if (mockMode === 'wrong_shape') {
         res.writeHead(200, { 'content-type': 'application/json' });
         res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ unexpected: true }) } }] }));
@@ -125,7 +135,7 @@ async function run() {
     const reqOk = lastCapturedReq &&
       lastCapturedReq.headers.authorization === 'Bearer ' + FAKE_KEY &&
       lastCapturedReq.body.model === TEST_MODEL &&
-      lastCapturedReq.body.max_tokens > 0 &&
+      lastCapturedReq.body.max_tokens === 8192 &&
       lastCapturedReq.body.response_format &&
       lastCapturedReq.body.response_format.type === 'json_schema' &&
       lastCapturedReq.body.response_format.json_schema.strict === true &&
@@ -211,7 +221,43 @@ async function run() {
     raw = await resp.text(); leaked = raw.includes(FAKE_KEY);
     report('500', resp.status, leaked, resp.status === 502 && !leaked && !resp.headers.get('x-upstream-secret'));
 
-    // 7. Hang (abort timeout)
+    // 7. JSON validation failure diagnostics
+    mockMode = 'json_validate_failed'; mockCalls = 0;
+    resp = await onRequestPost({
+      env: baseEnv,
+      request: new Request('http://localhost/extract', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+      })
+    });
+    raw = await resp.text();
+    const validationError = JSON.parse(raw);
+    const generated = '{"bad":"' + FAKE_KEY + ' ' + DOC_TEXT + '","unfinished":';
+    const diagnosticsOk = resp.status === 502 && validationError.upstreamStatus === 400 &&
+      validationError.upstreamCode === 'json_validate_failed' &&
+      validationError.failedGenerationLength === generated.length &&
+      validationError.failedGenerationEndsCleanly === false &&
+      validationError.failedGenerationTail.length <= 300 &&
+      validationError.finishReason === 'length' && validationError.completionTokens === 8192 &&
+      !Object.prototype.hasOwnProperty.call(validationError, 'failedGenerationHead') &&
+      !raw.includes(FAKE_KEY) && !raw.includes(DOC_TEXT);
+    report('json_validate_failed diagnostics', resp.status, raw.includes(FAKE_KEY), diagnosticsOk);
+
+    const debugResp = await onRequestPost({
+      env: Object.assign({}, baseEnv, { DEBUG_FAILED_GENERATION: '1' }),
+      request: new Request('http://localhost/extract', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+      })
+    });
+    const debugError = await debugResp.json();
+    report('debug failed generation head opt-in', debugResp.status, JSON.stringify(debugError).includes(FAKE_KEY),
+      debugResp.status === 502 && typeof debugError.failedGenerationHead === 'string' &&
+      !JSON.stringify(debugError).includes(FAKE_KEY) && !JSON.stringify(debugError).includes(DOC_TEXT));
+
+    // 8. Hang (abort timeout)
     mockMode = 'hang'; mockCalls = 0;
     resp = await onRequestPost({
       env: baseEnv,
