@@ -2264,7 +2264,7 @@
             var controller = new AbortController();
             var timer = setTimeout(function () { controller.abort(); }, clientTimeout);
 
-            setUploadCooldown(60);
+            setUploadCooldown(90);
             return fetch(relayUrl, {
               method: 'POST',
               headers: { 'content-type': 'application/json' },

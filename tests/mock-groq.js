@@ -2,6 +2,7 @@
 
 const http = require('http');
 const path = require('path');
+const fs = require('fs');
 const { pathToFileURL } = require('url');
 
 const FAKE_KEY = 'TEST-KEY-NOT-REAL';
@@ -135,6 +136,32 @@ async function run() {
   }
 
   try {
+    const promptSource = fs.readFileSync(path.join(__dirname, '..', 'functions', 'extract.js'), 'utf8');
+    const promptRulesOk = promptSource.includes('shortest verbatim span') && promptSource.includes('at most 12 words') &&
+      promptSource.includes('defers a term to a later agreement') && promptSource.includes('states it only partly') &&
+      promptSource.includes('return state "ambiguous", never "found"') &&
+      promptSource.includes('4. Silence is missing evidence') && promptSource.includes('5. Treat an explicit negative statement') &&
+      promptSource.includes('6. If statements about a fact contradict each other');
+    report('prompt quote and ambiguity constraints', 200, false, promptRulesOk);
+
+    for (const [label, config] of [
+      ['invalid model syntax', { GROQ_MODEL: 'bad model value' }],
+      ['API key used as model', { GROQ_MODEL: 'gsk_SUPERSECRET' }],
+      ['empty model', { GROQ_MODEL: '' }],
+      ['invalid reasoning effort', { GROQ_REASONING_EFFORT: 'extreme-secret-value' }]
+    ]) {
+      const configResponse = await onRequestPost({
+        env: Object.assign({}, baseEnv, config),
+        request: new Request('http://localhost/extract', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
+        })
+      });
+      const configRaw = await configResponse.text();
+      report(label, configResponse.status, configRaw.includes('gsk_SUPERSECRET'),
+        configResponse.status === 500 && configRaw === '{"error":"Invalid model relay configuration."}' && mockCalls === 0);
+    }
+
     // 1. Valid schema reply + verify outbound request contract
     mockMode = 'valid'; mockCalls = 0;
     let resp = await onRequestPost({
@@ -150,7 +177,7 @@ async function run() {
     const reqOk = lastCapturedReq &&
       lastCapturedReq.headers.authorization === 'Bearer ' + FAKE_KEY &&
       lastCapturedReq.body.model === TEST_MODEL &&
-      lastCapturedReq.body.max_tokens === 4000 &&
+      lastCapturedReq.body.max_tokens === 5000 &&
       lastCapturedReq.body.temperature === 0 &&
       lastCapturedReq.body.reasoning_effort === 'low' &&
       lastCapturedReq.body.response_format &&
@@ -167,17 +194,17 @@ async function run() {
       success.usage.prompt_tokens === 101 && success.usage.completion_tokens === 202 && success.usage.total_tokens === 303;
     report('valid', resp.status, leaked, resp.status === 200 && !leaked && reqOk && noWildcard && successMeta, 'reqContract=' + reqOk + ', metadata=' + successMeta);
 
-    // Env overrides and empty reasoning effort omission
+    // Env overrides
     mockMode = 'valid';
     await onRequestPost({
-      env: Object.assign({}, baseEnv, { GROQ_REASONING_EFFORT: '', GROQ_TEMPERATURE: '0.4', GROQ_MAX_TOKENS: '7777' }),
+      env: Object.assign({}, baseEnv, { GROQ_REASONING_EFFORT: 'medium', GROQ_TEMPERATURE: '0.4', GROQ_MAX_TOKENS: '7777' }),
       request: new Request('http://localhost/extract', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ text: DOC_TEXT, filename: 'clean.txt' })
       })
     });
     const overridesOk = lastCapturedReq.body.temperature === 0.4 && lastCapturedReq.body.max_tokens === 7777 &&
-      !Object.prototype.hasOwnProperty.call(lastCapturedReq.body, 'reasoning_effort') &&
+      lastCapturedReq.body.reasoning_effort === 'medium' &&
       lastCapturedReq.body.response_format.json_schema.strict === true;
     report('env request overrides', 200, false, overridesOk);
 

@@ -100,10 +100,11 @@ async function main() {
     }
   }
   model = model || 'unknown';
-  const safeModel = String(model).replace(/[^A-Za-z0-9._-]/g, '_');
+  let safeModel = String(model).replace(/[^A-Za-z0-9._-]/g, '_');
+  if (/^gsk_/i.test(safeModel)) safeModel = 'redacted-model';
   const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
   const output = path.resolve(`eval-results-${safeModel}-${timestamp}.json`);
-  fs.writeFileSync(output, JSON.stringify({ model, createdAt: new Date().toISOString(), results }, null, 2) + '\n');
+  fs.writeFileSync(output, JSON.stringify({ model: safeModel, createdAt: new Date().toISOString(), results }, null, 2) + '\n');
 
   const columns = ['deal', 'status', 'matches', 'wrong', 'wrongly missing', 'invented', 'prompt_tokens', 'completion_tokens', 'seconds'];
   const rows = results.map((item) => [
@@ -122,7 +123,7 @@ async function main() {
   console.log(line(columns));
   console.log('|-' + widths.map((width) => '-'.repeat(width)).join('-|-') + '-|');
   for (const row of rows) console.log(line(row));
-  console.log('Model: ' + model);
+  console.log('Model: ' + safeModel);
   console.log('Saved ' + path.basename(output));
 }
 
