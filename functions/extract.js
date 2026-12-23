@@ -323,6 +323,15 @@ export async function onRequestPost(context) {
   }
 
   const facts = sanitizeModelFacts(parsed.facts);
+  const normalizedDocument = normalizeText(text);
+  for (const fact of RULEPACK.facts) {
+    const entry = facts[fact.id];
+    const quote = normalizeText(entry.quote);
+    if (entry.state === 'ambiguous' && entry.value === null && (!quote || !normalizedDocument.includes(quote))) {
+      entry.quote = '';
+      entry.locator = '';
+    }
+  }
   const choice = completion && completion.choices && completion.choices[0];
   const usage = completion && completion.usage;
   const result = {
