@@ -1578,7 +1578,7 @@
             html += '<tr>' +
               '<td><label for="fact-input-' + item.id + '"><strong>' + escapeHtml(item.meta.label) + '</strong></label>' +
               '<span class="fact-help">' + escapeHtml(item.meta.help) + '</span></td>' +
-              '<td>' + (entry.state === 'ambiguous' && (entry.value === null || entry.value === undefined) ? '<span>Ambiguous</span>' : buildControl(item.id, item.meta, entry)) + errHtml + '</td>' +
+              '<td>' + (entry.state === 'ambiguous' && (entry.value === null || entry.value === undefined) ? '<span>Ambiguous</span><br>' + buildControl(item.id, item.meta, entry) : buildControl(item.id, item.meta, entry)) + errHtml + '</td>' +
               '<td>' + quoteHtml + '</td>' +
               '<td><span class="state-pill ' + stateClass + '">' + escapeHtml(stateLabel) + '</span>' + confirmedHtml + '</td>' +
               '<td><div class="fact-actions">' +

@@ -18,7 +18,7 @@ for (const reset of ['factErrors = {};', 'loggedOverrideReasons = {};', 'lastOve
   assert.ok(at >= successStart && at < uploadAudit, reset + ' must clear before upload audit event');
 }
 
-assert.match(review, /entry\.state === 'ambiguous'[\s\S]*?'Ambiguous'/);
+assert.ok(review.includes("? '<span>Ambiguous</span><br>' + buildControl(item.id, item.meta, entry) : buildControl(item.id, item.meta, entry)"), 'ambiguous null facts must retain an editable control');
 assert.match(review, /No single quote\. Check the document for conflicting statements\./);
 assert.match(review, /Facts confirmed by scholar: /);
 assert.match(review, /e\.action === 'upload'/);
