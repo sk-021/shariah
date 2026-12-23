@@ -14,7 +14,7 @@ const MAX_QUOTE_LEN = 600;
 const MAX_LOCATOR_LEN = 120;
 const DEFAULT_GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const DEFAULT_TIMEOUT_MS = 25000;
-const DEFAULT_MAX_TOKENS = 8192;
+const DEFAULT_MAX_TOKENS = 4000;
 
 const FACT_SPECS = {};
 for (const f of RULEPACK.facts) {
@@ -185,6 +185,11 @@ export async function onRequestPost(context) {
   const mode = String(env.RELAY_MODE || '').toLowerCase();
   const apiKey = env.GROQ_API_KEY || '';
   const model = env.GROQ_MODEL || 'openai/gpt-oss-120b';
+  const reasoningEffort = env.GROQ_REASONING_EFFORT == null ? 'low' : String(env.GROQ_REASONING_EFFORT);
+  const temperatureValue = env.GROQ_TEMPERATURE == null || env.GROQ_TEMPERATURE === '' ? 0 : Number(env.GROQ_TEMPERATURE);
+  const temperature = Number.isFinite(temperatureValue) ? temperatureValue : 0;
+  const maxTokensValue = env.GROQ_MAX_TOKENS == null || env.GROQ_MAX_TOKENS === '' ? DEFAULT_MAX_TOKENS : Number(env.GROQ_MAX_TOKENS);
+  const maxTokens = Number.isInteger(maxTokensValue) && maxTokensValue > 0 ? maxTokensValue : DEFAULT_MAX_TOKENS;
   const groqUrl = env.GROQ_BASE_URL || DEFAULT_GROQ_URL;
   const timeoutMs = Number(env.UPSTREAM_TIMEOUT_MS) > 0 ? Number(env.UPSTREAM_TIMEOUT_MS) : DEFAULT_TIMEOUT_MS;
 
@@ -208,10 +213,10 @@ export async function onRequestPost(context) {
         'authorization': 'Bearer ' + apiKey,
         'content-type': 'application/json'
       },
-      body: JSON.stringify({
+      body: JSON.stringify(Object.assign({
         model: model,
-        temperature: 0,
-        max_tokens: DEFAULT_MAX_TOKENS,
+        temperature: temperature,
+        max_tokens: maxTokens,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: 'Filename: ' + filename + '\n\nDOCUMENT DATA:\n' + text }
@@ -220,7 +225,7 @@ export async function onRequestPost(context) {
           type: 'json_schema',
           json_schema: SCHEMA
         }
-      }),
+      }, reasoningEffort.trim() ? { reasoning_effort: reasoningEffort.trim() } : {})),
       signal: controller.signal
     });
   } catch (err) {
@@ -265,6 +270,15 @@ export async function onRequestPost(context) {
     };
     if (choice && choice.finish_reason !== undefined) diagnostic.finishReason = choice.finish_reason;
     if (usage && usage.completion_tokens !== undefined) diagnostic.completionTokens = usage.completion_tokens;
+    if (status === 429 || status === 413) {
+      const header = (name) => upstream.headers && upstream.headers.get ? upstream.headers.get(name) : null;
+      const retryAfter = Number(header('retry-after'));
+      const remainingTokens = Number(header('x-ratelimit-remaining-tokens'));
+      const resetTokens = header('x-ratelimit-reset-tokens');
+      diagnostic.retryAfterSeconds = Number.isFinite(retryAfter) && retryAfter >= 0 ? retryAfter : 0;
+      if (Number.isFinite(remainingTokens)) diagnostic.remainingTokens = remainingTokens;
+      if (resetTokens !== null) diagnostic.resetTokens = resetTokens;
+    }
     if (status === 400 && code === 'json_validate_failed') {
       const generated = typeof upstreamError.failed_generation === 'string' ? upstreamError.failed_generation : '';
       const redact = (value) => {
@@ -281,7 +295,7 @@ export async function onRequestPost(context) {
       }
     }
     console.log('Model relay upstream error:', JSON.stringify({ status, code, message }));
-    return jsonResponse(diagnostic, status === 429 ? 429 : 502);
+    return jsonResponse(diagnostic, status === 429 || status === 413 ? status : 502);
   }
 
   let completion;
@@ -306,6 +320,7 @@ export async function onRequestPost(context) {
   const facts = sanitizeModelFacts(parsed.facts);
   return jsonResponse({
     mode: 'live',
+    model: model,
     filename: filename,
     facts: facts
   }, 200);
