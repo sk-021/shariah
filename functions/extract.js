@@ -3,6 +3,7 @@
 // optional GROQ_BASE_URL, ALLOWED_ORIGINS, UPSTREAM_TIMEOUT_MS
 
 import RULEPACK from '../engine/rulepack.js';
+import ENGINE from '../engine/engine.js';
 import SAMPLES from '../engine/samples.js';
 import SCHEMA from '../relay/schema.json' with { type: 'json' };
 
@@ -46,7 +47,7 @@ function jsonResponse(body, status) {
 }
 
 function normalizeText(str) {
-  return String(str || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  return ENGINE.normalizeText(str || '');
 }
 
 function capStr(val, maxLen) {
@@ -108,6 +109,63 @@ export function sanitizeModelFacts(rawFacts) {
   return out;
 }
 
+// Reads one balanced JSON object that starts at text[start]. Returns null if it never closes.
+function readObjectAt(text, start) {
+  let depth = 0;
+  let inString = false;
+  for (let i = start; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inString) {
+      if (ch === '\\') i += 1;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"') {
+      inString = true;
+    } else if (ch === '{') {
+      depth += 1;
+    } else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        try {
+          return JSON.parse(text.slice(start, i + 1));
+        } catch {
+          return null;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+// Groq returns the rejected text when output fails the schema (json_validate_failed).
+// Most of it is usually usable. Keep each fact record that parses on its own; the normal
+// sanitizer and quote check still run on them. Returns null if under half can be read.
+export function recoverFacts(generated) {
+  if (typeof generated !== 'string' || !generated) return null;
+  const facts = {};
+  for (const fact of RULEPACK.facts) {
+    const match = new RegExp('"' + fact.id + '"\\s*:\\s*\\{').exec(generated);
+    if (!match) continue;
+    const record = readObjectAt(generated, match.index + match[0].length - 1);
+    if (record && typeof record.state === 'string') facts[fact.id] = record;
+  }
+  return Object.keys(facts).length * 2 >= RULEPACK.facts.length ? facts : null;
+}
+
+// Shared last step for a normal and a recovered model answer.
+function finishFacts(rawFacts, text) {
+  const facts = sanitizeModelFacts(rawFacts);
+  const normalizedDocument = normalizeText(text);
+  for (const fact of RULEPACK.facts) {
+    const entry = facts[fact.id];
+    const quote = normalizeText(entry.quote);
+    if (entry.state === 'ambiguous' && entry.value === null && (!quote || !normalizedDocument.includes(quote))) {
+      entry.quote = '';
+      entry.locator = '';
+    }
+  }
+  return facts;
+}
+
 function buildDummyFacts(text) {
   const normDoc = normalizeText(text);
   const out = {};
@@ -146,13 +204,17 @@ export async function onRequestPost(context) {
     return jsonResponse({ error: 'Method not allowed.' }, 405);
   }
 
+  // Other websites must not spend this project's AI quota. With no allowlist, a request that
+  // names an origin must come from this same site.
   const allowedOriginsRaw = typeof env.ALLOWED_ORIGINS === 'string' ? env.ALLOWED_ORIGINS.trim() : '';
+  const origin = req.headers && typeof req.headers.get === 'function' ? (req.headers.get('origin') || '') : '';
   if (allowedOriginsRaw) {
     const allowed = allowedOriginsRaw.split(',').map((s) => s.trim()).filter(Boolean);
-    const origin = req.headers && typeof req.headers.get === 'function' ? (req.headers.get('origin') || '') : '';
     if (!origin || !allowed.includes(origin)) {
       return jsonResponse({ error: 'Origin not permitted.' }, 403);
     }
+  } else if (origin && origin !== new URL(req.url).origin) {
+    return jsonResponse({ error: 'Origin not permitted.' }, 403);
   }
 
   let rawBody;
@@ -223,7 +285,7 @@ export async function onRequestPost(context) {
         max_tokens: maxTokens,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: 'Filename: ' + filename + '\n\nDOCUMENT DATA:\n' + text }
+          { role: 'user', content: 'DOCUMENT DATA:\n' + text }
         ],
         response_format: {
           type: 'json_schema',
@@ -286,6 +348,17 @@ export async function onRequestPost(context) {
     }
     if (status === 400 && code === 'json_validate_failed') {
       const generated = typeof upstreamError.failed_generation === 'string' ? upstreamError.failed_generation : '';
+      const recovered = recoverFacts(generated);
+      if (recovered) {
+        console.log('Model relay recovered facts from a rejected answer:', Object.keys(recovered).length);
+        return jsonResponse({
+          mode: 'live',
+          model: model,
+          filename: filename,
+          facts: finishFacts(recovered, text),
+          recovered: true
+        }, 200);
+      }
       const redact = (value) => {
         let safe = value;
         if (apiKey) safe = safe.split(apiKey).join('[REDACTED]');
@@ -322,16 +395,7 @@ export async function onRequestPost(context) {
     return jsonResponse({ error: 'Model returned an unexpected response shape.' }, 502);
   }
 
-  const facts = sanitizeModelFacts(parsed.facts);
-  const normalizedDocument = normalizeText(text);
-  for (const fact of RULEPACK.facts) {
-    const entry = facts[fact.id];
-    const quote = normalizeText(entry.quote);
-    if (entry.state === 'ambiguous' && entry.value === null && (!quote || !normalizedDocument.includes(quote))) {
-      entry.quote = '';
-      entry.locator = '';
-    }
-  }
+  const facts = finishFacts(parsed.facts, text);
   const choice = completion && completion.choices && completion.choices[0];
   const usage = completion && completion.usage;
   const result = {

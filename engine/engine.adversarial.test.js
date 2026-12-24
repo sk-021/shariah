@@ -137,7 +137,17 @@ runRuleCase('R2', {
 runRuleCase('R2', {
   indexMentionedAtPromiseOnly: makeFact(true),
   indexLinkedAtSale: makeFact(false)
-}, 'amber', 'index at promise only');
+}, 'green', 'index at promise only, allowed by SS8 4/6');
+runRuleCase('R2', {
+  indexMentionedAtPromiseOnly: makeFact(true),
+  indexLinkedAtSale: makeFact(true)
+}, 'red', 'index at promise and at sale');
+runRuleCase('R2', {
+  profitDisclosedSeparately: makeFact(false)
+}, 'red', 'profit not shown separately');
+runRuleCase('R2', {
+  profitDisclosedSeparately: makeFact(null, 'missing')
+}, 'amber', 'separate profit not known');
 runRuleCase('R2', {
   costPrice: makeFact(-100),
   profitAmount: makeFact(50000),
@@ -150,7 +160,11 @@ runRuleCase('R3', {
 }, 'red', 'prior live');
 runRuleCase('R3', {
   clientSupplierPriorContract: makeFact('existed')
-}, 'red', 'prior existed');
+}, 'amber', 'prior existed, cancellation must be checked');
+runRuleCase('R3', {
+  clientSupplierPriorContract: makeFact('existed'),
+  clientAcceptedSupplierOffer: makeFact(true)
+}, 'red', 'prior existed and offer accepted');
 runRuleCase('R3', {
   clientSupplierPriorContract: makeFact('unknown')
 }, 'amber', 'prior unknown');
@@ -173,6 +187,9 @@ runRuleCase('R10', {
   supplierRelationToClient: makeFact('blood-or-marital')
 }, 'amber', 'blood-or-marital');
 runRuleCase('R10', {
+  supplierRelationToClient: makeFact('affiliate')
+}, 'amber', 'affiliate');
+runRuleCase('R10', {
   boughtFromClientOrAgent: makeFact(true)
 }, 'red', 'boughtFromClientOrAgent true');
 
@@ -191,6 +208,26 @@ runRuleCase('R4', {
 runRuleCase('R4', {
   saleContractSeparate: makeFact(false)
 }, 'red', 'saleContractSeparate false');
+runRuleCase('R4', {
+  promiseType: makeFact('none')
+}, 'green', 'no promise, separate sale');
+runRuleCase('R4', {
+  promiseType: makeFact('none'),
+  saleContractSeparate: makeFact(false)
+}, 'red', 'no promise, sale not separate');
+runRuleCase('R5', {
+  promiseType: makeFact('none'),
+  promiseEssentialTerms: makeFact(null, 'missing')
+}, 'green', 'no promise, no terms to check');
+runRuleCase('R6', {
+  promiseType: makeFact('none'),
+  promiseBinding: makeFact(null, 'missing'),
+  breachCompensationBasis: makeFact('none')
+}, 'green', 'no promise, no breach clause');
+runRuleCase('R6', {
+  promiseType: makeFact('none'),
+  breachCompensationBasis: makeFact('percentage')
+}, 'red', 'no promise but percentage clause present');
 
 // R5
 runRuleCase('R5', {
@@ -340,14 +377,14 @@ runGeneralCase('input is not mutated (deep-frozen matches unfrozen)', function (
   return 'no throw, equal output';
 }, 'no throw, equal output');
 
-runGeneralCase('facts {} gives itemsToResolve 10 and 3 planned', function () {
+runGeneralCase('facts {} gives itemsToResolve 10 and 6 planned', function () {
   const res = engine.evaluate({}, rulepack);
   assert.strictEqual(res.summary.itemsToResolve, 10);
-  assert.strictEqual(res.summary.planned, 3);
+  assert.strictEqual(res.summary.planned, 6);
   return 'itemsToResolve=' + res.summary.itemsToResolve + ',planned=' + res.summary.planned;
-}, 'itemsToResolve=10,planned=3');
+}, 'itemsToResolve=10,planned=6');
 
-runGeneralCase('summary counts always sum to 13', function () {
+runGeneralCase('summary counts always sum to 16', function () {
   const inputs = [
     samples.clean,
     samples.r1Issue,
@@ -358,11 +395,11 @@ runGeneralCase('summary counts always sum to 13', function () {
   const sums = inputs.map(function (inp) {
     const s = engine.evaluate(clone(inp), rulepack).summary;
     const total = s.green + s.red + s.amber + s.grey + s.planned;
-    assert.strictEqual(total, 13);
+    assert.strictEqual(total, 16);
     return total;
   });
   return sums.join(',');
-}, '13,13,13,13,13');
+}, '16,16,16,16,16');
 
 // Printed tables
 printResultTable('sample "mixed"', engine.evaluate(clone(samples.mixed), rulepack));

@@ -7,7 +7,7 @@
 3. Set the production branch to `main`.
 4. Set the build command to `npm run build`.
 5. Set the build output directory to `dist`.
-6. Save and deploy. The build copies only `index.html`, `demo.html`, `review.html`, `commodity.html`, `engine/`, `reader/`, and `vendor/` into `dist/`. It does not publish `docs/`, `tests/`, or `relay/` as site files. Cloudflare Pages Functions are discovered from the repository's top-level `functions/` directory; `functions/extract.js` handles `POST /extract`.
+6. Save and deploy. The build copies only `index.html`, `review.html`, `commodity.html`, `404.html`, `_headers`, `_redirects`, `engine/`, `reader/`, and `vendor/` into `dist/`. `_headers` sets the content security policy. It does not publish `docs/`, `tests/`, or `relay/` as site files. Cloudflare Pages Functions are discovered from the repository's top-level `functions/` directory; `functions/extract.js` handles `POST /extract`.
 
 ## Configure environment variables
 
@@ -20,7 +20,7 @@ In the Pages project's **Settings** > **Variables and Secrets**, add these names
 - `ALLOWED_ORIGINS`
 - `UPSTREAM_TIMEOUT_MS`
 
-`GROQ_API_KEY` is a secret. The function supports the optional `ALLOWED_ORIGINS` origin allowlist. When set, it accepts requests only when the request's `Origin` matches an entry. Do not commit credentials or `.dev.vars` to the repository.
+`GROQ_API_KEY` is a secret. The function supports the optional `ALLOWED_ORIGINS` origin allowlist. When set, it accepts requests only when the request's `Origin` matches an entry. When not set, a request that names an `Origin` must come from the same site. Do not commit credentials or `.dev.vars` to the repository.
 
 After changing variables, redeploy the project so the new deployment receives them.
 
@@ -32,7 +32,7 @@ Replace `<project>` with the Pages project hostname. This synthetic payload chec
 curl -i -X POST 'https://<project>.pages.dev/extract' \
   -H 'Content-Type: application/json' \
   -H 'Origin: https://<project>.pages.dev' \
-  --data '{"filename":"synthetic.txt","text":"The bank purchased the goods from the supplier and took possession before selling them to the customer."}'
+  --data '{"text":"The bank purchased the goods from the supplier and took possession before selling them to the customer."}'
 ```
 
 With `ALLOWED_ORIGINS` configured, use the deployed site's exact origin in the `Origin` header and include it in the allowlist. A successful request returns HTTP 200 and JSON containing `mode` and `facts`. The text is processed by the configured AI service when live mode is enabled, so test only with synthetic or appropriately redacted documents.

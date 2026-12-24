@@ -48,22 +48,22 @@ const EXPECTED = {
   clean: {
     R1: 'green', R2: 'green', R3: 'green', R10: 'green', R4: 'green',
     R5: 'green', R6: 'green', R7: 'green', R8: 'green', R9: 'green',
-    R11: 'planned', R12: 'planned', R13: 'planned'
+    R11: 'planned', R12: 'planned', R13: 'planned', R14: 'planned', R15: 'planned', R16: 'planned'
   },
   r1Issue: {
     R1: 'red', R2: 'green', R3: 'green', R10: 'green', R4: 'green',
     R5: 'green', R6: 'green', R7: 'green', R8: 'green', R9: 'green',
-    R11: 'planned', R12: 'planned', R13: 'planned'
+    R11: 'planned', R12: 'planned', R13: 'planned', R14: 'planned', R15: 'planned', R16: 'planned'
   },
   mixed: {
     R1: 'green', R2: 'red', R3: 'green', R10: 'green', R4: 'green',
     R5: 'green', R6: 'green', R7: 'amber', R8: 'amber', R9: 'green',
-    R11: 'planned', R12: 'planned', R13: 'planned'
+    R11: 'planned', R12: 'planned', R13: 'planned', R14: 'planned', R15: 'planned', R16: 'planned'
   },
   sparse: {
     R1: 'grey', R2: 'grey', R3: 'grey', R10: 'grey', R4: 'grey',
     R5: 'grey', R6: 'grey', R7: 'grey', R8: 'grey', R9: 'grey',
-    R11: 'planned', R12: 'planned', R13: 'planned'
+    R11: 'planned', R12: 'planned', R13: 'planned', R14: 'planned', R15: 'planned', R16: 'planned'
   }
 };
 
@@ -133,12 +133,37 @@ test('charity undertaking without destination is amber; added-to-debt and bank-i
   assert.strictEqual(engine.evaluate(f3, rulepack).rules.find((r) => r.id === 'R8').flag, 'red');
 });
 
-test('index mentioned at promise only with indexLinkedAtSale false is amber on R2', function () {
+test('index mentioned at promise only with indexLinkedAtSale false is green on R2 with a note', function () {
   const f = clone(samples.clean);
   f.indexLinkedAtSale = fact(false);
   f.indexMentionedAtPromiseOnly = fact(true);
   const r2 = engine.evaluate(f, rulepack).rules.find((r) => r.id === 'R2');
-  assert.strictEqual(r2.flag, 'amber');
+  assert.strictEqual(r2.flag, 'green');
+  assert.match(r2.reason, /promise stage only, which SS8 4\/6 allows/);
+});
+
+test('every implemented rule cites a known source and rests on T1 or T2', function () {
+  const known = rulepack.sources.map((s) => s.id);
+  for (const rule of rulepack.rules) {
+    assert.ok(['T1', 'T2'].includes(rule.tier), rule.id + ' tier');
+    assert.ok(Array.isArray(rule.uae), rule.id + ' must list its UAE basis');
+    if (rule.tier === 'T1') assert.ok(rule.uae.length > 0, rule.id + ' is T1 but cites no UAE text');
+    for (const u of rule.uae) {
+      assert.ok(known.includes(u.source), rule.id + ' cites unknown source ' + u.source);
+      assert.ok(u.ref && u.point, rule.id + ' source entry needs a reference and a point');
+    }
+  }
+  for (const s of rulepack.sources) assert.ok(/^https:\/\//.test(s.url) && s.checked && s.status, s.id);
+});
+
+test('no user-facing engine text claims a ruling or names a scholar', function () {
+  const text = JSON.stringify([
+    engine.evaluate(samples.clean, rulepack), engine.evaluate(samples.mixed, rulepack),
+    engine.evaluate(samples.r1Issue, rulepack), engine.evaluate({}, rulepack)
+  ]).toLowerCase();
+  for (const word of ['scholar', 'compliant', 'halal', 'haram', 'approved']) {
+    assert.ok(!text.includes(word), 'found "' + word + '"');
+  }
 });
 
 test('zero or negative amounts are amber on R2', function () {
@@ -173,7 +198,8 @@ test('red downgrades to amber when tier is T3 (modified rulepack)', function () 
 
 test('R5 is never red', function () {
   const r5Rule = rulepack.rules.find((r) => r.id === 'R5');
-  assert.strictEqual(r5Rule.tier, 'T3');
+  assert.strictEqual(r5Rule.tier, 'T1');
+  assert.deepStrictEqual(r5Rule.red, []);
   const variants = [
     clone(samples.clean),
     Object.assign(clone(samples.clean), { promiseEssentialTerms: fact('', 'missing') }),

@@ -1,55 +1,50 @@
-# ShariahOS prototype: spec for 24 Dec 2026
+# ShariahOS prototype: spec, version 2
 
 ## 1. Purpose
-Prove one thing to the backer: a Shariah scholar can upload a Murabaha deal document, see the facts the system found with their evidence, get red and green flags against a documented rule set, and sign a verdict with a full record.
-
-Success on the day: the backer runs the sample pack alone, then uploads a document and understands every flag without help.
+Help a bank's Shariah officer check a Murabaha deal before it reaches the Internal Shari'ah Supervision Committee (ISSC). The officer sees the facts with their evidence, sees flags against documented rules, and routes each open finding with a full record.
 
 ## 2. Users
-- **Scholar (main user).** Uploads the deal document, reviews facts and flags, signs the verdict.
-- **Backer.** Acts as the scholar for the demo. Must need no training.
-- **Presenter.** Guides, answers questions, owns the pitch.
+- **Shariah officer (main user).** Internal Shari'ah control, second line of defence. Checks and routes. Cannot rule.
+- **ISSC.** Receives referral notes. The only body that rules.
+- **Business.** Receives return notes. Corrects the deal or supplies evidence.
 
-## 3. The flow (5 screens)
-1. **Upload.** Drop a PDF, Word or Excel file, or press "Use sample pack". Notice: "Use synthetic documents only."
-2. **Facts found.** A table: fact, value, quote, location, confidence. Each row has Confirm and Edit. Missing facts show "Missing evidence". Every edit is logged.
-3. **Findings.** One card per rule: flag (symbol and text), plain-language reason, the SS8 clause and source tier, the evidence quote. Filter: red, amber, missing, green.
-4. **Verdict.** The system proposes ("N red flags", "no red flags"). The scholar confirms or overrides each flag with a written reason, then signs. The scholar's decision is the verdict, not the tool's.
-5. **Record.** Export as JSON and a printable page: document name, facts with quotes, flags, decisions, reasons, scholar name, time, rule pack version.
+## 3. The flow (5 steps)
+1. **Upload.** PDF, Word, Excel or text, a sample deal, or manual entry. Optional bank unit and ISSC reference.
+2. **Facts.** Value, quote, location, state. Confirm or correct, one by one or by group. Every edit is logged. A typed value can carry its own source. A value set back to the original gets its quote back.
+3. **Findings.** One card per rule: flag, reason, source references, evidence, and what each source says.
+4. **Actions.** For each open finding: return to business, refer to ISSC, or close with evidence. Close is for amber only and needs a written reason. The officer says if the deal is already signed. If it is, red goes to the ISSC only. Hand checks cover what the app cannot see.
+5. **Record.** Outcome, what was not done, findings, actions, hand checks, facts, audit log, sources. A signed record keeps the findings and sources it was signed with. Print, JSON, and copyable notes for business and the ISSC.
 
 ## 4. How the AI part works
-- Text is extracted from the file in the browser (PDF, Word, Excel libraries bundled locally).
-- The text goes to a small server relay that holds the model API key. The key never ships in the page.
-- The model returns fact records only, in the schema in `rulepack-v1.json`.
-- The page checks every quote against the extracted text. A quote that is not found is rejected and the fact becomes "Missing evidence".
-- Rules run as plain code over confirmed facts. The same facts always give the same flags.
-- If the relay fails, the sample pack and manual entry still work. A banner says "Reader unavailable".
-- Scanned PDFs (images) need OCR. Not in scope. Say "Scanned file: text not readable" and fall back to manual entry.
+- Text is extracted in the browser and sent to a server relay that holds the model key.
+- The model returns fact records only, in the schema built from `rulepack-v2.json`.
+- Every quote is checked against the document. A quote that is not found is dropped and the fact becomes `Missing evidence`.
+- Every value is checked against its own quote: numbers, dates, currency and names. A mismatch becomes `Ambiguous` with the reason shown.
+- The file name is not sent. Only this site can call the relay, unless `ALLOWED_ORIGINS` says otherwise.
+- Rules are plain code. The same facts always give the same flags.
+- If Groq rejects the model output (`json_validate_failed`), the relay keeps the fact records it can still read, if at least half are readable. The page says so. Otherwise it shows the retry message.
 
 ## 5. Sources and honesty
-- Tier ladder is in `rulepack-v1.json`. Red needs T1 or T2. R5 is T3 and never red. R9's article mapping is unverified.
-- T1 (official CBUAE text) is not obtained. Every screen that shows a rule shows its tier.
-- The SS8 copy is Pakistan-annotated. Do not use its "Amendment" notes. Verify the current AAOIFI edition.
+- Sources, dates and the rule by rule check are in `SOURCES.md`.
+- Red needs a T1 or T2 source and confirmed facts. R5 is never red.
 - Do not embed SS8 text. Clause numbers and our own paraphrase only.
-- Banner on every screen: "Draft readiness check. Not a Shariah ruling."
-- Footer: "AI-assisted fact extraction. Rules are fixed and documented. A scholar signs every verdict."
+- Banner on every screen and every printed page: "Draft readiness check. Not a Shariah ruling."
+- Never write that a deal passes, or use the words listed in `tests/review-flow.test.js`.
 
-## 6. Scope
-**In for 24 Dec:** R1 to R10 (R10 is new), fact schema, upload for PDF and Word and Excel, sample pack (4 synthetic deals), scholar sign-off, record export, landing page, commodity murabaha guided view.
+## 6. Failure rules
+- A slow upload never replaces newer work or a signed record.
+- Two open tabs show the same review. A stale tab cannot overwrite a newer one.
+- Damaged browser storage starts a clean review and says so.
+- Wrong input is refused with a reason, and the page shows what is still saved.
+- Each of these has a test in `tests/browser/test_failures.py` or `tests/engine-guards.test.js`.
 
-**Listed, not checked:** R11, R12, R13. Show on the Coverage section as "Planned".
+## 7. Scope
+**In:** R1 to R10, six planned rules shown as not checked by the app, upload, samples, officer actions, record.
 
-**Out:** scanned documents, other contracts (Ijara, Istisna'a and so on), user accounts, storing documents on a server, the governance workspace, IslamicFlow.
+**Out:** scanned documents, other contracts, user accounts, storing documents on a server, legal e-signature.
 
-## 7. Test plan
-- Sample pack has 4 synthetic deals: clean (all green), R1 issue, mixed red and amber, sparse (many missing).
-- Document variants: the same deal as PDF, Word and Excel. All three must give the same facts.
-- Tricky wording tests: a security deposit must not flag as a fee (R7). A charity undertaking must not flag as added debt (R8). Index mentioned only at promise stage must be amber (R2).
-- Hallucination test: a document with no fee clause must not produce a fee fact. A rejected quote must show "Missing evidence".
-- Real browser checks at 390, 820 and 1366 px in light and dark. Backer-alone run-through, timed.
-
-## 8. Open items
-- Official CBUAE text (T1). Not obtained.
-- Scholar review of the rule pack. None before 24 Dec. The review itself is the 24 Dec demo.
-- Server relay host and model API key. Owner to confirm.
-- Whether the UAE Higher Shari'ah Authority adopts SS8 unchanged. Reported by a secondary source only.
+## 8. Next
+1. Scholar and UAE lawyer review of the rules (questions in `SOURCES.md`).
+2. R11 agency and R14 instalments. Both need new facts, so the reader must be retested.
+3. A private model service before any real bank document is used.
+4. Named accounts and a server-side record, so one officer cannot edit another's file.

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>ShariahOS | Murabaha review workflow</title>
-  <meta name="description" content="ShariahOS scholar review workflow for Murabaha pre-review readiness. Draft readiness check. Not a Shariah ruling.">
+  <meta name="description" content="ShariahOS deal check for bank Shariah officers. Check a Murabaha deal, route findings and keep the record. Draft readiness check. Not a Shariah ruling.">
   <style>
     :root {
       color-scheme: light;
@@ -189,14 +189,14 @@
     }
     .subtitle { margin: 0; color: var(--muted); font-size: 15px; }
 
-    .scholar-box {
+    .officer-box {
       display: flex;
       flex-direction: column;
       gap: 6px;
       min-width: 240px;
       flex: 0 1 320px;
     }
-    .scholar-box label { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .officer-box label { font-size: 13px; font-weight: 600; color: var(--ink); }
     .storage-warning {
       margin: 0 0 16px;
       padding: 10px 14px;
@@ -608,6 +608,7 @@
       }
       .wordmark { display: inline-flex; align-items: center; }
       .btn-small { min-height: 44px; }
+      .sources-panel a, .rule-basis summary, .sources-panel summary { display: inline-flex; align-items: center; min-height: 44px; }
       .sign-blockers a {
         display: inline-flex;
         align-items: center;
@@ -669,19 +670,19 @@
     }
     .verdict-card .rule-meta { justify-content: flex-start; }
 
-    @page { margin: 16mm 12mm 14mm; }
+    .print-notice { display: none; }
+    @page { margin: 14mm 12mm 14mm; }
 
     @media print {
       body {
-        padding-top: 44px;
+        padding-top: 0;
         background: #ffffff;
         color: #000000;
         font-size: 12px;
       }
       .readiness-banner {
         display: block !important;
-        position: fixed;
-        z-index: 1000;
+        position: static;
         top: 0;
         right: 0;
         left: 0;
@@ -703,7 +704,7 @@
       #step-2,
       #step-3,
       #step-4,
-      .scholar-box {
+      .officer-box {
         display: none !important;
       }
       #step-5 { display: block !important; }
@@ -798,7 +799,7 @@
       .eyebrow { display: none; }
       .table-wrap input[type="text"] { font-size: 13px; padding-left: 8px; padding-right: 4px; }
       .top-bar > * { flex: 0 0 auto; }
-      .scholar-box { text-align: center; }
+      .officer-box { text-align: center; }
       .panel { border: 1px solid var(--hairline); border-radius: 28px; }
       .panel h2 { font-size: clamp(34px, 4vw, 50px); text-align: center; }
       .btn-primary, .btn-primary:hover:not(:disabled), .btn-filter[aria-pressed="true"] { background: #c1ee55; border-color: #c1ee55; color: #0b3a1d; }
@@ -816,8 +817,80 @@
       .record-table-wrap th:last-child, .record-table-wrap td:last-child { min-width: 150px; }
       #step-1 div:has(> #btn-manual-start) { align-self: start; }
     }
+    .review-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .review-details label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+    .review-details input { width: 100%; }
+    .rule-basis, .sources-panel { margin-top: 12px; font-size: 14px; }
+    .rule-basis summary, .sources-panel summary { cursor: pointer; font-weight: 600; }
+    .rule-basis ul, .sources-panel ul { margin: 8px 0 0; padding-left: 20px; }
+    .rule-basis li, .sources-panel li { margin-bottom: 6px; overflow-wrap: anywhere; }
+    .rule-meta { flex-wrap: wrap; }
+    #btn-print ~ .btn { margin-left: 0; }
+    @media screen {
+      html { scroll-padding-top: 150px; }
+      .site-header { background: linear-gradient(var(--page) 78%, transparent); padding-bottom: 14px; }
+      .sources-panel { border: 1px solid var(--hairline); border-radius: 16px; padding: 14px 18px; }
+    }
+    @media screen and (max-width: 899px) {
+      .site-header { position: static; }
+      html { scroll-padding-top: 60px; }
+      .nav-inner { flex-direction: column; flex-wrap: nowrap; height: auto; align-items: stretch; border-radius: 24px; padding: 10px 14px; }
+      .nav-inner .nav-links { display: none; }
+      .nav-inner .wordmark { order: 0; }
+      .nav-inner .stepper { order: 1; display: flex; flex-wrap: nowrap; width: 100%; min-width: 0; max-width: 100%; overflow-x: auto; padding: 0; }
+      .nav-inner .stepper li { flex: 0 0 auto; }
+      .nav-inner .stepper button { white-space: nowrap; padding: 10px 14px; }
+    }
+    @media screen and (max-width: 700px) {
+      body:has(#step-1.hidden) .top-bar { flex-direction: column; align-items: stretch; }
+      .officer-box input { width: 100%; }
+      #facts-container table, #facts-container tbody, #facts-container tr, #facts-container td { display: block; width: 100%; }
+      #facts-container table { min-width: 0; }
+      #facts-container thead { display: none; }
+      #facts-container tr { padding: 14px; border-bottom: 1px solid var(--hairline); }
+      #facts-container td { border: 0; padding: 4px 0; }
+      #facts-container td input, #facts-container td select, #facts-container td textarea { width: 100%; max-width: none; }
+      #facts-container .fact-actions { display: flex; flex-direction: row; gap: 8px; }
+    }
+    .fact-group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px 8px 0; background: var(--page); border-bottom: 1px solid var(--hairline); }
+    .fact-group-head .fact-group-title { padding: 4px 16px; border-bottom: 0; background: none; }
+    .fact-group-head .btn { margin-left: 12px; }
+    .fact-note { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; }
+    .source-input { width: 100%; margin-top: 6px; font-size: 13px; }
+    .stage-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; }
+    .stage-box label { margin: 0; }
+    .stage-box select { width: auto; max-width: 100%; }
+    .hand-checks { margin: 20px 0; border: 1px solid var(--hairline); border-radius: var(--radius); padding: 12px 16px; }
+    .hand-checks summary { cursor: pointer; font-weight: 600; }
+    .hand-check { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 4px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--hairline); }
+    .hand-check label { margin: 0; font-weight: 400; }
+    .hand-check .locator-text { display: block; }
+    .rule-basis li strong::after { content: ":"; }
+    #record-content .record-sources td:last-child { overflow-wrap: anywhere; }
+    @media (max-width: 899px) {
+      .hand-check { grid-template-columns: minmax(0, 1fr); }
+      .rule-basis li strong { display: block; }
+      .rule-basis li strong::after { content: none; }
+      .rule-basis a, .hand-check a, .record-sources a, .sign-blockers a { display: inline-block; min-height: 44px; min-width: 44px; padding: 11px 0; }
+    }
+
     @media print {
       #record-content th, #record-content .flag-badge { white-space: nowrap; }
+      .top-bar .subtitle, .top-bar .eyebrow { display: none; }
+      #record-content table { width: 100%; table-layout: auto; font-size: 10px; }
+      #record-content th, #record-content td { padding: 4px 6px; }
+      #record-content .record-table-wrap { border: 0; }
+      .record-findings-section tr:not(.print-notice) th:nth-child(1) { width: 40%; }
+      .record-findings-section tr:not(.print-notice) th:nth-child(2) { width: 17%; }
+      .record-findings-section .flag-badge { padding: 1px 5px; font-size: 9px; }
+      .record-findings-section .tier-chip { display: none; }
+      .record-rule-meta { margin-top: 2px; font-size: 9px; }
+      .record-facts-section tr:not(.print-notice) th:nth-child(1) { width: 24%; }
+      .record-facts-section tr:not(.print-notice) th:nth-child(2) { width: 24%; }
+      .record-facts-section tr:not(.print-notice) th:nth-child(4) { width: 18%; }
+      .record-section { margin-bottom: 14px; }
+      .print-notice { display: table-row; }
+      #record-content .print-notice th { padding: 0 6px 4px; border: 0; background: #ffffff; color: #000000; font-size: 10px; font-weight: 700; letter-spacing: 0; text-transform: none; white-space: normal; }
     }
   </style>
 </head>
@@ -827,7 +900,7 @@
 
   <header class="site-header">
     <nav class="nav-inner" aria-label="Primary navigation">
-      <a class="wordmark" href="review.html">ShariahOS</a>
+      <a class="wordmark" href="index.html">ShariahOS</a>
       <div class="nav-links">
       </div>
     </nav>
@@ -836,17 +909,19 @@
   <main id="main" class="container">
     <div class="top-bar">
       <div class="top-bar-intro">
-        <p class="eyebrow">Murabaha scholar review</p>
-        <h1>Pre-review readiness record</h1>
-        <p class="subtitle">Review extracted deal facts, inspect rule flags with evidence quotes, and sign a scholar record.</p>
+        <p class="eyebrow">Murabaha deal check</p>
+        <h1>Shariah officer deal check</h1>
+        <p class="subtitle">For the bank's Shariah control team. Check a Murabaha deal, then return it to business, refer it to the Internal Shariah Supervision Committee (ISSC), or file it.</p>
       </div>
-      <div class="scholar-box">
-        <label for="scholar-name">Scholar name (required to confirm or sign)</label>
-        <input id="scholar-name" type="text" placeholder="Enter scholar full name" autocomplete="name">
+      <div class="officer-box">
+        <label for="officer-name">Officer name (required to confirm or sign)</label>
+        <input id="officer-name" type="text" placeholder="Enter officer full name" autocomplete="name" maxlength="120">
       </div>
     </div>
 
     <div id="storage-warning" class="storage-warning hidden" role="status">Not saved in this browser</div>
+    <noscript><p class="inline-error">This page needs JavaScript. Turn it on and reload.</p></noscript>
+    <div id="sync-notice" class="storage-warning hidden" role="status"></div>
     <div id="locked-banner" class="locked-banner hidden" role="status"></div>
     <div id="action-error" class="inline-error hidden" role="alert"></div>
 
@@ -854,18 +929,29 @@
       <li><button type="button" data-step="1" aria-current="step">1. <span id="step-1-label">Upload</span></button></li>
       <li><button type="button" data-step="2">2. Facts</button></li>
       <li><button type="button" data-step="3">3. Findings</button></li>
-      <li><button type="button" data-step="4">4. Verdict</button></li>
+      <li><button type="button" data-step="4">4. Actions</button></li>
       <li><button type="button" data-step="5">5. Record</button></li>
     </ol>
 
     <section id="step-1" class="panel" aria-labelledby="step-1-title">
       <h2 id="step-1-title" tabindex="-1">1. Upload deal or load a sample</h2>
-      <p id="reader-disabled-note" class="reader-disabled-note hidden">Document reader: planned, not in this demo. Use a sample deal.</p>
+      <p id="reader-disabled-note" class="reader-disabled-note hidden">Document upload is off on this link. Use a sample deal or enter facts manually.</p>
+
+      <div class="review-details">
+        <div>
+          <label for="officer-unit">Bank and unit (optional)</label>
+          <input id="officer-unit" type="text" autocomplete="organization" placeholder="For example: Shariah Control, Corporate Banking" maxlength="160">
+        </div>
+        <div>
+          <label for="issc-ref">ISSC product or ruling reference (optional)</label>
+          <input id="issc-ref" type="text" autocomplete="off" placeholder="The ISSC decision this deal type runs under" maxlength="160">
+        </div>
+      </div>
 
       <div class="upload-grid" id="start-options">
         <div class="upload-card">
           <h3>Sample pack</h3>
-          <p id="sample-pack-copy">Load one of four synthetic Murabaha deals to walk through facts, flags, and signing.</p>
+          <p id="sample-pack-copy">Load one of four synthetic Murabaha deals to walk through facts, flags, and actions.</p>
           <label for="sample-select">Choose a sample deal</label>
           <select id="sample-select">
             <option value="clean">Clean deal</option>
@@ -880,7 +966,7 @@
 
         <div class="upload-card hidden" id="reader-card">
           <h3>Upload a document</h3>
-          <p id="reader-privacy-notice" class="inline-notice hidden">Text is sent to an AI service. Use synthetic or redacted documents.</p>
+          <p id="reader-privacy-notice" class="inline-notice hidden">Prototype. Do not upload real customer documents. Use synthetic or redacted files.</p>
           <p>The document's text will be sent to an external AI service to find facts.</p>
           <label for="file-upload">Upload a document (.pdf, .docx, .xlsx, .txt)</label>
           <input id="file-upload" type="file" accept=".pdf,.docx,.xlsx,.txt">
@@ -909,7 +995,7 @@
 
     <section id="step-2" class="panel hidden" aria-labelledby="step-2-title">
       <h2 id="step-2-title" tabindex="-1">2. Facts found</h2>
-      <p class="subtitle" style="margin-bottom:16px;">Confirm each fact as scholar or edit its value. Missing facts show "Missing evidence". Every edit and confirmation is recorded in the audit log.</p>
+      <p class="subtitle" style="margin-bottom:16px;">Check each value against its quote. Confirm it, or correct it. The AI can miss facts, so look for every "Missing evidence" item in the document. Every edit and confirmation is logged.</p>
       <p id="extraction-warning" class="inline-notice hidden" role="status"></p>
       <div id="facts-container"></div>
       <div class="step-nav">
@@ -920,34 +1006,52 @@
 
     <section id="step-3" class="panel hidden" aria-labelledby="step-3-title">
       <h2 id="step-3-title" tabindex="-1">3. Findings</h2>
-      <p class="inline-notice">Rule pack v1-draft. Official CBUAE text not yet checked.</p>
-      <p class="subtitle" style="margin-bottom:16px;font-size:13px;">Source tier: T1 official text, T2 AAOIFI standard, T3 secondary summary, T4 builder inference.</p>
+      <p class="inline-notice" id="findings-basis"></p>
+      <p class="subtitle" style="margin-bottom:16px;font-size:13px;">T1 is official UAE text. T2 is the AAOIFI standard, which UAE Islamic institutions must follow as a minimum.</p>
       <div class="summary-strip" id="findings-summary"></div>
       <div class="filter-bar" role="group" aria-label="Filter rules by flag">
         <button type="button" class="btn btn-small btn-filter" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" class="btn btn-small btn-filter" data-filter="red" aria-pressed="false">Red</button>
-        <button type="button" class="btn btn-small btn-filter" data-filter="amber" aria-pressed="false">Amber</button>
+        <button type="button" class="btn btn-small btn-filter" data-filter="red" aria-pressed="false">Issue found</button>
+        <button type="button" class="btn btn-small btn-filter" data-filter="amber" aria-pressed="false">Needs review</button>
         <button type="button" class="btn btn-small btn-filter" data-filter="grey" aria-pressed="false">Missing</button>
-        <button type="button" class="btn btn-small btn-filter" data-filter="green" aria-pressed="false">Green</button>
+        <button type="button" class="btn btn-small btn-filter" data-filter="green" aria-pressed="false">Met</button>
       </div>
       <div class="findings-list" id="findings-list"></div>
+      <details class="sources-panel">
+        <summary>Sources behind these rules</summary>
+        <div id="sources-list"></div>
+      </details>
       <div class="step-nav">
         <button type="button" class="btn" data-goto="2">Back: Facts</button>
-        <button type="button" class="btn btn-primary" data-goto="4">Next: Verdict</button>
+        <button type="button" class="btn btn-primary" data-goto="4">Next: Actions</button>
       </div>
     </section>
 
     <section id="step-4" class="panel hidden" aria-labelledby="step-4-title">
-      <h2 id="step-4-title" tabindex="-1">4. Scholar verdict</h2>
+      <h2 id="step-4-title" tabindex="-1">4. Officer actions</h2>
       <p class="inline-notice" id="proposed-summary"></p>
       <p class="subtitle" id="verdict-fact-confirmations"></p>
-      <p class="subtitle" style="margin-bottom:16px;">The scholar's decision is the verdict. Record a decision for every red, amber, or missing evidence rule before signing.</p>
+      <p class="subtitle" style="margin-bottom:16px;">Pick an action for every open finding. You route, the ISSC rules. An issue or missing evidence cannot be closed here: correct the fact if it is wrong, return it, or refer it.</p>
+      <div class="stage-box">
+        <label for="deal-stage">Is the sale contract with the client already signed?</label>
+        <select id="deal-stage">
+          <option value="">Choose</option>
+          <option value="draft">No, still a draft</option>
+          <option value="signed">Yes, already signed</option>
+        </select>
+      </div>
+      <p id="stage-note" class="inline-notice hidden">The deal is signed, so every issue found goes to the ISSC. It must review and settle the fix (CBUAE Shari'ah Governance Standard, Article 8.3).</p>
       <div id="verdict-list"></div>
+      <details class="hand-checks" id="hand-checks">
+        <summary>Hand checks: <span id="hand-check-count"></span></summary>
+        <p class="subtitle" style="font-size:13px;">The app cannot check these points. Look in the documents and record what you see. They do not block signing, but the record shows what was left open.</p>
+        <div id="hand-check-list"></div>
+      </details>
       <div class="sign-area">
-        <label for="sign-scholar-name">Scholar name</label>
-        <input id="sign-scholar-name" type="text" placeholder="Enter scholar full name" autocomplete="name">
+        <label for="sign-officer-name">Officer name</label>
+        <input id="sign-officer-name" type="text" placeholder="Enter officer full name" autocomplete="name" maxlength="120">
         <ul id="sign-blockers" class="sign-blockers" aria-live="polite"></ul>
-        <button type="button" class="btn btn-primary" id="btn-sign" disabled>Sign record</button>
+        <button type="button" class="btn btn-primary" id="btn-sign" disabled>Sign and lock record</button>
         <span id="sign-hint" class="subtitle" style="font-size:13px;"></span>
       </div>
       <div class="step-nav">
@@ -962,10 +1066,13 @@
         <button type="button" class="btn btn-primary" id="btn-download-json">Download JSON</button>
         <button type="button" class="btn" id="btn-start-new-review">Start new review</button>
         <button type="button" class="btn" id="btn-print">Print</button>
+        <button type="button" class="btn hidden" id="btn-note-return">Copy note for business</button>
+        <button type="button" class="btn hidden" id="btn-note-refer">Copy note for ISSC</button>
+        <span id="note-status" class="subtitle" role="status"></span>
       </div>
       <div id="record-content"></div>
       <div class="step-nav">
-        <button type="button" class="btn" data-goto="4">Back: Verdict</button>
+        <button type="button" class="btn" data-goto="4">Back: Actions</button>
         <span></span>
       </div>
     </section>
@@ -973,14 +1080,14 @@
 
   <footer class="site-footer">
     <div class="container">
-      Rules are fixed and documented. A scholar signs every verdict.
+      Rules are fixed and documented. The officer checks and routes. Only the ISSC rules.
     </div>
   </footer>
 
   <dialog id="new-review-dialog" aria-labelledby="new-review-title">
     <div class="new-review-modal">
       <h2 id="new-review-title">Start a new review?</h2>
-      <p>This clears the current review, including the scholar name and selected sample. Download the record first if you need to keep it.</p>
+      <p>This clears the current review, including the officer name and selected sample. Download the record first if you need to keep it.</p>
       <div class="action-row">
         <button type="button" class="btn" id="cancel-new-review">Cancel</button>
         <button type="button" class="btn btn-primary" id="confirm-new-review">Clear and start new</button>
@@ -1000,7 +1107,7 @@
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'shariahos-review-v1';
+      var STORAGE_KEY = 'shariahos-officer-review-v2';
       var SAMPLE_NAMES = {
         clean: 'Clean deal',
         r1Issue: 'Sale before possession',
@@ -1008,21 +1115,21 @@
         sparse: 'Sparse document'
       };
       var TIER_TOOLTIPS = {
-        T1: 'T1: Official text (not yet obtained)',
-        T2: 'T2: AAOIFI standard (SS8)',
+        T1: 'T1: Official UAE law, CBUAE regulation or HSA resolution',
+        T2: 'T2: AAOIFI standard (SS8), the UAE minimum',
         T3: 'T3: Secondary summary',
         T4: 'T4: Builder inference'
       };
       var TIER_SHORT = {
-        T1: 'T1 Official text',
+        T1: 'T1 Official UAE text',
         T2: 'T2 AAOIFI standard',
         T3: 'T3 Secondary summary',
         T4: 'T4 Builder inference'
       };
       var DECISION_LABELS = {
-        confirm: 'Flag confirmed',
-        override: 'Overridden',
-        discuss: 'Needs discussion'
+        'return': 'Returned to business',
+        refer: 'Referred to ISSC',
+        close: 'Closed with evidence'
       };
       var ACTION_LABELS = {
         review_start: 'Review started',
@@ -1031,29 +1138,59 @@
         upload: 'Document uploaded',
         fact_edit: 'Fact edited',
         fact_confirm: 'Fact confirmed',
-        decision: 'Decision recorded',
-        decision_reason: 'Reason recorded',
+        decision: 'Action recorded',
+        decision_reason: 'Note recorded',
+        fact_source: 'Source recorded',
+        deal_stage: 'Deal stage set',
+        hand_check: 'Hand check recorded',
         sign: 'Record signed'
       };
+      var STAGE_LABELS = { draft: 'Draft, sale contract not signed', signed: 'Sale contract already signed' };
+      var CHECK_LABELS = {
+        ok: 'No issue seen',
+        'return': 'Problem: return to business',
+        refer: 'Problem: refer to ISSC',
+        na: 'Not relevant to this deal'
+      };
+      var FILTERS = ['all', 'red', 'amber', 'grey', 'green'];
+      var THREE_DECIMAL_CURRENCIES = ['BHD', 'KWD', 'OMR', 'JOD', 'TND', 'IQD', 'LYD'];
+      var MANUAL_LOCATOR = 'Manual entry';
+      var MIN_CLOSE_REASON = 10;
       var NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
       var LONG_VALUE_LIMIT = 30;
       var RELAY_TEXT_LIMIT = 60000;
+      // Table heads repeat on every printed page, so this keeps the notice on each one.
+      function printNoticeRow() {
+        return '<tr class="print-notice"><th colspan="4">Draft readiness check. Not a Shariah ruling.' + (state.signedAt ? '' : ' Unsigned draft.') + '</th></tr>';
+      }
+      var CLOSE_REASON_MESSAGE = 'A written reason is required to close a finding. Name the document or ruling.';
       var AMBIGUOUS_NO_QUOTE_MESSAGE = 'No single quote. Check the document for conflicting statements.';
       var MONEY_FACTS = moneyFactMap();
       var factErrors = {};
-      var loggedOverrideReasons = {};
-      var lastOverrideReason = {};
+      var lastNotes = {};
+      // Counts uploads and resets. A slow answer from an older run is ignored.
+      var uploadRun = 0;
+      // The exact text this tab last read from or wrote to storage. If storage holds something
+      // else, another tab changed the review, and this tab must not overwrite it.
+      var lastRaw = null;
 
       var storageAvailable = true;
       var state = {
         step: 1,
         documentName: 'No deal loaded',
         sampleKey: '',
-        scholarName: '',
+        officerName: '',
+        officerUnit: '',
+        isscRef: '',
         facts: {},
+        readFacts: {},
         decisions: {},
+        checks: {},
+        dealStage: '',
+        readNotes: '',
         auditLog: [],
         signedAt: null,
+        frozen: null,
         filter: 'all'
       };
       var readerReady = !window.READER_ENABLED;
@@ -1128,6 +1265,7 @@
 
       function factConfirmationCounts() {
         var facts = (window.RULEPACK && window.RULEPACK.facts) || [];
+        if (!hasDeal()) return { confirmed: 0, total: 0 };
         var confirmed = 0;
         var total = 0;
         for (var i = 0; i < facts.length; i++) {
@@ -1142,60 +1280,152 @@
         return { confirmed: confirmed, total: total };
       }
 
+      // Keeps only values of the right type, so damaged storage cannot crash the page.
+      function cleanValue(spec, value) {
+        if (value === null || value === undefined || value === '') return null;
+        if (spec.type === 'bool') return typeof value === 'boolean' ? value : null;
+        if (spec.type === 'number') return typeof value === 'number' && isFinite(value) ? value : null;
+        if (typeof value !== 'string') return null;
+        if (spec.type === 'enum') return enumValuesFor(spec.id).indexOf(value) !== -1 ? value : null;
+        return value;
+      }
+
+      function str(value) {
+        return typeof value === 'string' ? value : '';
+      }
+
+      function isObject(value) {
+        return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+      }
+
       function normalizeFacts(input) {
         var base = emptyFacts();
-        if (input && typeof input === 'object') {
-          var keys = Object.keys(input);
-          for (var i = 0; i < keys.length; i++) {
-            var k = keys[i];
-            if (Object.prototype.hasOwnProperty.call(base, k) && input[k] && typeof input[k] === 'object') {
-              base[k] = {
-                value: input[k].value !== undefined ? input[k].value : null,
-                quote: input[k].quote || '',
-                locator: input[k].locator || '',
-                confidence: typeof input[k].confidence === 'number' ? input[k].confidence : 0,
-                state: input[k].state || 'missing',
-                confirmedBy: input[k].confirmedBy || null
-              };
-            }
-          }
-        }
+        if (!isObject(input)) return base;
+        ((window.RULEPACK && window.RULEPACK.facts) || []).forEach(function (spec) {
+          var entry = Object.prototype.hasOwnProperty.call(input, spec.id) ? input[spec.id] : null;
+          if (!isObject(entry)) return;
+          var value = cleanValue(spec, entry.value);
+          var factState = entry.state === 'ambiguous' ? 'ambiguous' : (entry.state === 'found' && value !== null ? 'found' : 'missing');
+          if (factState === 'missing') return;
+          base[spec.id] = {
+            value: value,
+            quote: str(entry.quote),
+            locator: str(entry.locator),
+            confidence: typeof entry.confidence === 'number' ? entry.confidence : 0,
+            state: factState,
+            confirmedBy: str(entry.confirmedBy) || null
+          };
+          if (str(entry.note)) base[spec.id].note = entry.note;
+        });
         return base;
       }
 
+      function cleanFrozen(input) {
+        if (!isObject(input) || !Array.isArray(input.sources) || !isObject(input.clauses) || !isObject(input.evaluation)) return null;
+        var rules = input.evaluation.rules;
+        var ok = isObject(input.evaluation.summary) && Array.isArray(rules) && rules.length > 0 && rules.every(function (rule) {
+          return isObject(rule) && [rule.id, rule.title, rule.flag, rule.label].every(function (v) { return typeof v === 'string'; }) &&
+            [rule.clauses, rule.uaeBasis, rule.usedFacts, rule.officerChecks].every(Array.isArray);
+        });
+        return ok ? { version: str(input.version), sources: input.sources.filter(isObject), clauses: input.clauses, evaluation: input.evaluation } : null;
+      }
+
+      function applyStored(parsed) {
+        state.documentName = str(parsed.documentName) || 'Manual entry';
+        state.sampleKey = str(parsed.sampleKey);
+        state.officerName = str(parsed.officerName);
+        state.officerUnit = str(parsed.officerUnit);
+        state.isscRef = str(parsed.isscRef);
+        state.facts = normalizeFacts(parsed.facts);
+        state.readFacts = normalizeFacts(parsed.readFacts);
+        state.decisions = {};
+        state.checks = {};
+        ((window.RULEPACK && window.RULEPACK.rules) || []).forEach(function (rule) {
+          var dec = isObject(parsed.decisions) ? parsed.decisions[rule.id] : null;
+          if (isObject(dec)) state.decisions[rule.id] = { choice: DECISION_LABELS[dec.choice] ? dec.choice : '', reason: str(dec.reason) };
+          (rule.officerChecks || []).forEach(function (check) {
+            var answer = isObject(parsed.checks) ? parsed.checks[check.id] : '';
+            if (typeof answer === 'string' && CHECK_LABELS[answer]) state.checks[check.id] = answer;
+          });
+        });
+        state.dealStage = STAGE_LABELS[parsed.dealStage] ? parsed.dealStage : '';
+        state.readNotes = str(parsed.readNotes);
+        state.auditLog = (Array.isArray(parsed.auditLog) ? parsed.auditLog : []).filter(isObject).map(function (e) {
+          return { timestamp: str(e.timestamp), actor: str(e.actor) || 'Unspecified', action: str(e.action), detail: str(e.detail) };
+        });
+        state.signedAt = str(parsed.signedAt) && isFinite(new Date(parsed.signedAt).getTime()) ? parsed.signedAt : null;
+        state.frozen = state.signedAt ? cleanFrozen(parsed.frozen) : null;
+      }
+
+      function showSyncNotice(msg) {
+        var el = document.getElementById('sync-notice');
+        el.textContent = msg || '';
+        el.classList.toggle('hidden', !msg);
+      }
+
+      // Another tab changed this review. Take its version. The step on screen stays.
+      function adoptStored(raw, msg) {
+        var parsed;
+        try { parsed = JSON.parse(raw); } catch (err) { return false; }
+        if (!isObject(parsed)) return false;
+        lastRaw = raw;
+        applyStored(parsed);
+        factErrors = {};
+        lastNotes = {};
+        fillInputs();
+        renderAll();
+        showSyncNotice(msg);
+        return true;
+      }
+
+      // Returns false when another tab got there first and its version was taken instead.
       function saveState() {
         try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          var stored = window.localStorage.getItem(STORAGE_KEY);
+          if (stored !== null && stored !== lastRaw &&
+              adoptStored(stored, 'This review was changed in another tab. The latest version is shown. Your last change here was not saved, so check it and do it again.')) {
+            return false;
+          }
+          var next = JSON.stringify(state);
+          window.localStorage.setItem(STORAGE_KEY, next);
+          lastRaw = next;
+          storageAvailable = true;
         } catch (err) {
           storageAvailable = false;
-          updateStorageWarning();
         }
+        updateStorageWarning();
+        return true;
       }
 
       function loadState() {
+        state.facts = emptyFacts();
+        state.readFacts = emptyFacts();
+        var raw = null;
         try {
-          var raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            state.facts = emptyFacts();
-            return;
-          }
-          var parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            state.step = typeof parsed.step === 'number' ? parsed.step : 1;
-            state.documentName = parsed.documentName || 'Manual entry';
-            state.sampleKey = parsed.sampleKey || '';
-            state.scholarName = parsed.scholarName || '';
-            state.facts = normalizeFacts(parsed.facts);
-            state.decisions = parsed.decisions && typeof parsed.decisions === 'object' ? parsed.decisions : {};
-            state.auditLog = Array.isArray(parsed.auditLog) ? parsed.auditLog : [];
-            state.signedAt = parsed.signedAt || null;
-            state.filter = parsed.filter || 'all';
-          }
+          raw = window.localStorage.getItem(STORAGE_KEY);
         } catch (err) {
           storageAvailable = false;
-          state.facts = emptyFacts();
-          updateStorageWarning();
+          return;
         }
+        if (!raw) return;
+        lastRaw = raw;
+        var parsed = null;
+        try { parsed = JSON.parse(raw); } catch (err) { parsed = null; }
+        if (!isObject(parsed)) {
+          try { window.localStorage.setItem(STORAGE_KEY + '-unreadable', raw); } catch (err) {}
+          showSyncNotice('The saved review could not be read. A new one was started.');
+          return;
+        }
+        applyStored(parsed);
+        state.step = [1, 2, 3, 4, 5].indexOf(parsed.step) !== -1 ? parsed.step : 1;
+        state.filter = FILTERS.indexOf(parsed.filter) !== -1 ? parsed.filter : 'all';
+      }
+
+      function fillInputs() {
+        document.getElementById('officer-name').value = state.officerName;
+        document.getElementById('sign-officer-name').value = state.officerName;
+        document.getElementById('officer-unit').value = state.officerUnit;
+        document.getElementById('issc-ref').value = state.isscRef;
       }
 
       function updateStorageWarning() {
@@ -1223,7 +1453,7 @@
       function addAudit(type, detail) {
         state.auditLog.push({
           timestamp: nowISO(),
-          actor: state.scholarName.trim() || 'Unspecified',
+          actor: state.officerName.trim() || 'Unspecified',
           action: type,
           detail: detail
         });
@@ -1234,27 +1464,47 @@
         if (hasWork && !window.confirm('Start over? Unsigned edits and decisions will be cleared.')) return;
         state.sampleKey = sampleKey || '';
         state.documentName = documentName;
-        var extractionWarning = document.getElementById('extraction-warning');
-        if (extractionWarning) { extractionWarning.textContent = ''; extractionWarning.classList.add('hidden'); }
-        state.facts = facts;
-        state.decisions = {};
-        state.signedAt = null;
-        state.filter = 'all';
-        state.auditLog = [];
-        factErrors = {};
-        loggedOverrideReasons = {};
-        lastOverrideReason = {};
-        showActionError('');
+        clearDeal(facts);
         addAudit('review_start', detail);
         setStep(2);
       }
 
+      // Everything that belongs to one deal. Officer name, unit and ISSC reference stay.
+      function clearDeal(facts) {
+        uploadRun += 1;
+        state.facts = facts;
+        state.readFacts = clone(facts);
+        state.decisions = {};
+        state.checks = {};
+        state.dealStage = '';
+        state.readNotes = '';
+        state.signedAt = null;
+        state.frozen = null;
+        state.filter = 'all';
+        state.auditLog = [];
+        factErrors = {};
+        lastNotes = {};
+        showActionError('');
+      }
+
+      // A signed record keeps the findings and sources it was signed with, even if the rules change later.
       function evaluateCurrent() {
+        if (isLocked() && state.frozen) return state.frozen.evaluation;
         return window.ShariahEngine.evaluate(state.facts, window.RULEPACK);
       }
 
+      function pack() {
+        return isLocked() && state.frozen ? state.frozen : window.RULEPACK;
+      }
+
+      function currencyPrefix() {
+        var entry = state.facts && state.facts.currency;
+        var code = entry && typeof entry.value === 'string' ? entry.value.trim().toUpperCase() : '';
+        return /^[A-Z]{3}$/.test(code) ? code + ' ' : '';
+      }
+
       function formatMoney(num) {
-        return Number(num).toLocaleString('en-US', { maximumFractionDigits: 2 });
+        return Number(num).toLocaleString('en-US', { maximumFractionDigits: 3 });
       }
 
       function rulepackFact(factId) {
@@ -1298,17 +1548,25 @@
         if (value === null || value === undefined || value === '') return '';
         var num = Number(value);
         if (!isFinite(num)) return String(value);
-        return num.toLocaleString('en-US', { maximumFractionDigits: 2 });
+        return num.toLocaleString('en-US', { maximumFractionDigits: 3 });
       }
 
       function parseNumberInput(raw, money) {
-        var text = String(raw === null || raw === undefined ? '' : raw).trim();
-        if (text === '') return { value: null, invalid: false };
-        if (money) text = text.replace(/,/g, '').replace(/\s+/g, '');
-        if (!/^-?\d+(?:\.\d+)?$/.test(text)) return { value: null, invalid: true };
-        var num = Number(text);
-        if (!isFinite(num)) return { value: null, invalid: true };
-        return { value: num, invalid: false };
+        var text = window.ShariahEngine.asciiDigits(raw === null || raw === undefined ? '' : raw).replace(/\s+/g, ' ').trim();
+        if (!money) text = text.replace(/ ?%$/, '');
+        if (text === '') return { value: null, problem: '' };
+        var plain = /^-?\d+(\.\d+)?$/.test(text);
+        var grouped = /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(text) || /^-?\d{1,2}(,\d{2})+,\d{3}(\.\d+)?$/.test(text) || /^-?\d{1,3}( \d{3})+(\.\d+)?$/.test(text);
+        if (!plain && !(money && grouped)) return { value: null, problem: 'Enter a number, for example ' + (money ? '1,250.00.' : '25.') };
+        var code = currencyPrefix().trim();
+        if (money && /^-?\d{1,3}\.\d{3}$/.test(text) && THREE_DECIMAL_CURRENCIES.indexOf(code) === -1) {
+          return { value: null, problem: 'Use a comma for thousands, for example 1,250.00.' };
+        }
+        var num = Number(text.replace(/[, ]/g, ''));
+        if (num < 0) return { value: null, problem: 'This cannot be negative.' };
+        if (!money && num > 100) return { value: null, problem: 'Enter a percentage from 0 to 100.' };
+        if (!isFinite(num) || num > 1e12) return { value: null, problem: 'This number is too large. Check it.' };
+        return { value: num, problem: '' };
       }
 
       function isValidISODate(text) {
@@ -1372,7 +1630,7 @@
       }
 
       function auditValueText(factId, value) {
-        if (isMoneyFact(factId) && typeof value === 'number') return 'AED ' + formatMoney(value);
+        if (isMoneyFact(factId) && typeof value === 'number') return currencyPrefix() + formatMoney(value);
         return String(value);
       }
 
@@ -1381,7 +1639,7 @@
           var label = DECISION_LABELS[dec.choice] || dec.choice;
           return dec.reason ? label + ': ' + dec.reason : label;
         }
-        return rule.flag === 'planned' ? 'Not checked' : 'No decision recorded';
+        return rule.flag === 'planned' ? 'Not checked' : (needsDecision(rule) ? 'No action recorded' : 'None needed');
       }
 
       function humanizeReason(reason) {
@@ -1393,29 +1651,100 @@
           var re = new RegExp('\\b' + id + '\\b', 'g');
           text = text.replace(re, fl[id].label);
         }
-        text = text.replace(/\((\d{4,}(?:\.\d+)?)\)/g, function (_m, digits) {
-          return '(AED ' + formatMoney(digits) + ')';
+        text = text.replace(/\((\d+(?:\.\d+)?)\)/g, function (_m, digits) {
+          return '(' + currencyPrefix() + formatMoney(digits) + ')';
         });
         return text;
       }
 
-      function formatClauses(clauses) {
-        if (!Array.isArray(clauses) || clauses.length === 0) {
-          return 'None listed';
+      function sourceById(id) {
+        var list = pack().sources || [];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === id) return list[i];
         }
-        return clauses.map(function (c) {
-          return 'AAOIFI SS8 ' + c;
-        }).join(', ');
+        return null;
+      }
+
+      function linkHtml(url, text) {
+        return /^https:\/\//.test(String(url || ''))
+          ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(text) + '</a>'
+          : escapeHtml(text);
+      }
+
+      // One line per article or clause: what it says in our words, and a link to the text itself.
+      function basisLines(rule) {
+        var lines = [];
+        (rule.uaeBasis || []).forEach(function (item) {
+          var src = sourceById(item.source);
+          lines.push({
+            ref: (src ? src.short : item.source) + ', ' + item.ref,
+            point: item.point,
+            url: item.url || (src && src.url),
+            status: item.source === 'REG1' && src ? src.status : ''
+          });
+        });
+        var ss8 = sourceById('SS8');
+        (rule.clauses || []).forEach(function (clause) {
+          lines.push({ ref: 'AAOIFI SS8, ' + clause, point: (pack().clauses || {})[clause] || '', url: ss8 && ss8.url, status: '' });
+        });
+        return lines;
+      }
+
+      function formatBasis(rule) {
+        var order = [];
+        var refs = {};
+        (rule.uaeBasis || []).forEach(function (item) {
+          if (!refs[item.source]) {
+            refs[item.source] = [];
+            order.push(item.source);
+          }
+          refs[item.source].push(refs[item.source].length ? item.ref.replace(/^Art /, '') : item.ref);
+        });
+        var parts = order.map(function (id) {
+          var src = sourceById(id);
+          return (src ? src.short : id) + ' ' + refs[id].join(', ') + (id === 'REG1' && src ? ' (' + src.status.charAt(0).toLowerCase() + src.status.slice(1) + ')' : '');
+        });
+        if (Array.isArray(rule.clauses) && rule.clauses.length > 0) parts.push('AAOIFI SS8 ' + rule.clauses.join(', '));
+        return parts.length ? parts.join('; ') : 'None listed';
+      }
+
+      function basisHtml(rule) {
+        var lines = basisLines(rule);
+        if (!lines.some(function (line) { return line.point; })) return '';
+        return '<details class="rule-basis"><summary>What the sources say</summary><ul>' + lines.map(function (line) {
+          return '<li><strong>' + linkHtml(line.url, line.ref) + '</strong> ' +
+            (line.point ? escapeHtml(line.point) + '.' : '') +
+            (line.status ? ' <span class="locator-text">' + escapeHtml(line.status) + '</span>' : '') + '</li>';
+        }).join('') + '</ul></details>';
+      }
+
+      function formatSourceDate(iso) {
+        var parts = String(iso || '').split('-');
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return parts.length === 3 ? Number(parts[2]) + ' ' + months[Number(parts[1]) - 1] + ' ' + parts[0] : '';
+      }
+
+      function basisSummaryText() {
+        var reg = sourceById('REG1');
+        return 'Rule pack ' + pack().version + '. Checked on ' + formatSourceDate(reg && reg.checked) + ' against Decree-Law 50/2022, the Civil Code (Decree-Law 25/2025), CBUAE Regulation 1/2026 (Arabic text, takes effect 14 Sep 2027), HSA resolutions and AAOIFI SS8. No scholar or UAE lawyer has reviewed the rules yet.';
+      }
+
+      function renderSources() {
+        document.getElementById('findings-basis').textContent = basisSummaryText();
+        document.getElementById('sources-list').innerHTML = '<ul>' + (pack().sources || []).map(function (src) {
+          return '<li><strong>' + escapeHtml(src.tier + ' ' + src.short) + '</strong>: ' + escapeHtml(src.title) + '. ' +
+            escapeHtml(src.status) + '. ' + escapeHtml(src.note) + ' ' + linkHtml(src.url, 'Open source') + '</li>';
+        }).join('') + '</ul>';
       }
 
       function isLocked() {
         return Boolean(state.signedAt);
       }
 
-      function requireScholarName() {
-        if (!state.scholarName.trim()) {
-          showActionError('Enter the scholar name at the top of the page before confirming or signing.');
-          document.getElementById('scholar-name').focus();
+      function requireOfficerName() {
+        if (!state.officerName.trim()) {
+          showActionError('Enter the officer name at the top of the page before confirming or signing.');
+          document.getElementById('officer-name').focus();
           return false;
         }
         showActionError('');
@@ -1434,7 +1763,7 @@
           return displayEnum(val);
         }
         if (meta && meta.isMoney && typeof val === 'number') {
-          return 'AED ' + formatMoney(val);
+          return currencyPrefix() + formatMoney(val);
         }
         return String(val);
       }
@@ -1476,7 +1805,11 @@
           }
           var btn = document.querySelector('#stepper button[data-step="' + i + '"]');
           if (btn) {
-            if (i === num) btn.setAttribute('aria-current', 'step');
+            if (i === num) {
+              btn.setAttribute('aria-current', 'step');
+              var strip = document.getElementById('stepper');
+              strip.scrollLeft = Math.max(0, btn.offsetLeft - strip.offsetLeft - 40);
+            }
             else btn.removeAttribute('aria-current');
           }
         }
@@ -1487,9 +1820,11 @@
 
       function renderLockedBanner() {
         var el = document.getElementById('locked-banner');
-        var nameInput = document.getElementById('scholar-name');
+        var nameInput = document.getElementById('officer-name');
+        document.getElementById('officer-unit').disabled = isLocked();
+        document.getElementById('issc-ref').disabled = isLocked();
         if (isLocked()) {
-          el.textContent = 'Record signed and locked by ' + state.scholarName + ' on ' + formatLocalTimestamp(state.signedAt) + '.';
+          el.textContent = 'Record signed and locked by ' + state.officerName + ' on ' + formatLocalTimestamp(state.signedAt) + '.';
           el.classList.remove('hidden');
           nameInput.disabled = true;
           document.getElementById('btn-load-sample').disabled = true;
@@ -1502,6 +1837,11 @@
           document.getElementById('btn-manual-start').disabled = false;
           document.getElementById('sample-select').disabled = false;
         }
+        var notes = document.getElementById('extraction-warning');
+        notes.textContent = state.readNotes;
+        notes.classList.toggle('hidden', !state.readNotes);
+        var upload = document.getElementById('file-upload');
+        if (upload && isLocked()) upload.disabled = true;
       }
 
       function buildControl(factId, meta, entry) {
@@ -1540,10 +1880,9 @@
         if (meta.type === 'number' && isMoneyFact(factId)) {
           return '<input id="' + inputId + '" type="text" inputmode="decimal" value="' + escapeHtml(moneyInputText(val)) + '" data-fact-id="' + factId + '" data-type="number" data-money="1" aria-label="' + escapeHtml(meta.label) + '"' + disabledAttr + '>';
         }
-        var inputType = meta.type === 'number' ? 'number' : 'text';
-        var stepAttr = meta.type === 'number' ? ' step="any"' : '';
+        var modeAttr = meta.type === 'number' ? ' inputmode="decimal"' : '';
         var valAttr = (val === null || val === undefined) ? '' : escapeHtml(val);
-        return '<input id="' + inputId + '" type="' + inputType + '"' + stepAttr + ' value="' + valAttr + '" data-fact-id="' + factId + '" data-type="' + meta.type + '" aria-label="' + escapeHtml(meta.label) + '"' + disabledAttr + '>';
+        return '<input id="' + inputId + '" type="text"' + modeAttr + ' value="' + valAttr + '" data-fact-id="' + factId + '" data-type="' + meta.type + '" aria-label="' + escapeHtml(meta.label) + '"' + disabledAttr + '>';
       }
 
       function autoSizeTextarea(el) {
@@ -1553,98 +1892,172 @@
         if (next > 0) el.style.height = (next + 2) + 'px';
       }
 
-      function renderFacts() {
-        var container = document.getElementById('facts-container');
-        var fl = window.FACTLABELS || {};
-        var rpFacts = (window.RULEPACK && window.RULEPACK.facts) || [];
-        var groups = {};
-        var groupOrder = [];
-
-        for (var i = 0; i < rpFacts.length; i++) {
-          var fid = rpFacts[i].id;
-          var meta = fl[fid] || { label: fid, help: '', type: 'string', group: 'Other' };
-          if (!groups[meta.group]) {
-            groups[meta.group] = [];
-            groupOrder.push(meta.group);
-          }
-          groups[meta.group].push({ id: fid, meta: meta });
-        }
-
-        var html = '';
-        for (var g = 0; g < groupOrder.length; g++) {
-          var gName = groupOrder[g];
-          html += '<div class="fact-group">';
-          html += '<h3 class="fact-group-title">' + escapeHtml(gName) + '</h3>';
-          html += '<div class="table-wrap"><table><thead><tr>' +
-            '<th>Fact</th><th>Value</th><th>Quote &amp; locator</th><th>State</th><th>Actions</th>' +
-            '</tr></thead><tbody>';
-
-          var rows = groups[gName];
-          for (var r = 0; r < rows.length; r++) {
-            var item = rows[r];
-            var entry = state.facts[item.id] || { value: null, quote: '', locator: '', state: 'missing', confirmedBy: null };
-            var isMissingState = entry.state === 'missing' && !entry.confirmedBy;
-            var stateLabel = entry.state === 'found' ? 'Found' : (entry.state === 'ambiguous' ? 'Ambiguous' : 'Missing evidence');
-            var stateClass = entry.state === 'found' ? 'state-found' : (entry.state === 'ambiguous' ? 'state-ambiguous' : 'state-missing');
-            var quoteHtml = entry.quote
-              ? '<span class="quote-text">' + escapeHtml(entry.quote) + '</span>' +
-                (entry.locator ? '<span class="locator-text">' + escapeHtml(entry.locator) + '</span>' : '')
-              : '<span class="locator-text">' + (entry.state === 'ambiguous' && (entry.value === null || entry.value === undefined) ? AMBIGUOUS_NO_QUOTE_MESSAGE : (isMissingState ? 'Missing evidence' : (entry.locator ? escapeHtml(entry.locator) : 'No quote recorded'))) + '</span>';
-            var confirmedHtml = entry.confirmedBy
-              ? '<span class="confirmed-note">Confirmed by ' + escapeHtml(entry.confirmedBy) + '</span>'
-              : '';
-            var dis = isLocked() ? ' disabled' : '';
-            var errMsg = factErrors[item.id];
-            var errHtml = errMsg ? '<p class="inline-error fact-error" role="alert">' + escapeHtml(errMsg) + '</p>' : '';
-
-            html += '<tr>' +
-              '<td><label for="fact-input-' + item.id + '"><strong>' + escapeHtml(item.meta.label) + '</strong></label>' +
-              '<span class="fact-help">' + escapeHtml(item.meta.help) + '</span></td>' +
-              '<td>' + (entry.state === 'ambiguous' && (entry.value === null || entry.value === undefined) ? '<span>Ambiguous</span><br>' + buildControl(item.id, item.meta, entry) : buildControl(item.id, item.meta, entry)) + errHtml + '</td>' +
-              '<td>' + quoteHtml + '</td>' +
-              '<td><span class="state-pill ' + stateClass + '">' + escapeHtml(stateLabel) + '</span>' + confirmedHtml + '</td>' +
-              '<td><div class="fact-actions">' +
-              '<button type="button" class="btn btn-small" data-confirm-fact="' + item.id + '"' + dis + '>Confirm</button>' +
-              '<button type="button" class="btn btn-small" data-edit-fact="' + item.id + '"' + dis + '>Edit</button>' +
-              '</div></td>' +
-              '</tr>';
-          }
-          html += '</tbody></table></div></div>';
-        }
-
-        container.innerHTML = html;
-
-        var inputs = container.querySelectorAll('[data-fact-id]');
-        for (var k = 0; k < inputs.length; k++) {
-          inputs[k].addEventListener('change', onFactEdit);
-        }
-        var confirmBtns = container.querySelectorAll('[data-confirm-fact]');
-        for (var c = 0; c < confirmBtns.length; c++) {
-          confirmBtns[c].addEventListener('click', onFactConfirm);
-        }
-        var longValues = container.querySelectorAll('textarea.value-long');
-        for (var t = 0; t < longValues.length; t++) {
-          autoSizeTextarea(longValues[t]);
-          longValues[t].addEventListener('input', function () {
-            autoSizeTextarea(this);
-          });
-        }
-        var editBtns = container.querySelectorAll('[data-edit-fact]');
-        for (var e = 0; e < editBtns.length; e++) {
-          editBtns[e].addEventListener('click', function () {
-            var fid = this.getAttribute('data-edit-fact');
-            var ctrl = document.getElementById('fact-input-' + fid);
-            if (ctrl) ctrl.focus();
-          });
-        }
+      function hasValue(entry) {
+        return entry.value !== null && entry.value !== undefined && entry.value !== '';
       }
 
-      function onFactEdit(evt) {
+      function isOpenAmbiguous(entry) {
+        return entry.state === 'ambiguous' && !hasValue(entry);
+      }
+
+      function isManual(entry) {
+        return entry.locator === MANUAL_LOCATOR || entry.locator.indexOf(MANUAL_LOCATOR + ': ') === 0;
+      }
+
+      function factGroups() {
+        var fl = window.FACTLABELS || {};
+        var groups = {};
+        var order = [];
+        ((window.RULEPACK && window.RULEPACK.facts) || []).forEach(function (spec) {
+          var meta = fl[spec.id] || { label: spec.id, help: '', type: 'string', group: 'Other' };
+          if (!groups[meta.group]) {
+            groups[meta.group] = [];
+            order.push(meta.group);
+          }
+          groups[meta.group].push({ id: spec.id, meta: meta });
+        });
+        return order.map(function (name) { return { name: name, items: groups[name] }; });
+      }
+
+      function buildFactsTable(container) {
+        container.innerHTML = factGroups().map(function (group) {
+          return '<div class="fact-group"><div class="fact-group-head">' +
+            '<h3 class="fact-group-title">' + escapeHtml(group.name) + '</h3>' +
+            '<button type="button" class="btn btn-small" data-confirm-group="' + escapeHtml(group.name) + '"></button></div>' +
+            '<div class="table-wrap"><table><thead><tr>' +
+            '<th>Fact</th><th>Value</th><th>Quote &amp; locator</th><th>State</th><th>Actions</th>' +
+            '</tr></thead><tbody>' + group.items.map(function (item) {
+              return '<tr data-fact-row="' + item.id + '">' +
+                '<td><label for="fact-input-' + item.id + '"><strong>' + escapeHtml(item.meta.label) + '</strong></label>' +
+                '<span class="fact-help">' + escapeHtml(item.meta.help) + '</span></td>' +
+                '<td data-cell="value"><span data-ambiguous class="hidden">Ambiguous</span><div data-control></div></td>' +
+                '<td data-cell="quote"></td><td data-cell="state"></td>' +
+                '<td><div class="fact-actions">' +
+                '<button type="button" class="btn btn-small" data-confirm-fact="' + item.id + '">Confirm</button>' +
+                '<button type="button" class="btn btn-small" data-edit-fact="' + item.id + '">Edit</button>' +
+                '</div></td></tr>';
+            }).join('') + '</tbody></table></div></div>';
+        }).join('');
+      }
+
+      function quoteCellHtml(entry, factId) {
+        var note = entry.note ? '<span class="fact-note">Check this: ' + escapeHtml(entry.note) + '</span>' : '';
+        if (entry.quote) {
+          return '<span class="quote-text">' + escapeHtml(entry.quote) + '</span>' +
+            (entry.locator ? '<span class="locator-text">' + escapeHtml(entry.locator) + '</span>' : '') + note;
+        }
+        if (isOpenAmbiguous(entry)) return '<span class="locator-text">' + AMBIGUOUS_NO_QUOTE_MESSAGE + '</span>' + note;
+        if (isManual(entry)) {
+          return '<span class="locator-text">' + MANUAL_LOCATOR + '</span>' +
+            '<input type="text" class="source-input" maxlength="160" data-source-fact="' + factId + '" placeholder="Where in the document? Page, clause" aria-label="Source for ' + escapeHtml(factLabel(factId)) + '">';
+        }
+        return '<span class="locator-text">' + (entry.state === 'missing' ? 'Missing evidence' : (escapeHtml(entry.locator) || 'No quote recorded')) + '</span>' + note;
+      }
+
+      function setHtml(el, html) {
+        if (el.getAttribute('data-html') === html) return;
+        el.setAttribute('data-html', html);
+        el.innerHTML = html;
+      }
+
+      function controlText(factId, meta, value) {
+        if (value === null || value === undefined) return '';
+        return isMoneyFact(factId) ? moneyInputText(value) : String(value);
+      }
+
+      // Updates one row in place. Buttons and inputs are never replaced while in use, so the
+      // keyboard stays where it was and a click is never lost.
+      function updateFactRow(row, factId) {
+        var meta = (window.FACTLABELS || {})[factId] || { label: factId, help: '', type: 'string', group: 'Other' };
+        var entry = state.facts[factId];
+        var error = factErrors[factId];
+        var holder = row.querySelector('[data-control]');
+        var control = holder.firstElementChild;
+        var text = controlText(factId, meta, entry.value);
+        var wantLong = meta.type === 'string' && text.length > LONG_VALUE_LIMIT;
+        if (!control || (control.tagName === 'TEXTAREA') !== wantLong) {
+          var hadFocus = control && control === document.activeElement;
+          holder.innerHTML = buildControl(factId, meta, entry);
+          control = holder.firstElementChild;
+          if (hadFocus) control.focus({ preventScroll: true });
+        } else if (!error && control !== document.activeElement && control.value !== text) {
+          control.value = text;
+        }
+        control.disabled = isLocked();
+        if (error) control.setAttribute('aria-invalid', 'true');
+        else control.removeAttribute('aria-invalid');
+        if (wantLong) autoSizeTextarea(control);
+        row.querySelector('[data-ambiguous]').classList.toggle('hidden', !isOpenAmbiguous(entry));
+
+        var errorEl = row.querySelector('.fact-error');
+        if (!error && errorEl) errorEl.remove();
+        if (error) {
+          if (!errorEl) {
+            errorEl = document.createElement('p');
+            errorEl.className = 'inline-error fact-error';
+            errorEl.setAttribute('role', 'alert');
+            holder.parentNode.appendChild(errorEl);
+          }
+          var saved = error + ' Not saved. The saved value is ' + (hasValue(entry) ? formatDisplayValue(factId, entry.value) : 'empty') + '.';
+          if (errorEl.textContent !== saved) errorEl.textContent = saved;
+        }
+
+        setHtml(row.querySelector('[data-cell="quote"]'), quoteCellHtml(entry, factId));
+        var source = row.querySelector('[data-source-fact]');
+        if (source) {
+          if (source !== document.activeElement) source.value = entry.locator.slice(MANUAL_LOCATOR.length + 2);
+          source.disabled = isLocked();
+        }
+        setHtml(row.querySelector('[data-cell="state"]'),
+          '<span class="state-pill ' + (entry.state === 'found' ? 'state-found' : (entry.state === 'ambiguous' ? 'state-ambiguous' : 'state-missing')) + '">' + escapeHtml(stateText(entry)) + '</span>' +
+          (entry.confirmedBy ? '<span class="confirmed-note">Confirmed by ' + escapeHtml(entry.confirmedBy) + '</span>' : ''));
+        var confirmBtn = row.querySelector('[data-confirm-fact]');
+        confirmBtn.disabled = isLocked() || !hasValue(entry);
+        confirmBtn.title = hasValue(entry) ? '' : 'Enter a value first';
+        row.querySelector('[data-edit-fact]').disabled = isLocked();
+      }
+
+      function pendingInGroup(name) {
+        var group = factGroups().filter(function (g) { return g.name === name; })[0];
+        return (group ? group.items : []).map(function (item) { return item.id; }).filter(function (id) {
+          var entry = state.facts[id];
+          return entry.state === 'found' && hasValue(entry) && !entry.confirmedBy;
+        });
+      }
+
+      function renderFacts() {
+        var container = document.getElementById('facts-container');
+        if (!container.firstElementChild) buildFactsTable(container);
+        container.querySelectorAll('[data-fact-row]').forEach(function (row) {
+          updateFactRow(row, row.getAttribute('data-fact-row'));
+        });
+        container.querySelectorAll('[data-confirm-group]').forEach(function (btn) {
+          var count = pendingInGroup(btn.getAttribute('data-confirm-group')).length;
+          btn.textContent = count ? 'Confirm ' + count + ' found fact' + (count === 1 ? '' : 's') : 'Nothing left to confirm';
+          btn.setAttribute('aria-disabled', count && !isLocked() ? 'false' : 'true');
+        });
+      }
+
+      function factLabel(factId) {
+        return (window.FACTLABELS && window.FACTLABELS[factId] && window.FACTLABELS[factId].label) || factId;
+      }
+
+      // An action chosen for one finding must not stay on a different finding.
+      function clearStaleDecisions(rulesBefore) {
+        evaluateCurrent().rules.forEach(function (rule, i) {
+          var old = rulesBefore[i];
+          if (!state.decisions[rule.id] || (old.flag === rule.flag && old.reason === rule.reason)) return;
+          delete state.decisions[rule.id];
+          delete lastNotes[rule.id];
+          addAudit('decision', rule.id + ': cleared because the finding changed');
+        });
+      }
+
+      function onFactEdit(el) {
         if (isLocked()) return;
-        var el = evt.target;
         var fid = el.getAttribute('data-fact-id');
         var type = el.getAttribute('data-type');
-        var raw = el.value;
+        var raw = String(el.value).trim();
         var parsedVal = null;
         var problem = '';
 
@@ -1654,20 +2067,15 @@
           parsedVal = raw === 'true';
         } else if (type === 'number') {
           var parsed = parseNumberInput(raw, isMoneyFact(fid));
-          if (parsed.invalid) {
-            problem = 'Enter a number, for example 1,250.00.';
-          } else {
-            parsedVal = parsed.value;
-          }
+          problem = parsed.problem;
+          parsedVal = parsed.value;
         } else if (type === 'date') {
-          var dateText = String(raw).trim();
-          if (!isValidISODate(dateText)) {
-            problem = 'Enter the date as YYYY-MM-DD, for example 2026-01-15.';
-          } else {
-            parsedVal = dateText;
-          }
+          var dateText = window.ShariahEngine.asciiDigits(raw);
+          if (!isValidISODate(dateText)) problem = 'Enter the date as YYYY-MM-DD, for example 2026-01-15.';
+          else if (dateText < '1990' || dateText >= '2100') problem = 'Check the year.';
+          else parsedVal = dateText;
         } else {
-          parsedVal = raw;
+          parsedVal = fid === 'currency' && /^[a-z]{3}$/i.test(raw) ? raw.toUpperCase() : raw;
         }
 
         if (problem) {
@@ -1675,43 +2083,59 @@
           renderFacts();
           return;
         }
+        var hadError = Boolean(factErrors[fid]);
         delete factErrors[fid];
 
-        var prev = state.facts[fid] ? state.facts[fid].value : null;
+        var prev = state.facts[fid].value;
+        if (prev === parsedVal && hadError) {
+          renderFacts();
+          return;
+        }
         var rulesBefore = evaluateCurrent().rules;
         if (!hasDeal()) state.documentName = 'Manual entry';
         state.facts[fid] = {
           value: parsedVal,
           quote: '',
-          locator: parsedVal === null ? '' : 'Manual entry',
+          locator: parsedVal === null ? '' : MANUAL_LOCATOR,
           confidence: parsedVal === null ? 0 : 1,
           state: parsedVal === null ? 'missing' : 'found',
           confirmedBy: null
         };
-        var label = (window.FACTLABELS[fid] && window.FACTLABELS[fid].label) || fid;
-        addAudit('fact_edit', label + ' changed from ' + auditValueText(fid, prev) + ' to ' + auditValueText(fid, parsedVal));
-        evaluateCurrent().rules.forEach(function (rule, i) {
-          var old = rulesBefore[i];
-          if (!state.decisions[rule.id] || (old.flag === rule.flag && old.reason === rule.reason)) return;
-          delete state.decisions[rule.id];
-          delete loggedOverrideReasons[rule.id];
-          delete lastOverrideReason[rule.id];
-          addAudit('decision', rule.id + ': cleared because the finding changed');
-        });
+        var readEntry = state.readFacts[fid];
+        if (parsedVal !== null && readEntry && readEntry.quote && readEntry.state === 'found' && readEntry.value === parsedVal) {
+          state.facts[fid] = clone(readEntry);
+        }
+        addAudit('fact_edit', factLabel(fid) + ' changed from ' + auditValueText(fid, prev) + ' to ' + auditValueText(fid, parsedVal));
+        clearStaleDecisions(rulesBefore);
         saveState();
         renderAll();
       }
 
-      function onFactConfirm() {
+      function onSourceEdit(el) {
         if (isLocked()) return;
-        if (!requireScholarName()) return;
-        var fid = this.getAttribute('data-confirm-fact');
-        if (!state.facts[fid]) {
-          state.facts[fid] = { value: null, quote: '', locator: '', confidence: 0, state: 'missing', confirmedBy: null };
-        }
-        state.facts[fid].confirmedBy = state.scholarName.trim();
-        var label = (window.FACTLABELS[fid] && window.FACTLABELS[fid].label) || fid;
-        addAudit('fact_confirm', label + ' confirmed by ' + state.scholarName.trim());
+        var fid = el.getAttribute('data-source-fact');
+        var entry = state.facts[fid];
+        if (!entry || !isManual(entry)) return;
+        var where = String(el.value).trim();
+        entry.locator = where ? MANUAL_LOCATOR + ': ' + where : MANUAL_LOCATOR;
+        addAudit('fact_source', factLabel(fid) + ' source: ' + (where || 'removed'));
+        saveState();
+        renderAll();
+      }
+
+      function confirmFacts(ids) {
+        if (isLocked() || !ids.length) return;
+        if (!requireOfficerName()) return;
+        var officer = state.officerName.trim();
+        var rulesBefore = evaluateCurrent().rules;
+        ids.forEach(function (fid) {
+          var entry = state.facts[fid];
+          if (!entry || !hasValue(entry) || entry.confirmedBy === officer) return;
+          entry.confirmedBy = officer;
+          addAudit('fact_confirm', factLabel(fid) + ' confirmed by ' + officer +
+            (ids.length > 1 ? ' with its group' : '') + (entry.note ? ' after this warning: ' + entry.note : ''));
+        });
+        clearStaleDecisions(rulesBefore);
         saveState();
         renderAll();
       }
@@ -1721,8 +2145,8 @@
         var sumEl = document.getElementById('findings-summary');
         sumEl.innerHTML =
           '<span class="summary-chip">Items to resolve: ' + sum.itemsToResolve + '</span>' +
-          '<span class="summary-chip flag-red">Red: ' + sum.red + '</span>' +
-          '<span class="summary-chip flag-amber">Amber: ' + sum.amber + '</span>' +
+          '<span class="summary-chip flag-red">Issue found: ' + sum.red + '</span>' +
+          '<span class="summary-chip flag-amber">Needs review: ' + sum.amber + '</span>' +
           '<span class="summary-chip flag-grey">Missing: ' + sum.grey + '</span>' +
           '<span class="summary-chip flag-green">Met: ' + sum.green + '</span>' +
           '<span class="summary-chip flag-planned">Planned: ' + sum.planned + '</span>';
@@ -1736,8 +2160,8 @@
         };
         var filterLabels = {
           all: 'All',
-          red: 'Red',
-          amber: 'Amber',
+          red: 'Issue found',
+          amber: 'Needs review',
           grey: 'Missing',
           green: 'Met'
         };
@@ -1765,9 +2189,9 @@
           var uf = rule.usedFacts || [];
           var qItems = [];
           for (var u = 0; u < uf.length; u++) {
-            if (uf[u].quote) {
-              var flabel = (window.FACTLABELS[uf[u].id] && window.FACTLABELS[uf[u].id].label) || uf[u].id;
-              qItems.push('<li><strong>' + escapeHtml(flabel) + ':</strong> <span class="quote-text">' + escapeHtml(uf[u].quote) + '</span>' +
+            var typed = !uf[u].quote && state.facts[uf[u].id] && isManual(state.facts[uf[u].id]);
+            if (uf[u].quote || typed) {
+              qItems.push('<li><strong>' + escapeHtml(factLabel(uf[u].id)) + ':</strong> <span class="quote-text">' + escapeHtml(uf[u].quote || formatDisplayValue(uf[u].id, state.facts[uf[u].id].value)) + '</span>' +
                 (uf[u].locator ? ' <span class="locator-text">(' + escapeHtml(uf[u].locator) + ')</span>' : '') + '</li>');
             }
           }
@@ -1782,11 +2206,11 @@
             '</div>' +
             '<p class="rule-reason">' + escapeHtml(rule.flag === 'planned' ? 'Listed in the rule pack. Not yet checked by this prototype.' : humanizeReason(rule.reason)) + '</p>' +
             '<div class="rule-meta">' +
-            '<span>' + escapeHtml(formatClauses(rule.clauses)) + '</span>' +
-            '<span class="source-key">' + escapeHtml(rule.id + ' · ' + (rule.tier || 'Source')) + '</span>' +
+            '<span>' + escapeHtml(formatBasis(rule)) + '</span>' +
             '<span class="tier-chip" title="' + escapeHtml(tierTip) + '" aria-label="' + escapeHtml(tierTip) + '">' + escapeHtml(tierText) + '</span>' +
             '</div>' +
             quotesHtml +
+            basisHtml(rule) +
             '</article>';
         }
 
@@ -1804,43 +2228,190 @@
         return state.auditLog.some(function (e) { return e.action === 'review_start' || e.action === 'upload' || e.action === 'fact_edit'; });
       }
 
+      function canClose(rule) {
+        return rule.flag === 'amber';
+      }
+
+      function decisionProblem(rule) {
+        var d = state.decisions[rule.id];
+        if (!d || !d.choice) return 'needs an action.';
+        if (d.choice === 'return' && !canReturn(rule.flag)) return 'is an issue on a signed deal. Refer it to the ISSC.';
+        if (d.choice === 'close' && !canClose(rule)) return 'cannot be closed here. Return it or refer it.';
+        if (lacksCloseReason(d)) return 'needs a written reason to close.';
+        return '';
+      }
+
+      function lacksCloseReason(d) {
+        return Boolean(d) && d.choice === 'close' && (d.reason || '').trim().length < MIN_CLOSE_REASON;
+      }
+
+      // On a signed deal an issue goes to the ISSC (CBUAE Shari'ah Governance Standard, Article 8.3).
+      function canReturn(flag) {
+        return !(state.dealStage === 'signed' && flag === 'red');
+      }
+
+      function handChecks(evaluation) {
+        var out = [];
+        (evaluation.rules || []).forEach(function (rule) {
+          (rule.officerChecks || []).forEach(function (check) {
+            out.push({ id: check.id, ruleId: rule.id, text: check.text, ref: check.ref, url: check.url, answer: state.checks[check.id] || '' });
+          });
+        });
+        return out;
+      }
+
       function canSign(evaluation) {
         if (isLocked()) return false;
-        if (!hasDeal()) return false;
-        if (!state.scholarName.trim()) return false;
-        var rules = evaluation.rules || [];
-        for (var i = 0; i < rules.length; i++) {
-          var rule = rules[i];
-          if (!needsDecision(rule)) continue;
-          var d = state.decisions[rule.id];
-          if (!d || !d.choice) return false;
-          if (d.choice === 'override' && (!d.reason || !d.reason.trim())) return false;
+        if (!hasDeal() || !state.dealStage) return false;
+        if (!state.officerName.trim()) return false;
+        return (evaluation.rules || []).filter(needsDecision).every(function (rule) { return !decisionProblem(rule); });
+      }
+
+      function reviewOutcome(evaluation) {
+        var open = 0;
+        var counts = { 'return': 0, refer: 0, close: 0 };
+        (evaluation.rules || []).filter(needsDecision).forEach(function (rule) {
+          if (decisionProblem(rule)) open += 1;
+          else counts[state.decisions[rule.id].choice] += 1;
+        });
+        var checks = hasDeal() ? handChecks(evaluation) : [];
+        checks.forEach(function (check) {
+          if (check.answer === 'return' || check.answer === 'refer') counts[check.answer] += 1;
+        });
+        var facts = factConfirmationCounts();
+        var unconfirmed = facts.total - facts.confirmed;
+        var unchecked = checks.filter(function (check) { return !check.answer; }).length;
+        var text;
+        if (!hasDeal()) text = 'No deal loaded';
+        else if (open > 0) text = 'In progress: ' + open + ' finding' + (open === 1 ? '' : 's') + ' without an action';
+        else if (counts['return'] && counts.refer) text = 'Return to business and refer to ISSC';
+        else if (counts.refer) text = 'Refer to ISSC';
+        else if (counts['return']) text = 'Return to business';
+        else if (counts.close) text = 'No open findings. ' + counts.close + ' closed with evidence';
+        else text = 'No open findings';
+        var left = [];
+        if (unconfirmed) left.push(unconfirmed + ' fact' + (unconfirmed === 1 ? '' : 's') + ' not confirmed by the officer');
+        if (unchecked) left.push(unchecked + ' hand check' + (unchecked === 1 ? '' : 's') + ' not answered');
+        if (left.length) text += '. Not done: ' + left.join(', ');
+        return { text: text, open: open, returned: counts['return'], referred: counts.refer, closed: counts.close, factsNotConfirmed: unconfirmed, handChecksNotAnswered: unchecked };
+      }
+
+      function lastLoggedDecision(ruleId) {
+        for (var i = state.auditLog.length - 1; i >= 0; i--) {
+          var ev = state.auditLog[i];
+          if (ev.action === 'decision' && String(ev.detail).indexOf(ruleId + ': ') === 0) return ev.detail;
         }
-        return true;
+        return '';
+      }
+
+      function logDecision(ruleId) {
+        var dec = state.decisions[ruleId];
+        if (!dec || !dec.choice) return;
+        if (lacksCloseReason(dec)) return;
+        var detail = ruleId + ': ' + DECISION_LABELS[dec.choice];
+        if (lastLoggedDecision(ruleId) !== detail) addAudit('decision', detail);
+      }
+
+      function noteLabel(choice) {
+        if (choice === 'return') return 'What business must correct or supply (optional)';
+        if (choice === 'refer') return 'Question for the ISSC (optional)';
+        if (choice === 'close') return 'Evidence, or the ISSC or HSA ruling that covers this (required)';
+        return 'Note (optional)';
+      }
+
+      function buildRoutingNote(choice, evaluation) {
+        var value = function (id) {
+          var entry = state.facts[id];
+          return entry && entry.value !== null && entry.value !== undefined && entry.value !== '' ? String(entry.value) : 'Not stated';
+        };
+        var lines = [
+          choice === 'refer' ? 'REFERRAL TO THE INTERNAL SHARIAH SUPERVISION COMMITTEE (ISSC)' : 'ITEMS RETURNED TO BUSINESS',
+          'Draft readiness check. Not a Shariah ruling.',
+          '',
+          'Deal reference: ' + value('dealRef'),
+          'Document: ' + state.documentName,
+          'Customer: ' + value('customerName'),
+          'Asset: ' + value('assetDescription'),
+          'ISSC product or ruling reference: ' + (state.isscRef.trim() || 'Not entered'),
+          'Shariah officer: ' + (state.officerName.trim() || 'Not entered') + (state.officerUnit.trim() ? ', ' + state.officerUnit.trim() : ''),
+          'Deal stage: ' + (STAGE_LABELS[state.dealStage] || 'Not entered'),
+          'Record: ' + (state.signedAt ? 'signed ' + formatLocalTimestamp(state.signedAt) : 'not signed yet'),
+          'Rule pack: ' + pack().version
+        ];
+        var n = 0;
+        (evaluation.rules || []).filter(needsDecision).forEach(function (rule) {
+          var dec = state.decisions[rule.id];
+          if (!dec || dec.choice !== choice) return;
+          n += 1;
+          lines.push('', n + '. ' + rule.id + ' ' + rule.title + ' ' + rule.label);
+          lines.push('   Finding: ' + humanizeReason(rule.reason));
+          (rule.usedFacts || []).forEach(function (f) {
+            var entry = state.facts[f.id];
+            if (!f.quote && !(entry && hasValue(entry))) return;
+            lines.push('   Evidence, ' + factLabel(f.id) + ': ' + (f.quote ? '"' + f.quote + '"' : formatDisplayValue(f.id, entry.value)) +
+              (f.locator ? ' (' + f.locator + ')' : '') + (entry && entry.confirmedBy ? '' : ' [not confirmed by the officer]'));
+          });
+          lines.push('   Basis: ' + formatBasis(rule));
+          lines.push('   ' + (choice === 'refer' ? 'Question for the ISSC: ' : 'Needed from business: ') + ((dec.reason || '').trim() || 'See finding above.'));
+        });
+        handChecks(evaluation).forEach(function (check) {
+          if (check.answer !== choice) return;
+          n += 1;
+          lines.push('', n + '. ' + check.ruleId + ' hand check: problem found');
+          lines.push('   Point not met: ' + check.text);
+          lines.push('   Basis: ' + check.ref);
+        });
+        return n ? lines.join('\n') : '';
+      }
+
+      function copyText(text, done) {
+        function fallback() {
+          var area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+          area.remove();
+          done(ok);
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+        } else {
+          fallback();
+        }
       }
 
       function renderVerdict(evaluation) {
         var counts = factConfirmationCounts();
         document.getElementById('verdict-fact-confirmations').textContent =
-          'Facts confirmed by scholar: ' + counts.confirmed + ' of ' + counts.total;
+          'Facts confirmed by officer: ' + counts.confirmed + ' of ' + counts.total + (counts.total > 0 && counts.confirmed === 0 ? '. Confirm the key facts against the document before you sign.' : '');
+        renderHandChecks(evaluation);
+        var stage = document.getElementById('deal-stage');
+        stage.value = state.dealStage;
+        stage.disabled = isLocked() || !hasDeal();
+        document.getElementById('stage-note').classList.toggle('hidden', state.dealStage !== 'signed');
         var s = evaluation.summary;
         document.getElementById('proposed-summary').textContent =
-          'Proposed summary: ' + s.red + ' red, ' + s.amber + ' amber, ' + s.grey + ' missing evidence, ' + s.green + ' met, ' + s.planned + ' planned.';
+          'Outcome so far: ' + reviewOutcome(evaluation).text + '. Findings: ' + s.red + ' issue found, ' + s.amber + ' needs review, ' + s.grey + ' missing evidence, ' + s.green + ' met, ' + s.planned + ' planned.';
 
         var listEl = document.getElementById('verdict-list');
         var rules = (evaluation.rules || []).filter(needsDecision);
         var html = '';
 
         if (rules.length === 0) {
-          html = '<p class="subtitle">No red, amber, or missing evidence rules require a decision. Enter the scholar name above and sign the record.</p>';
+          html = '<p class="subtitle">' + (hasDeal() ? 'No open findings. Enter the officer name and sign the record.' : 'Load a deal in step 1 first.') + '</p>';
         } else {
           for (var i = 0; i < rules.length; i++) {
             var rule = rules[i];
             var dec = state.decisions[rule.id] || { choice: '', reason: '' };
             var dis = isLocked() ? ' disabled' : '';
             var errHtml = '';
-            if (dec.choice === 'override' && (!dec.reason || !dec.reason.trim())) {
-              errHtml = '<p class="inline-error" role="alert">A written reason is required to override a flag.</p>';
+            if (lacksCloseReason(dec)) {
+              errHtml = '<p class="inline-error" role="alert">' + CLOSE_REASON_MESSAGE + '</p>';
             }
             var cardTierTip = TIER_TOOLTIPS[rule.tier] || rule.tier;
             var cardTierText = TIER_SHORT[rule.tier] || rule.tier;
@@ -1852,18 +2423,20 @@
               '</div>' +
               '<p class="rule-reason">' + escapeHtml(humanizeReason(rule.reason)) + '</p>' +
               '<div class="rule-meta">' +
-              '<span>' + escapeHtml(formatClauses(rule.clauses)) + '</span>' +
-            '<span class="source-key">' + escapeHtml(rule.id + ' · ' + (rule.tier || 'Source')) + '</span>' +
+              '<span>' + escapeHtml(formatBasis(rule)) + '</span>' +
               '<span class="tier-chip" title="' + escapeHtml(cardTierTip) + '" aria-label="' + escapeHtml(cardTierTip) + '">' + escapeHtml(cardTierText) + '</span>' +
               '</div>' +
-              (rule.usedFacts && rule.usedFacts.length ? '<ul class="rule-quotes">' + rule.usedFacts.filter(function (f) { var factEntry = state.facts[f.id]; return f.quote || f.locator || (factEntry && factEntry.state === 'ambiguous' && (factEntry.value === null || factEntry.value === undefined)); }).map(function (f) { var label = (window.FACTLABELS[f.id] && window.FACTLABELS[f.id].label) || f.id; var factEntry = state.facts[f.id]; var noQuoteText = factEntry && factEntry.state === 'ambiguous' && (factEntry.value === null || factEntry.value === undefined) && !f.quote ? AMBIGUOUS_NO_QUOTE_MESSAGE : ''; return '<li><strong>' + escapeHtml(label) + ':</strong> ' + (f.quote ? '<span class="quote-text">' + escapeHtml(f.quote) + '</span>' : (noQuoteText ? '<span class="locator-text">' + escapeHtml(noQuoteText) + '</span>' : '')) + (f.locator ? '<span class="locator-text">' + escapeHtml(f.locator) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
-              '<div class="verdict-options" role="radiogroup" aria-label="Scholar decision for ' + escapeHtml(rule.id) + '">' +
-              '<label class="radio-label"><input type="radio" name="dec-' + rule.id + '" value="confirm" data-dec-rule="' + rule.id + '"' + (dec.choice === 'confirm' ? ' checked' : '') + dis + '> Confirm flag</label>' +
-              '<label class="radio-label"><input type="radio" name="dec-' + rule.id + '" value="override" data-dec-rule="' + rule.id + '"' + (dec.choice === 'override' ? ' checked' : '') + dis + '> Override</label>' +
-              '<label class="radio-label"><input type="radio" name="dec-' + rule.id + '" value="discuss" data-dec-rule="' + rule.id + '"' + (dec.choice === 'discuss' ? ' checked' : '') + dis + '> Needs discussion</label>' +
+              (rule.usedFacts && rule.usedFacts.length ? '<ul class="rule-quotes">' + rule.usedFacts.filter(function (f) { var factEntry = state.facts[f.id]; return f.quote || f.locator || (factEntry && factEntry.state === 'ambiguous' && (factEntry.value === null || factEntry.value === undefined)); }).map(function (f) { var label = (window.FACTLABELS[f.id] && window.FACTLABELS[f.id].label) || f.id; var factEntry = state.facts[f.id]; var noQuoteText = factEntry && factEntry.state === 'ambiguous' && (factEntry.value === null || factEntry.value === undefined) && !f.quote ? AMBIGUOUS_NO_QUOTE_MESSAGE : ''; return '<li><strong>' + escapeHtml(label) + ':</strong> ' + (f.quote ? '<span class="quote-text">' + escapeHtml(f.quote) + '</span>' : (factEntry && isManual(factEntry) ? '<span class="quote-text">' + escapeHtml(formatDisplayValue(f.id, factEntry.value)) + '</span>' : '') + (noQuoteText ? '<span class="locator-text">' + escapeHtml(noQuoteText) + '</span>' : '')) + (f.locator ? '<span class="locator-text">' + escapeHtml(f.locator) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
+              basisHtml(rule) +
+              '<div class="verdict-options" role="radiogroup" aria-label="Officer action for ' + escapeHtml(rule.id) + '">' +
+              [['return', 'Return to business'], ['refer', 'Refer to ISSC'], ['close', 'Close with evidence']].map(function (option) {
+                if (option[0] === 'close' && !canClose(rule)) return '';
+                if (option[0] === 'return' && !canReturn(rule.flag)) return '';
+                return '<label class="radio-label"><input type="radio" name="dec-' + rule.id + '" value="' + option[0] + '" data-dec-rule="' + rule.id + '"' + (dec.choice === option[0] ? ' checked' : '') + dis + '> ' + option[1] + '</label>';
+              }).join('') +
               '</div>' +
-              '<label for="dec-reason-' + rule.id + '">Reason or scholar note' + (dec.choice === 'override' ? ' (required for override)' : ' (optional)') + '</label>' +
-              '<textarea id="dec-reason-' + rule.id + '" data-dec-reason="' + rule.id + '"' + dis + ' placeholder="Enter reason for this decision">' + escapeHtml(dec.reason || '') + '</textarea>' +
+              '<label for="dec-reason-' + rule.id + '">' + noteLabel(dec.choice) + '</label>' +
+              '<textarea id="dec-reason-' + rule.id + '" data-dec-reason="' + rule.id + '"' + dis + ' maxlength="2000" placeholder="Write a short note">' + escapeHtml(dec.reason || '') + '</textarea>' +
               errHtml +
               '</div>';
           }
@@ -1878,20 +2451,12 @@
             var rid = this.getAttribute('data-dec-rule');
             if (!state.decisions[rid]) state.decisions[rid] = { choice: '', reason: '' };
             state.decisions[rid].choice = this.value;
-            if (this.value !== 'override') {
-              delete loggedOverrideReasons[rid];
-              delete lastOverrideReason[rid];
-            }
-            if (this.value === 'confirm' || this.value === 'discuss') {
-              addAudit('decision', rid + ': ' + DECISION_LABELS[this.value]);
-            } else if (this.value === 'override' && (state.decisions[rid].reason || '').trim()) {
-              addAudit('decision', rid + ': ' + DECISION_LABELS.override);
-              loggedOverrideReasons[rid] = true;
-              lastOverrideReason[rid] = (state.decisions[rid].reason || '').trim();
-            }
+            logDecision(rid);
             saveState();
             renderVerdict(evaluateCurrent());
             renderRecord(evaluateCurrent());
+            var again = document.querySelector('input[name="dec-' + rid + '"][value="' + this.value + '"]');
+            if (again) again.focus({ preventScroll: true });
           });
         }
 
@@ -1901,17 +2466,18 @@
             if (isLocked()) return;
             var rid = this.getAttribute('data-dec-reason');
             if (!state.decisions[rid]) state.decisions[rid] = { choice: '', reason: '' };
-            state.decisions[rid].reason = this.value; renderRecord(evaluateCurrent());
+            state.decisions[rid].reason = this.value;
             saveState();
+            renderRecord(evaluateCurrent());
             updateSignButton(evaluateCurrent());
             var card = this.closest('.verdict-card');
             var existingErr = card.querySelector('.inline-error');
-            var needsErr = state.decisions[rid].choice === 'override' && !this.value.trim();
+            var needsErr = lacksCloseReason(state.decisions[rid]);
             if (needsErr && !existingErr) {
               var p = document.createElement('p');
               p.className = 'inline-error';
               p.setAttribute('role', 'alert');
-              p.textContent = 'A written reason is required to override a flag.';
+              p.textContent = CLOSE_REASON_MESSAGE;
               card.appendChild(p);
             } else if (!needsErr && existingErr) {
               existingErr.remove();
@@ -1921,18 +2487,11 @@
             if (isLocked()) return;
             var rid = this.getAttribute('data-dec-reason');
             var noteText = String(this.value || '').trim();
-            var choice = (state.decisions[rid] && state.decisions[rid].choice) || '';
             if (!noteText) return;
-            if (choice === 'override') {
-              if (!loggedOverrideReasons[rid]) {
-                addAudit('decision', rid + ': ' + DECISION_LABELS.override);
-                loggedOverrideReasons[rid] = true;
-              } else if (lastOverrideReason[rid] && lastOverrideReason[rid] !== noteText) {
-                addAudit('decision_reason', rid + ' override reason updated');
-              }
-              lastOverrideReason[rid] = noteText;
-            } else {
-              addAudit('decision_reason', rid + ' scholar note updated');
+            logDecision(rid);
+            if (lastNotes[rid] !== noteText) {
+              addAudit('decision_reason', rid + (lastNotes[rid] ? ' note updated' : ' note added'));
+              lastNotes[rid] = noteText;
             }
             saveState();
             renderRecord(evaluateCurrent());
@@ -1942,6 +2501,62 @@
         updateSignButton(evaluation);
       }
 
+      function renderHandChecks(evaluation) {
+        var checks = handChecks(evaluation);
+        var list = document.getElementById('hand-check-list');
+        var signedDeal = state.dealStage === 'signed';
+        setHtml(list, checks.map(function (check) {
+          var id = 'check-' + check.id.replace('.', '-');
+          return '<div class="hand-check"><div><label for="' + escapeHtml(id) + '">' + escapeHtml(check.text) + '</label>' +
+            '<span class="locator-text">' + escapeHtml(check.ruleId) + ', ' + linkHtml(check.url, check.ref) + '</span></div>' +
+            '<select id="' + escapeHtml(id) + '" data-check-id="' + escapeHtml(check.id) + '"><option value="">Not answered</option>' +
+            Object.keys(CHECK_LABELS).filter(function (key) { return !(signedDeal && key === 'return'); }).map(function (key) {
+              return '<option value="' + key + '">' + CHECK_LABELS[key] + '</option>';
+            }).join('') + '</select></div>';
+        }).join(''));
+        checks.forEach(function (check) {
+          var select = document.getElementById('check-' + check.id.replace('.', '-'));
+          select.value = check.answer;
+          select.disabled = isLocked() || !hasDeal();
+        });
+        var done = checks.filter(function (check) { return check.answer; }).length;
+        document.getElementById('hand-check-count').textContent = done + ' of ' + checks.length + ' answered';
+      }
+
+      function onStageChange(value) {
+        if (isLocked()) return;
+        state.dealStage = STAGE_LABELS[value] ? value : '';
+        addAudit('deal_stage', STAGE_LABELS[value] || 'Not entered');
+        if (state.dealStage === 'signed') {
+          evaluateCurrent().rules.forEach(function (rule) {
+            var dec = state.decisions[rule.id];
+            if (rule.flag !== 'red' || !dec || dec.choice !== 'return') return;
+            delete state.decisions[rule.id];
+            delete lastNotes[rule.id];
+            addAudit('decision', rule.id + ': cleared because the deal is already signed');
+          });
+          Object.keys(state.checks).forEach(function (id) {
+            if (state.checks[id] !== 'return') return;
+            delete state.checks[id];
+            addAudit('hand_check', id + ': cleared because the deal is already signed');
+          });
+        }
+        saveState();
+        renderVerdict(evaluateCurrent());
+        renderRecord(evaluateCurrent());
+      }
+
+      function onCheckAnswer(select) {
+        if (isLocked()) return;
+        var id = select.getAttribute('data-check-id');
+        if (CHECK_LABELS[select.value]) state.checks[id] = select.value;
+        else delete state.checks[id];
+        addAudit('hand_check', id + ': ' + (CHECK_LABELS[select.value] || 'Not answered'));
+        saveState();
+        renderVerdict(evaluateCurrent());
+        renderRecord(evaluateCurrent());
+      }
+
       function updateSignButton(evaluation) {
         var btn = document.getElementById('btn-sign');
         var hint = document.getElementById('sign-hint');
@@ -1949,21 +2564,18 @@
         btn.disabled = !ready;
         var blockers = [];
         if (!hasDeal()) blockers.push({ text: 'Start a deal in Step 1: Choose a deal.', html: 'Start a deal in <a href="#step-1" data-blocker-step="1">Step 1: Choose a deal</a>.' });
-        if (!state.scholarName.trim()) blockers.push({ text: 'Enter the scholar name above.', html: 'Enter the scholar name above.' });
+        if (!state.officerName.trim()) blockers.push({ text: 'Enter the officer name.', html: 'Enter the officer name.' });
+        if (hasDeal() && !state.dealStage) blockers.push({ text: 'Say if the sale contract is already signed.', html: '<a href="#deal-stage">Say if the sale contract is already signed</a>.' });
         (evaluation.rules || []).forEach(function (rule) {
           if (!needsDecision(rule)) return;
-          var decision = state.decisions[rule.id];
           var title = rule.id + ': ' + rule.title;
-          if (!decision || !decision.choice) {
-            blockers.push({ text: title + ' needs a decision.', html: '<a href="#verdict-' + escapeHtml(rule.id) + '">' + escapeHtml(title) + '</a> needs a decision.' });
-          } else if (decision.choice === 'override' && !(decision.reason || '').trim()) {
-            blockers.push({ text: title + ' needs an override reason.', html: '<a href="#verdict-' + escapeHtml(rule.id) + '">' + escapeHtml(title) + '</a> needs an override reason.' });
-          }
+          var problem = decisionProblem(rule);
+          if (problem) blockers.push({ text: title + ' ' + problem, html: '<a href="#verdict-' + escapeHtml(rule.id) + '">' + escapeHtml(title) + '</a> ' + problem });
         });
         var blockerList = document.getElementById('sign-blockers');
         blockerList.innerHTML = blockers.length
           ? blockers.map(function (blocker) { return '<li>' + blocker.html + '</li>'; }).join('')
-          : '<li>No sign blockers.</li>';
+          : '<li>Nothing is blocking this record.</li>';
         var stepLinks = blockerList.querySelectorAll('[data-blocker-step]');
         for (var linkIndex = 0; linkIndex < stepLinks.length; linkIndex++) {
           stepLinks[linkIndex].addEventListener('click', function (event) {
@@ -1971,47 +2583,54 @@
             setStep(Number(this.getAttribute('data-blocker-step')));
           });
         }
-        var signInput = document.getElementById('sign-scholar-name');
+        var signInput = document.getElementById('sign-officer-name');
         if (signInput) signInput.disabled = isLocked();
         if (isLocked()) {
           hint.textContent = 'Record already signed.';
         } else if (blockers.length) {
-          hint.textContent = 'Signing blocked: ' + blockers.map(function (blocker) { return blocker.text; }).join(' ');
+          hint.textContent = 'Signing is blocked until the items above are done.';
         } else {
-          hint.textContent = 'No blockers. Ready to sign and lock this record.';
+          hint.textContent = 'Ready. Signing locks this record. It is a typed name, not a legal e-signature.';
         }
       }
 
       function resetReview() {
-        state.step = 1;
         state.documentName = 'No deal loaded';
         state.sampleKey = '';
-        state.scholarName = '';
-        state.facts = emptyFacts();
-        state.decisions = {};
-        state.auditLog = [];
-        state.signedAt = null;
-        state.filter = 'all';
-        factErrors = {};
-        loggedOverrideReasons = {};
-        lastOverrideReason = {};
-        document.getElementById('scholar-name').value = '';
-        document.getElementById('sign-scholar-name').value = '';
+        state.officerName = '';
+        state.officerUnit = '';
+        state.isscRef = '';
+        clearDeal(emptyFacts());
+        fillInputs();
         document.getElementById('sample-select').value = 'clean';
-        showActionError('');
+        document.getElementById('note-status').textContent = '';
+        showSyncNotice('');
+        var upload = document.getElementById('file-upload');
+        if (upload) upload.disabled = !readerReady;
         setStep(1);
       }
 
       function buildExportPayload(evaluation) {
         return {
-          rulepackVersion: window.RULEPACK.version,
+          recordStatus: state.signedAt ? 'Signed' : 'Unsigned draft',
+          rulepackVersion: pack().version,
           documentName: state.documentName,
-          scholarName: state.scholarName.trim() || null,
+          officerName: state.officerName.trim() || null,
+          officerUnit: state.officerUnit.trim() || null,
+          isscReference: state.isscRef.trim() || null,
+          outcome: reviewOutcome(evaluation),
+          notice: 'Draft readiness check by a bank Shariah officer. Not a Shariah ruling. Only the ISSC rules.',
+          dealStage: STAGE_LABELS[state.dealStage] || null,
+          readingNotes: state.readNotes || null,
+          sources: pack().sources,
           signedAt: state.signedAt,
           summary: evaluation.summary,
           rules: evaluation.rules,
           facts: state.facts,
           decisions: state.decisions,
+          handChecks: handChecks(evaluation).map(function (check) {
+            return { id: check.id, text: check.text, basis: check.ref, url: check.url, answer: CHECK_LABELS[check.answer] || 'Not answered' };
+          }),
           auditLog: state.auditLog
         };
       }
@@ -2019,30 +2638,35 @@
       function renderRecord(evaluation) {
         var el = document.getElementById('record-content');
         var fl = window.FACTLABELS || {};
-        var html = '<dl class="record-meta">' +
+        var html = (state.signedAt ? '' : '<p class="inline-notice" id="unsigned-note"><strong>Unsigned draft.</strong> This is not a final record.</p>') + '<dl class="record-meta">' +
           '<div><dt>Document / sample</dt><dd>' + escapeHtml(state.documentName) + '</dd></div>' +
-          '<div><dt>Scholar</dt><dd>' + escapeHtml(state.scholarName.trim() || 'Not entered') + '</dd></div>' +
+          '<div><dt>Outcome</dt><dd>' + escapeHtml(reviewOutcome(evaluation).text) + '</dd></div>' +
+          '<div><dt>Shariah officer</dt><dd>' + escapeHtml(state.officerName.trim() || 'Not entered') + '</dd></div>' +
+          '<div><dt>Bank and unit</dt><dd>' + escapeHtml(state.officerUnit.trim() || 'Not entered') + '</dd></div>' +
+          '<div><dt>ISSC reference</dt><dd>' + escapeHtml(state.isscRef.trim() || 'Not entered') + '</dd></div>' +
+          '<div><dt>Deal stage</dt><dd>' + escapeHtml(STAGE_LABELS[state.dealStage] || 'Not entered') + '</dd></div>' +
           '<div><dt>Signed timestamp</dt><dd>' + escapeHtml(state.signedAt ? formatLocalTimestamp(state.signedAt) : 'Not signed yet') + '</dd></div>' +
-          '<div><dt>Rule pack version</dt><dd>' + escapeHtml(window.RULEPACK.version) + '</dd></div>' +
-          '<div><dt>Facts confirmed by scholar:</dt><dd>' + (function () { var counts = factConfirmationCounts(); return counts.confirmed + ' of ' + counts.total; })() + '</dd></div>' +
+          '<div><dt>Rule pack version</dt><dd>' + escapeHtml(pack().version) + '</dd></div>' +
+          '<div><dt>Facts confirmed by officer</dt><dd>' + (function () { var counts = factConfirmationCounts(); return counts.confirmed + ' of ' + counts.total; })() + '</dd></div>' +
           '</dl>' +
-          '<p class="record-rulepack">Rule pack ' + escapeHtml(window.RULEPACK.version) + '. Official CBUAE text not yet checked.</p>';
+          '<p class="record-rulepack">' + escapeHtml(basisSummaryText()) + ' This record is an officer\'s check. It is not a ruling and does not clear the deal.</p>' +
+          (state.readNotes ? '<p class="record-rulepack">Reading notes: ' + escapeHtml(state.readNotes) + '</p>' : '');
 
-        html += '<div class="record-section"><h3>Rule flags and scholar decisions</h3>' +
-          '<p class="subtitle" style="margin-bottom:10px;font-size:13px;">Source tier: T1 official text, T2 AAOIFI standard, T3 secondary summary, T4 builder inference.</p>' +
+        html += '<div class="record-section record-findings-section"><h3>Findings and officer actions</h3>' +
+          '<p class="subtitle" style="margin-bottom:10px;font-size:13px;">T1 is official UAE text. T2 is the AAOIFI standard, the UAE minimum.</p>' +
           '<div class="record-table-wrap"><table>' +
-          '<thead><tr><th>Rule</th><th>Flag</th><th>Reason</th><th>Decision &amp; written reason</th></tr></thead><tbody>';
+          '<thead>' + printNoticeRow() + '<tr><th>Rule</th><th>Flag</th><th>Reason</th><th>Action and note</th></tr></thead><tbody>';
         var rules = evaluation.rules || [];
         for (var i = 0; i < rules.length; i++) {
           var rule = rules[i];
           var dec = state.decisions[rule.id];
-          var decText = decisionText(dec && dec.choice === 'override' && !(dec.reason || '').trim() ? undefined : dec, rule);
+          var decText = decisionText(lacksCloseReason(dec) ? undefined : dec, rule);
           var recReason = rule.flag === 'planned' ? 'Listed in the rule pack. Not yet checked by this prototype.' : humanizeReason(rule.reason);
           var recTierTip = TIER_TOOLTIPS[rule.tier] || rule.tier;
           var recTierText = TIER_SHORT[rule.tier] || rule.tier;
           html += '<tr>' +
             '<td><strong>' + escapeHtml(rule.id) + '</strong> ' + escapeHtml(rule.title) +
-            '<span class="record-rule-meta"><span>' + escapeHtml(formatClauses(rule.clauses)) + '</span>' +
+            '<span class="record-rule-meta"><span>' + escapeHtml(formatBasis(rule)) + '</span>' +
             '<span class="tier-chip" title="' + escapeHtml(recTierTip) + '" aria-label="' + escapeHtml(recTierTip) + '">' + escapeHtml(recTierText) + '</span>' +
             '</span></td>' +
             '<td><span class="flag-badge flag-' + escapeHtml(rule.flag) + '">' + escapeHtml(rule.label) + '</span></td>' +
@@ -2052,8 +2676,18 @@
         }
         html += '</tbody></table></div></div>';
 
+        var checks = handChecks(evaluation);
+        var answered = checks.filter(function (check) { return check.answer; });
+        html += '<div class="record-section"><h3>Hand checks</h3><div class="record-table-wrap"><table>' +
+          '<thead>' + printNoticeRow() + '<tr><th>Rule</th><th>Point checked by the officer</th><th>Source</th><th>Answer</th></tr></thead><tbody>' +
+          answered.map(function (check) {
+            return '<tr><td>' + escapeHtml(check.ruleId) + '</td><td>' + escapeHtml(check.text) + '</td><td>' + escapeHtml(check.ref) + '</td><td>' + escapeHtml(CHECK_LABELS[check.answer]) + '</td></tr>';
+          }).join('') +
+          (answered.length < checks.length ? '<tr><td colspan="4">' + (checks.length - answered.length) + ' of ' + checks.length + ' hand checks were not answered.</td></tr>' : '') +
+          '</tbody></table></div></div>';
+
         html += '<div class="record-section record-facts-section"><h3 class="record-heading">Facts and evidence</h3><div class="record-table-wrap"><table>' +
-          '<thead><tr><th>Fact</th><th>Value</th><th>Quote &amp; locator</th><th>State / confirmed by</th></tr></thead><tbody>';
+          '<thead>' + printNoticeRow() + '<tr><th>Fact</th><th>Value</th><th>Quote &amp; locator</th><th>State</th></tr></thead><tbody>';
         var rpFacts = window.RULEPACK.facts || [];
         for (var f = 0; f < rpFacts.length; f++) {
           var fid = rpFacts[f].id;
@@ -2062,14 +2696,14 @@
           html += '<tr>' +
             '<td>' + escapeHtml(lbl) + '</td>' +
             '<td>' + escapeHtml(entry.state === 'ambiguous' && (entry.value === null || entry.value === undefined) ? 'Ambiguous' : formatDisplayValue(fid, entry.value)) + '</td>' +
-            '<td>' + escapeHtml(entry.quote || (entry.state === 'ambiguous' && (entry.value === null || entry.value === undefined) ? AMBIGUOUS_NO_QUOTE_MESSAGE : 'No quote')) + (entry.locator ? ' (' + escapeHtml(entry.locator) + ')' : '') + '</td>' +
+            '<td>' + escapeHtml(entry.quote || (entry.state === 'ambiguous' && (entry.value === null || entry.value === undefined) ? AMBIGUOUS_NO_QUOTE_MESSAGE : 'No quote')) + (entry.locator ? ' (' + escapeHtml(entry.locator) + ')' : '') + (entry.note ? ' Check: ' + escapeHtml(entry.note) : '') + '</td>' +
             '<td>' + escapeHtml(stateText(entry)) + (entry.confirmedBy ? ' / Confirmed by ' + escapeHtml(entry.confirmedBy) : '') + '</td>' +
             '</tr>';
         }
         html += '</tbody></table></div></div>';
 
         html += '<div class="record-section"><h3>Audit log</h3><div class="record-table-wrap"><table>' +
-          '<thead><tr><th>Timestamp (local time)</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead><tbody>';
+          '<thead>' + printNoticeRow() + '<tr><th>Timestamp (local time)</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead><tbody>';
         if (state.auditLog.length === 0) {
           html += '<tr><td colspan="4">No audit entries yet.</td></tr>';
         } else {
@@ -2085,12 +2719,22 @@
         }
         html += '</tbody></table></div></div>';
 
+        html += '<div class="record-section record-sources"><h3>Sources</h3><div class="record-table-wrap"><table>' +
+          '<thead>' + printNoticeRow() + '<tr><th>Tier</th><th>Source</th><th>Status</th><th>Link</th></tr></thead><tbody>' +
+          (pack().sources || []).map(function (src) {
+            return '<tr><td>' + escapeHtml(src.tier) + '</td><td>' + escapeHtml(src.title) + '</td><td>' + escapeHtml(src.status) + '</td><td>' + linkHtml(src.url, src.url) + '</td></tr>';
+          }).join('') + '</tbody></table></div></div>';
+
         el.innerHTML = html;
+        ['return', 'refer'].forEach(function (choice) {
+          document.getElementById('btn-note-' + choice).classList.toggle('hidden', !buildRoutingNote(choice, evaluation));
+        });
       }
 
       function renderAll() {
         var evaluation = evaluateCurrent();
         renderLockedBanner();
+        renderSources();
         renderFacts();
         renderFindings(evaluation);
         renderVerdict(evaluation);
@@ -2104,7 +2748,7 @@
         var count = select.options.length;
         var word = count < NUMBER_WORDS.length ? NUMBER_WORDS[count] : String(count);
         copy.textContent = 'Load one of ' + word + ' synthetic Murabaha deal' + (count === 1 ? '' : 's') +
-          ' to walk through facts, flags, and signing.';
+          ' to walk through facts, flags, and actions.';
       }
 
       function bindEvents() {
@@ -2112,6 +2756,7 @@
         var newReviewDialog = document.getElementById('new-review-dialog');
         document.getElementById('btn-start-new-review').addEventListener('click', function () {
           if (typeof newReviewDialog.showModal === 'function') newReviewDialog.showModal();
+          else if (window.confirm('Clear this review and start a new one?')) resetReview();
         });
         document.getElementById('cancel-new-review').addEventListener('click', function () {
           newReviewDialog.close();
@@ -2120,17 +2765,55 @@
           resetReview();
           newReviewDialog.close();
         });
-        var scholarInput = document.getElementById('scholar-name');
-        var signScholarInput = document.getElementById('sign-scholar-name');
-        scholarInput.value = state.scholarName;
-        signScholarInput.value = state.scholarName;
-        signScholarInput.addEventListener('input', function () { scholarInput.value = this.value; scholarInput.dispatchEvent(new Event('input')); });
-        scholarInput.addEventListener('input', function () {
-          state.scholarName = this.value;
-          if (signScholarInput.value !== this.value) signScholarInput.value = this.value;
+        var officerInput = document.getElementById('officer-name');
+        var signOfficerInput = document.getElementById('sign-officer-name');
+        fillInputs();
+        var factsContainer = document.getElementById('facts-container');
+        factsContainer.addEventListener('change', function (evt) {
+          if (evt.target.hasAttribute('data-fact-id')) onFactEdit(evt.target);
+          else if (evt.target.hasAttribute('data-source-fact')) onSourceEdit(evt.target);
+        });
+        factsContainer.addEventListener('input', function (evt) {
+          var fid = evt.target.getAttribute('data-fact-id');
+          if (!fid) return;
+          if (evt.target.tagName === 'TEXTAREA') autoSizeTextarea(evt.target);
+          // Lets the officer type a value and click Confirm straight away.
+          factsContainer.querySelector('[data-confirm-fact="' + fid + '"]').disabled = !evt.target.value.trim();
+        });
+        factsContainer.addEventListener('click', function (evt) {
+          var btn = evt.target.closest('button');
+          if (!btn) return;
+          if (btn.hasAttribute('data-confirm-fact')) confirmFacts([btn.getAttribute('data-confirm-fact')].filter(function (id) { return !factErrors[id]; }));
+          else if (btn.hasAttribute('data-confirm-group')) confirmFacts(pendingInGroup(btn.getAttribute('data-confirm-group')));
+          else if (btn.hasAttribute('data-edit-fact')) document.getElementById('fact-input-' + btn.getAttribute('data-edit-fact')).focus();
+        });
+        document.getElementById('deal-stage').addEventListener('change', function () { onStageChange(this.value); });
+        document.getElementById('hand-check-list').addEventListener('change', function (evt) {
+          if (evt.target.hasAttribute('data-check-id')) onCheckAnswer(evt.target);
+        });
+        window.addEventListener('storage', function (evt) {
+          if (evt.key !== STORAGE_KEY && evt.key !== null) return;
+          var raw = null;
+          try { raw = window.localStorage.getItem(STORAGE_KEY); } catch (err) {}
+          if (raw && raw !== lastRaw) adoptStored(raw, 'This review is also open in another tab. The latest version is shown.');
+        });
+        signOfficerInput.addEventListener('input', function () { officerInput.value = this.value; officerInput.dispatchEvent(new Event('input')); });
+        officerInput.addEventListener('input', function () {
+          state.officerName = this.value;
+          if (this.value.trim()) showActionError('');
+          if (signOfficerInput.value !== this.value) signOfficerInput.value = this.value;
           saveState();
           updateSignButton(evaluateCurrent());
           renderRecord(evaluateCurrent());
+        });
+        [['officer-unit', 'officerUnit'], ['issc-ref', 'isscRef']].forEach(function (pair) {
+          var input = document.getElementById(pair[0]);
+          input.addEventListener('input', function () {
+            if (isLocked()) return;
+            state[pair[1]] = this.value;
+            saveState();
+            renderRecord(evaluateCurrent());
+          });
         });
 
         var stepperBtns = document.querySelectorAll('#stepper button[data-step]');
@@ -2254,15 +2937,20 @@
 
         function findSegmentLocator(segments, quote) {
           if (!Array.isArray(segments) || !quote) return '';
-          var normQ = String(quote).replace(/\s+/g, ' ').trim().toLowerCase();
+          var normQ = window.ShariahEngine.normalizeText(quote);
           if (!normQ) return '';
           for (var i = 0; i < segments.length; i++) {
-            var segText = String(segments[i].text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            var segText = window.ShariahEngine.normalizeText(segments[i].text || '');
             if (segText && segText.indexOf(normQ) !== -1) {
               return segments[i].locator || '';
             }
           }
           return '';
+        }
+
+        // Any change to the review gives a new stamp, so a slow result cannot wipe newer work.
+        function reviewStamp() {
+          return JSON.stringify([state.signedAt, state.documentName, state.auditLog.length, state.decisions, state.checks, state.dealStage]);
         }
 
         function handleFileUpload(file) {
@@ -2271,15 +2959,19 @@
             showReaderStatus('Document reader is still loading. Try again in a moment.', true);
             return;
           }
+          uploadRun += 1;
+          var run = uploadRun;
+          var stamp = '';
           showReaderStatus('Reading document...', false);
-          var currentExtractionWarning = document.getElementById('extraction-warning');
-          currentExtractionWarning.textContent = '';
-          currentExtractionWarning.classList.add('hidden');
           if (!window.Reader || typeof window.Reader.extract !== 'function') {
             showReaderStatus(readerLoadFailed ? 'Reader unavailable' : 'Document reader is still loading. Try again in a moment.', true);
             return;
           }
           window.Reader.extract(file).then(function (extracted) {
+            if (run !== uploadRun || isLocked()) {
+              showReaderStatus('', false);
+              return;
+            }
             if (!extracted || !extracted.ok) {
               var extractCode = extracted && extracted.error && extracted.error.code;
               var errMsg = extractCode === 'empty' || extractCode === 'scanned'
@@ -2294,11 +2986,8 @@
             }
             var submittedText = String(extracted.text).slice(0, RELAY_TEXT_LIMIT);
             var textWasCut = String(extracted.text).length > RELAY_TEXT_LIMIT;
-            var extractionWarning = document.getElementById('extraction-warning');
-            extractionWarning.textContent = textWasCut
-              ? 'Warning: document text was cut at the 60,000 character limit. Only the first 60,000 characters were sent to the AI service.'
-              : '';
-            extractionWarning.classList.toggle('hidden', !textWasCut);
+            var readNotes = (extracted.warnings || []).slice();
+            if (textWasCut) readNotes.unshift('Warning: document text was cut at the 60,000 character limit. Only the first 60,000 characters were sent to the AI service.');
             if (window.location.protocol === 'file:' && !window.RELAY_URL) {
               showReaderStatus('Reader unavailable', true);
               return;
@@ -2312,14 +3001,15 @@
               showReaderStatus('', false);
               return;
             }
+            stamp = reviewStamp();
             var controller = new AbortController();
             var timer = setTimeout(function () { controller.abort(); }, clientTimeout);
 
-            setUploadCooldown(90);
+            setUploadCooldown(window.UPLOAD_COOLDOWN_SECONDS === undefined ? 90 : window.UPLOAD_COOLDOWN_SECONDS);
             return fetch(relayUrl, {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({ text: submittedText, filename: file.name }),
+              body: JSON.stringify({ text: submittedText }),
               signal: controller.signal
             }).then(function (resp) {
               clearTimeout(timer);
@@ -2347,43 +3037,50 @@
               if (!data || typeof data !== 'object' || !data.facts || typeof data.facts !== 'object') {
                 throw new Error('bad_json');
               }
+              if (run !== uploadRun || isLocked() || stamp !== reviewStamp()) {
+                var lateMsg = 'The review changed while the document was being read, so the result was not used. Upload the file again if you still need it.';
+                showReaderStatus(run === uploadRun && !isLocked() ? lateMsg : '', false);
+                showSyncNotice(lateMsg);
+                return;
+              }
               var cleanFacts = emptyFacts();
               var rpFacts = (window.RULEPACK && window.RULEPACK.facts) || [];
               var foundCount = 0;
               var droppedCount = 0;
+              var mismatchCount = 0;
               for (var i = 0; i < rpFacts.length; i++) {
                 var fid = rpFacts[i].id;
                 var raw = Object.prototype.hasOwnProperty.call(data.facts, fid) ? data.facts[fid] : null;
                 var normalized = window.Reader.normalizeRelayFact(raw, function (quote) {
                   return window.ShariahEngine.verifyQuote(quote, submittedText);
-                });
+                }, window.ShariahEngine.checkValueAgainstQuote.bind(null, rpFacts[i]));
                 if (!normalized) {
                   if (raw && raw.state !== 'missing') droppedCount += 1;
                   continue;
                 }
                 if (normalized.state !== 'ambiguous') foundCount += 1;
+                if (normalized.note) mismatchCount += 1;
                 var segLoc = findSegmentLocator(extracted.segments, normalized.quote);
                 cleanFacts[fid] = {
                   value: normalized.value,
                   quote: normalized.quote,
-                  locator: segLoc || normalized.locator,
+                  locator: segLoc || (normalized.locator ? 'AI location, not checked: ' + normalized.locator : ''),
                   confidence: normalized.confidence,
                   state: normalized.state,
                   confirmedBy: null
                 };
+                if (normalized.note) cleanFacts[fid].note = normalized.note;
               }
               state.sampleKey = '';
               state.documentName = file.name;
-              state.facts = cleanFacts;
-              state.decisions = {};
-              state.signedAt = null;
-              state.filter = 'all';
-              state.auditLog = [];
-              factErrors = {};
-              loggedOverrideReasons = {};
-              lastOverrideReason = {};
-              showActionError('');
-              addAudit('upload', file.name + ' (' + file.size + ' bytes): ' + foundCount + ' facts found, ' + droppedCount + ' dropped by quote check');
+              clearDeal(normalizeFacts(cleanFacts));
+              addAudit('upload', file.name + ' (' + file.size + ' bytes): ' + foundCount + ' facts found, ' + droppedCount + ' dropped by quote check, ' + mismatchCount + ' marked ambiguous by value check' + (data.recovered ? ', partial AI result recovered' : ''));
+              if (data.mode === 'dummy') readNotes.push('Test reader. No AI was used. It only knows the sample texts.');
+              if (data.recovered) readNotes.push('Part of the AI result was unreadable. ' + foundCount + ' facts were recovered. Check every "Missing evidence" item against the document.');
+              if (mismatchCount) readNotes.push(mismatchCount + (mismatchCount === 1 ? ' value does' : ' values do') + ' not match the quote. Look for "Check this" in the list.');
+              if (droppedCount) readNotes.push(droppedCount + (droppedCount === 1 ? ' AI answer was' : ' AI answers were') + ' dropped because the quote is not in the document.');
+              if (!foundCount) readNotes.push('No facts were found. Check that this is the right document, or enter facts manually.');
+              state.readNotes = readNotes.join(' ');
               showReaderStatus('', false);
               setStep(2);
             }).catch(function (err) {
@@ -2397,7 +3094,9 @@
                   ? 'The AI returned an unreadable result. Retry in 90 seconds or use a sample.'
                   : (err.status === 429
                     ? 'AI service is busy. Wait 60 seconds and retry.'
-                    : (err.serverMessage || 'Model relay request failed.'));
+                    : (err.status === 413
+                      ? 'This document is too long for the AI service. Upload only the pages with the deal terms, or enter facts manually.'
+                      : (err.serverMessage || 'Model relay request failed.')));
                 showReaderStatus(relayMessage, true);
                 var statusDetail = document.createElement('small');
                 statusDetail.textContent = '(status ' + err.status + ', upstream ' + (err.upstreamStatus == null ? 'unknown' : err.upstreamStatus) + ')';
@@ -2445,16 +3144,16 @@
 
         document.getElementById('btn-sign').addEventListener('click', function () {
           if (isLocked()) return;
-          if (!requireScholarName()) return;
+          if (!requireOfficerName()) return;
           var evaluation = evaluateCurrent();
           if (!canSign(evaluation)) {
-            showActionError('Record a decision for every red, amber, or missing evidence rule (with a written reason for any override) before signing.');
+            showActionError('Finish the items in the list above the sign button first.');
             return;
           }
+          state.frozen = clone({ version: window.RULEPACK.version, sources: window.RULEPACK.sources, clauses: window.RULEPACK.clauses, evaluation: evaluation });
           state.signedAt = nowISO();
-          addAudit('sign', 'Record signed and locked by ' + state.scholarName.trim());
-          saveState();
-          setStep(5);
+          addAudit('sign', 'Record signed and locked by ' + state.officerName.trim());
+          if (saveState()) setStep(5);
         });
 
         document.getElementById('btn-download-json').addEventListener('click', function () {
@@ -2465,11 +3164,20 @@
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
           a.href = url;
-          a.download = 'shariahos-review-' + (state.sampleKey || 'manual') + '.json';
+          var ref = str(state.facts.dealRef.value).replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[-.]+|-+$/g, '').slice(0, 60);
+          a.download = 'shariahos-review-' + (ref || state.sampleKey || 'manual') + (state.signedAt ? '' : '-unsigned') + '.json';
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
+        });
+
+        ['return', 'refer'].forEach(function (choice) {
+          document.getElementById('btn-note-' + choice).addEventListener('click', function () {
+            copyText(buildRoutingNote(choice, evaluateCurrent()), function (ok) {
+              document.getElementById('note-status').textContent = ok ? 'Note copied. Paste it into your email or case system.' : 'Copy failed. Use Print or Download JSON.';
+            });
+          });
         });
 
         document.getElementById('btn-print').addEventListener('click', function () {

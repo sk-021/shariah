@@ -40,7 +40,7 @@
     {
       "id": "R7",
       "state": "grey",
-      "reason": "Missing evidence for: commitmentFee, facilityFee, earnestMoneyAtPromise."
+      "reason": "Missing evidence for: commitmentFee, facilityFee, securityDeposit, earnestMoneyAtPromise, documentCostSplit."
     },
     {
       "id": "R8",

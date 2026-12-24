@@ -7,9 +7,11 @@ const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
 const siteFiles = [
   'index.html',
-  'demo.html',
   'review.html',
   'commodity.html',
+  '404.html',
+  '_redirects',
+  '_headers',
   'engine',
   'reader',
   'vendor'

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>ShariahOS - Murabaha pre-review readiness</title>
-  <meta name="description" content="ShariahOS is a prototype readiness layer that shows what is met, missing or unclear in an Islamic finance deal before scholar review. Starting with Murabaha. Not a Shariah ruling.">
+  <meta name="description" content="ShariahOS helps bank Shariah officers check a Murabaha deal before it reaches the ISSC: what is met, missing or needs a ruling. Starting with Murabaha. Not a Shariah ruling.">
   <style>
     :root {
       color-scheme: light;
@@ -458,21 +458,22 @@
       <div class="nav-links">
         <a href="#problem">Problem</a>
         <a href="#deal-moves">How it works</a>
+        <a href="#roles">Who does what</a>
         <a href="#contracts">Coverage</a>
         <a href="#roadmap">Roadmap</a>
       </div>
-      <a class="nav-cta" href="demo.html">Try a deal</a>
+      <a class="nav-cta" href="review.html">Try a deal</a>
     </nav>
   </header>
 
   <main id="main" class="container">
     <section class="hero" data-reveal aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow">Murabaha pre-review readiness</p>
-        <h1 id="hero-title">Islamic finance deals, checked step by step.</h1>
-        <p class="hero-sub">Starting with Murabaha, a readiness layer that shows your team what is met, what is missing and what needs a scholar, before review.</p>
+        <p class="eyebrow">For Shariah officers in banks</p>
+        <h1 id="hero-title">Murabaha deals, checked before they reach the ISSC.</h1>
+        <p class="hero-sub">ShariahOS pulls the facts from a deal document, checks them against UAE law and the AAOIFI standard, and shows the officer what to send back, what to refer and what to file.</p>
         <div class="hero-actions">
-          <a class="button-primary" href="demo.html">Try a deal</a>
+          <a class="button-primary" href="review.html">Try a deal</a>
           <a class="hero-secondary" href="#deal-moves">See how it works</a>
         </div>
       </div>
@@ -512,10 +513,11 @@
           <p>Each step waits on a person and a file.</p>
         </article>
         <article class="problem-item">
-          <h3>Hard to explain</h3>
-          <p>Customers hear "this is Islamic" without the why.</p>
+          <h3>Hard to evidence</h3>
+          <p>When the ISSC or an auditor asks why, the answer sits in someone's inbox.</p>
         </article>
       </div>
+      <p class="section-footnote">This is our own view of the problem. It still needs checking with bank Shariah teams.</p>
     </section>
 
     <section class="page-section" id="deal-moves" data-reveal aria-labelledby="deal-moves-title">
@@ -551,22 +553,22 @@
             <article class="deal-step" data-step="1" data-status="met" data-symbol="[✓]" data-label="Met">
               <p class="deal-step-kicker">Step 1</p>
               <h3>Client promise</h3>
-              <p class="deal-step-copy">The client states in writing that they intend to buy the asset once the bank owns it.</p>
-              <p class="deal-rule"><span class="deal-rule-label">Rule</span><a href="demo.html">Promise stays separate from the sale.</a></p>
+              <p class="deal-step-copy">The client promises in writing to buy the asset once the bank owns it.</p>
+              <p class="deal-rule"><span class="deal-rule-label">Rule</span><a href="review.html">Promise stays separate from the sale.</a></p>
               <div class="deal-step-status" data-status="met"><span aria-hidden="true">[✓]</span><span>Met</span></div>
             </article>
             <article class="deal-step" data-step="2" data-status="missing" data-symbol="[?]" data-label="Missing evidence">
               <p class="deal-step-kicker">Step 2</p>
               <h3>Bank buys</h3>
               <p class="deal-step-copy">The bank buys the asset from the supplier, for its own account.</p>
-              <p class="deal-rule"><span class="deal-rule-label">Rule</span><a href="demo.html">No live prior contract between client and supplier.</a></p>
+              <p class="deal-rule"><span class="deal-rule-label">Rule</span><a href="review.html">No live prior contract between client and supplier.</a></p>
               <div class="deal-step-status" data-status="missing"><span aria-hidden="true">[?]</span><span>Missing evidence</span></div>
             </article>
             <article class="deal-step" data-step="3" data-status="issue" data-symbol="[!]" data-label="Issue found">
               <p class="deal-step-kicker">Step 3</p>
               <h3>Bank owns it</h3>
               <p class="deal-step-copy">The bank takes possession before it sells. Possession can be physical or constructive.</p>
-              <p class="deal-rule"><span class="deal-rule-label">Rule</span><a href="demo.html">Own and possess before sale.</a></p>
+              <p class="deal-rule"><span class="deal-rule-label">Rule</span><a href="review.html">Own and possess before sale.</a></p>
               <div class="deal-step-status" data-status="issue"><span aria-hidden="true">[!]</span><span>Issue found</span></div>
               <p class="deal-step-note">Sample shows possession after sale date.</p>
             </article>
@@ -574,12 +576,36 @@
               <p class="deal-step-kicker">Step 4</p>
               <h3>Sale to client</h3>
               <p class="deal-step-copy">The bank sells at the disclosed cost plus a fixed profit. The price is not linked to an index. Late payment does not increase the debt.</p>
-              <p class="deal-rule"><span class="deal-rule-label">Rule</span><a href="demo.html">Fixed price; no increase on late payment.</a></p>
+              <p class="deal-rule"><span class="deal-rule-label">Rule</span><a href="review.html">Fixed price; no increase on late payment.</a></p>
               <div class="deal-step-status" data-status="met"><span aria-hidden="true">[✓]</span><span>Met</span></div>
             </article>
           </div>
         </div>
-        <p class="section-footnote">Rule names come from the working rule pack in the demo. Source copy is unofficial and awaits scholar and UAE legal review.</p>
+        <p class="section-footnote">Rules cite <a href="https://uaelegislation.gov.ae/en/legislations/1610" target="_blank" rel="noopener noreferrer">Decree-Law 50/2022</a>, <a href="https://uaelegislation.gov.ae/en/legislations/4011" target="_blank" rel="noopener noreferrer">Decree-Law 25/2025 (Civil Code)</a>, <a href="https://rulebook.centralbank.ae/ar/entiresection/7373" target="_blank" rel="noopener noreferrer">CBUAE Regulation 1/2026</a>, <a href="https://www.centralbank.ae/media/rg0l3wlg/the-higher-shari-ah-authority-resolution-no-18-3-2018.pdf" target="_blank" rel="noopener noreferrer">HSA resolutions</a> and <a href="https://aaoifi.com/announcement/draft-english-translation-of-aaoifi-shariah-standards-1-61/?lang=en" target="_blank" rel="noopener noreferrer">AAOIFI SS8</a>. Every rule in the deal check links to its article. No scholar or UAE lawyer has reviewed the rule pack yet.</p>
+      </div>
+    </section>
+
+    <section class="page-section" id="roles" data-reveal aria-labelledby="roles-title">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">Who does what</p>
+          <h2 id="roles-title">The officer checks and routes. The ISSC rules.</h2>
+        </div>
+        <div class="problem-grid">
+          <article class="problem-item">
+            <h3>Return to business</h3>
+            <p>A date, price or document is wrong or missing. The note lists what to correct.</p>
+          </article>
+          <article class="problem-item">
+            <h3>Refer to the ISSC</h3>
+            <p>The point needs a ruling. The note carries the finding, the quote and the source.</p>
+          </article>
+          <article class="problem-item">
+            <h3>Close with evidence</h3>
+            <p>The officer holds evidence or an existing ruling that settles an open question.</p>
+          </article>
+        </div>
+        <p class="section-footnote">This follows the <a href="https://www.centralbank.ae/media/oyrdsg2b/standard-re-shari-ah-governance-for-islamic-financial-institutions.pdf" target="_blank" rel="noopener noreferrer">CBUAE Shari'ah Governance Standard</a>: control staff do not issue rulings and refer matters to the Internal Shari'ah Supervision Committee (Article 10.3). An issue found on a signed deal always goes to the ISSC, which must review and settle the fix (Article 8.3).</p>
       </div>
     </section>
 
@@ -600,7 +626,7 @@
             <h3>With</h3>
             <p class="comparison-line">Each step shown in order with its status.</p>
             <p class="comparison-line">Missing evidence is listed before review.</p>
-            <p class="comparison-line">Every reviewer decision is logged with a written reason.</p>
+            <p class="comparison-line">Every officer action is logged, with a note ready for business or the ISSC.</p>
           </article>
         </div>
       </div>
@@ -614,12 +640,12 @@
         </div>
         <div class="contract-grid">
           <article class="contract-card">
-            <h3><a href="demo.html">Murabaha to the purchase orderer</a></h3>
+            <h3><a href="review.html">Murabaha to the purchase orderer</a></h3>
             <span class="contract-status">Working in demo</span>
           </article>
           <article class="contract-card">
             <h3>Murabaha without prior promise</h3>
-            <span class="contract-status">Mapped. Rules pending</span>
+            <span class="contract-status">Covered by the same check</span>
           </article>
           <article class="contract-card">
             <h3>Commodity murabaha</h3>
@@ -629,30 +655,30 @@
           </article>
           <article class="contract-card">
             <h3>Ijara</h3>
-            <span class="contract-status">Named in the regulation. Rules await scholar review</span>
+            <span class="contract-status">In the regulation (Article 24). Rules not built</span>
           </article>
           <article class="contract-card">
             <h3>Istisna'a</h3>
-            <span class="contract-status">Named in the regulation. Rules await scholar review</span>
+            <span class="contract-status">In the regulation (Article 22). Rules not built</span>
           </article>
           <article class="contract-card">
             <h3>Salam</h3>
-            <span class="contract-status">Named in the regulation. Rules await scholar review</span>
+            <span class="contract-status">In the regulation (Article 23). Rules not built</span>
           </article>
           <article class="contract-card">
             <h3>Wakala</h3>
-            <span class="contract-status">Named in the regulation. Rules await scholar review</span>
+            <span class="contract-status">In the regulation (Article 27). Rules not built</span>
           </article>
           <article class="contract-card">
             <h3>Mudaraba</h3>
-            <span class="contract-status">Named in the regulation. Rules await scholar review</span>
+            <span class="contract-status">In the regulation (Article 26). Rules not built</span>
           </article>
           <article class="contract-card">
             <h3>Musharaka</h3>
-            <span class="contract-status">Named in the regulation. Rules await scholar review</span>
+            <span class="contract-status">In the regulation (Article 28). Rules not built</span>
           </article>
         </div>
-        <p class="contract-note">Contract list follows CBUAE Regulation No. 1/2026 as reported. Official text to be verified.</p>
+        <p class="contract-note">Article numbers are from the <a href="https://rulebook.centralbank.ae/ar/entiresection/7373" target="_blank" rel="noopener noreferrer">official Arabic text of CBUAE Regulation No. 1/2026</a>, which takes effect on 14 September 2027.</p>
       </div>
     </section>
 
@@ -665,12 +691,12 @@
         <div class="roadmap-list">
           <article class="roadmap-row">
             <p class="roadmap-layer">Layer 1</p>
-            <div><h3>Deal check</h3><p>Murabaha readiness check with reviewer decisions and an audit log.</p></div>
+            <div><h3>Deal check</h3><p>Murabaha check with officer actions, routing notes and an audit log.</p></div>
             <p class="roadmap-state">Built (prototype).</p>
           </article>
           <article class="roadmap-row">
             <p class="roadmap-layer">Layer 2</p>
-            <div><h3>Governance workspace</h3><p>Product templates, approval paths, a ruling library and an evidence vault for Shariah, legal and compliance teams.</p></div>
+            <div><h3>ISSC workspace</h3><p>Product templates, approval paths, a ruling library and an evidence vault for Shariah, legal and compliance teams.</p></div>
             <p class="roadmap-state">Planned. Not built.</p>
           </article>
           <article class="roadmap-row">
@@ -686,8 +712,8 @@
       <div class="container cta-inner">
         <h2 id="cta-title">See a deal checked.</h2>
         <div class="cta-actions">
-          <a class="cta-button" href="demo.html">Try a deal</a>
-          <p class="cta-note">Prototype for review. Not a ruling.</p>
+          <a class="cta-button" href="review.html">Try a deal</a>
+          <p class="cta-note">Prototype. Not a Shariah ruling.</p>
         </div>
       </div>
     </section>
@@ -695,7 +721,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p>Prototype. Rules are mapped from an unofficial source copy and await formal scholar and UAE legal review.</p>
+      <p>Prototype for bank Shariah officers. The officer checks and routes. Only the ISSC rules. The rule pack still needs review by a scholar and a UAE lawyer.</p>
     </div>
   </footer>
 

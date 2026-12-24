@@ -15,10 +15,10 @@ REPO = Path(__file__).resolve().parents[2]
 URL = (REPO / "review.html").as_uri()
 OUT_DIR = REPO / "tests" / "browser" / "out"
 BANNER = "Draft readiness check. Not a Shariah ruling."
-RAW_TOKEN_RE = re.compile(r"\b(discuss|load_sample|fact_edit|fact_confirm|null)\b")
+RAW_TOKEN_RE = re.compile(r"\b(discuss|confirm|override|load_sample|fact_edit|fact_confirm|null)\b")
 MONEY_RE = re.compile(r"\d,\d{3}")
 TIER_RE = re.compile(r"^T\d")
-OVERRIDE_ERROR = "A written reason is required to override a flag."
+OVERRIDE_ERROR = "A written reason is required to close a finding. Name the document or ruling."
 
 results = []
 
@@ -31,7 +31,7 @@ def record(width, name, ok, detail=""):
 
 
 def stored(page):
-    return page.evaluate("JSON.parse(localStorage.getItem('shariahos-review-v1') || '{}')")
+    return page.evaluate("JSON.parse(localStorage.getItem('shariahos-officer-review-v2') || '{}')")
 
 
 def audit_count(page):
@@ -141,21 +141,21 @@ def main():
             accepted = stored(page).get("facts", {}).get("costPrice", {}).get("value")
             record(width, "money input accepts commas", accepted == 1250000, f"stored={accepted!r}")
 
-            # T8 override with an empty reason
+            # T8 close with an empty reason
             page.click('#stepper button[data-step="4"]')
-            page.fill("#scholar-name", "Dr. Fix Check")
+            page.fill("#officer-name", "Dr. Fix Check")
             decisions_before = len(decision_actions(page))
-            page.check('input[name="dec-R2"][value="override"]')
-            decision_err = page.locator('[data-verdict-rule="R2"] .inline-error')
+            page.check('input[name="dec-R7"][value="close"]')
+            decision_err = page.locator('[data-verdict-rule="R7"] .inline-error')
             err_text = decision_err.inner_text().strip() if decision_err.is_visible() else ""
             decisions_after = len(decision_actions(page))
             record(
                 width,
-                "override with empty reason adds no decision entry",
+                "close with empty reason adds no decision entry",
                 decisions_after == decisions_before,
                 f"{decisions_before}->{decisions_after}",
             )
-            record(width, "override error text is exact", err_text == OVERRIDE_ERROR, err_text)
+            record(width, "close error text is exact", err_text == OVERRIDE_ERROR, err_text)
 
             # T9 tier chip and clauses on the verdict cards
             verdict_chips = page.evaluate(
@@ -178,10 +178,11 @@ def main():
             )
 
             # Complete the decisions and sign
-            page.fill("#dec-reason-R2", "Scholar verified the corrected schedule.")
-            page.evaluate("document.getElementById('dec-reason-R2').blur()")
-            page.check('input[name="dec-R7"][value="confirm"]')
-            page.check('input[name="dec-R8"][value="discuss"]')
+            page.fill("#dec-reason-R7", "Signed promise letter states it is binding.")
+            page.evaluate("document.getElementById('dec-reason-R7').blur()")
+            page.check('input[name="dec-R2"][value="return"]')
+            page.check('input[name="dec-R8"][value="refer"]')
+            page.select_option("#deal-stage", "draft")
             signed = page.evaluate("!document.getElementById('btn-sign').disabled")
             record(width, "sign enabled once every decision is recorded", signed)
             if signed:
@@ -241,7 +242,7 @@ def main():
                 record(
                     width,
                     "record rule-pack line prints",
-                    "Official CBUAE text not yet checked" in joined,
+                    "No scholar or UAE lawyer has reviewed the rules yet" in joined,
                 )
                 record(
                     width,

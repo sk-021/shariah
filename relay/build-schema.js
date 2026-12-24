@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const rulepackPath = path.join(__dirname, '..', 'docs', 'rulepack-v1.json');
+const rulepackPath = path.join(__dirname, '..', 'docs', 'rulepack-v2.json');
 const outPath = path.join(__dirname, 'schema.json');
 
 const rulepack = JSON.parse(fs.readFileSync(rulepackPath, 'utf8'));

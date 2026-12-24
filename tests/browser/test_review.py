@@ -27,6 +27,7 @@ with sync_playwright() as p:
                 accept_downloads=True
             )
             page = context.new_page()
+            page.on("dialog", lambda dialog: dialog.accept())
             console_errors = []
             page_errors = []
             page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
@@ -71,7 +72,7 @@ with sync_playwright() as p:
                 if sample_key == "mixed":
                     record("no horizontal scroll (step 3)", width, scheme, sw3 <= iw3 + 1, f"{sw3}<= {iw3}")
 
-                ev = page.evaluate("window.ShariahEngine.evaluate(JSON.parse(localStorage.getItem('shariahos-review-v1')).facts, window.RULEPACK)")
+                ev = page.evaluate("window.ShariahEngine.evaluate(JSON.parse(localStorage.getItem('shariahos-officer-review-v2')).facts, window.RULEPACK)")
                 flag_map = {x["id"]: x["flag"] for x in ev["rules"]}
                 ok = expected_check(ev["summary"], flag_map)
                 record(f"sample {sample_key} flags", width, scheme, ok, f"summary={ev['summary']}")
@@ -80,11 +81,11 @@ with sync_playwright() as p:
             page.click('#stepper button[data-step="1"]')
             page.select_option("#sample-select", "clean")
             page.click("#btn-load-sample")
-            before_audit = page.evaluate("JSON.parse(localStorage.getItem('shariahos-review-v1')).auditLog.length")
+            before_audit = page.evaluate("JSON.parse(localStorage.getItem('shariahos-officer-review-v2')).auditLog.length")
             page.fill("#fact-input-saleDate", "2026-09-01")
             page.dispatch_event("#fact-input-saleDate", "change")
-            after_state = page.evaluate("JSON.parse(localStorage.getItem('shariahos-review-v1'))")
-            after_ev = page.evaluate("window.ShariahEngine.evaluate(JSON.parse(localStorage.getItem('shariahos-review-v1')).facts, window.RULEPACK)")
+            after_state = page.evaluate("JSON.parse(localStorage.getItem('shariahos-officer-review-v2'))")
+            after_ev = page.evaluate("window.ShariahEngine.evaluate(JSON.parse(localStorage.getItem('shariahos-officer-review-v2')).facts, window.RULEPACK)")
             r1_flag = {x["id"]: x["flag"] for x in after_ev["rules"]}["R1"]
             record("edit fact flips R1 to red + audit", width, scheme, r1_flag == "red" and len(after_state["auditLog"]) > before_audit, f"R1={r1_flag}, audit={before_audit}->{len(after_state['auditLog'])}")
 
@@ -96,22 +97,23 @@ with sync_playwright() as p:
             sign_disabled_init = page.is_disabled("#btn-sign")
             record("sign disabled initially", width, scheme, sign_disabled_init)
 
-            # Enter scholar name
-            page.fill("#scholar-name", "Dr. Tariq Al-Mansoor")
-            # Choose Override on R2 without reason
-            page.check('input[name="dec-R2"][value="override"]')
-            err_visible = page.locator('[data-verdict-rule="R2"] .inline-error').is_visible()
-            err_text = page.locator('[data-verdict-rule="R2"] .inline-error').inner_text() if err_visible else ""
-            record("override without reason shows error", width, scheme, err_visible and "A written reason is required to override a flag." in err_text, err_text)
+            # Enter officer name
+            page.fill("#officer-name", "Dr. Tariq Al-Mansoor")
+            # Close R7 without a reason
+            page.check('input[name="dec-R7"][value="close"]')
+            err_visible = page.locator('[data-verdict-rule="R7"] .inline-error').is_visible()
+            err_text = page.locator('[data-verdict-rule="R7"] .inline-error').inner_text() if err_visible else ""
+            record("close without reason shows error", width, scheme, err_visible and "A written reason is required to close a finding." in err_text, err_text)
 
             # Still disabled until all decisions + override reason
             sign_disabled_partial = page.is_disabled("#btn-sign")
             record("sign disabled before all decisions", width, scheme, sign_disabled_partial)
 
             # Provide reason and complete R7, R8
-            page.fill("#dec-reason-R2", "Scholar verified corrected schedule matches cost plus profit.")
-            page.check('input[name="dec-R7"][value="confirm"]')
-            page.check('input[name="dec-R8"][value="discuss"]')
+            page.fill("#dec-reason-R7", "Signed promise letter states it is binding.")
+            page.check('input[name="dec-R2"][value="return"]')
+            page.check('input[name="dec-R8"][value="refer"]')
+            page.select_option("#deal-stage", "draft")
             if width in (390, 1366):
                 page.screenshot(path=str(SHOTS_DIR / f"step4-verdict-{width}-{scheme}.png"), full_page=True)
             sw4 = page.evaluate("document.documentElement.scrollWidth")
@@ -136,7 +138,7 @@ with sync_playwright() as p:
             dl_path = SHOTS_DIR / f"export-{width}-{scheme}.json"
             dl.save_as(str(dl_path))
             exported = json.loads(dl_path.read_text(encoding="utf-8"))
-            json_ok = exported.get("rulepackVersion") == "v1-draft" and bool(exported.get("signedAt")) and len(exported.get("auditLog", [])) > 0
+            json_ok = exported.get("rulepackVersion") == "v3-draft" and bool(exported.get("signedAt")) and len(exported.get("auditLog", [])) > 0
             record("JSON export valid + version", width, scheme, json_ok, f"version={exported.get('rulepackVersion')}")
 
             # Print emulation check

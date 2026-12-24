@@ -48,8 +48,8 @@ def main():
             record(width, "no file input in default DOM", file_inputs == 0, f"count={file_inputs}")
 
             body_text = page.locator("body").inner_text()
-            planned_text = "Document reader: planned, not in this demo"
-            record(width, "planned reader message present", planned_text in body_text)
+            planned_text = "Document upload is off on this link"
+            record(width, "upload-off message present", planned_text in body_text)
 
             record(
                 width,
@@ -60,15 +60,16 @@ def main():
 
             page.select_option("#sample-select", "mixed")
             page.click("#btn-load-sample")
-            page.fill("#scholar-name", "Dr. Browser Test")
+            page.fill("#officer-name", "Dr. Browser Test")
             page.click('#stepper button[data-step="4"]')
             for rule_id in ("R2", "R7", "R8"):
-                page.check(f'input[name="dec-{rule_id}"][value="confirm"]')
+                page.check(f'input[name="dec-{rule_id}"][value="return"]')
+            page.select_option("#deal-stage", "draft")
             page.click("#btn-sign")
 
             signed_state = page.evaluate(
                 """() => {
-                  const stored = JSON.parse(localStorage.getItem('shariahos-review-v1') || '{}');
+                  const stored = JSON.parse(localStorage.getItem('shariahos-officer-review-v2') || '{}');
                   const banner = document.getElementById('locked-banner');
                   return Boolean(
                     stored.signedAt &&
