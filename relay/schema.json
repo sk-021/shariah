@@ -61,8 +61,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -74,12 +72,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -97,8 +89,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -110,12 +100,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -133,8 +117,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -146,12 +128,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -169,8 +145,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -182,12 +156,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -205,8 +173,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -218,12 +184,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -241,8 +201,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -262,12 +220,6 @@
               "quote": {
                 "type": "string"
               },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
-              },
               "state": {
                 "type": "string",
                 "enum": [
@@ -284,8 +236,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -304,12 +254,6 @@
               "quote": {
                 "type": "string"
               },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
-              },
               "state": {
                 "type": "string",
                 "enum": [
@@ -326,8 +270,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -339,12 +281,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -362,8 +298,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -375,12 +309,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -398,8 +326,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -411,12 +337,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -434,8 +354,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -447,12 +365,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -470,8 +382,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -491,12 +401,6 @@
               "quote": {
                 "type": "string"
               },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
-              },
               "state": {
                 "type": "string",
                 "enum": [
@@ -513,8 +417,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -526,12 +428,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -549,8 +445,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -570,12 +464,6 @@
               "quote": {
                 "type": "string"
               },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
-              },
               "state": {
                 "type": "string",
                 "enum": [
@@ -592,8 +480,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -605,12 +491,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -628,8 +508,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -641,12 +519,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -664,8 +536,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -677,12 +547,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -700,8 +564,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -713,12 +575,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -736,8 +592,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -757,12 +611,6 @@
               "quote": {
                 "type": "string"
               },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
-              },
               "state": {
                 "type": "string",
                 "enum": [
@@ -779,8 +627,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -792,12 +638,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -815,8 +655,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -828,12 +666,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -851,8 +683,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -864,12 +694,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -887,8 +711,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -900,12 +722,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -923,8 +739,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -936,12 +750,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -959,8 +767,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -972,12 +778,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -995,8 +795,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1008,12 +806,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -1031,8 +823,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1044,12 +834,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -1067,8 +851,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1080,12 +862,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -1103,8 +879,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1127,12 +901,6 @@
               "quote": {
                 "type": "string"
               },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
-              },
               "state": {
                 "type": "string",
                 "enum": [
@@ -1149,8 +917,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1162,12 +928,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -1185,8 +945,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1198,12 +956,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -1221,8 +973,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1234,12 +984,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -1257,8 +1001,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1270,12 +1012,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -1293,8 +1029,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1306,12 +1040,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -1329,8 +1057,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1342,12 +1068,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -1365,8 +1085,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1386,12 +1104,6 @@
               "quote": {
                 "type": "string"
               },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
-              },
               "state": {
                 "type": "string",
                 "enum": [
@@ -1408,8 +1120,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1430,12 +1140,6 @@
               "quote": {
                 "type": "string"
               },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
-              },
               "state": {
                 "type": "string",
                 "enum": [
@@ -1452,8 +1156,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1465,12 +1167,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -1488,8 +1184,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1501,12 +1195,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -1524,8 +1212,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1537,12 +1223,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",
@@ -1560,8 +1240,6 @@
             "required": [
               "value",
               "quote",
-              "locator",
-              "confidence",
               "state"
             ],
             "properties": {
@@ -1573,12 +1251,6 @@
               },
               "quote": {
                 "type": "string"
-              },
-              "locator": {
-                "type": "string"
-              },
-              "confidence": {
-                "type": "number"
               },
               "state": {
                 "type": "string",

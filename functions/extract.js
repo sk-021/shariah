@@ -1,6 +1,6 @@
 // Cloudflare Pages Function: POST /extract
-// Environment variables: GROQ_API_KEY, GROQ_MODEL, RELAY_MODE ('dummy' or 'live'),
-// optional GROQ_BASE_URL, ALLOWED_ORIGINS, UPSTREAM_TIMEOUT_MS
+// Uses GEMINI_API_KEY first and GROQ_API_KEY as backup. AI_PROVIDER ('gemini' or 'groq') changes which goes first.
+// Other variables: RELAY_MODE ('dummy' or 'live'), GEMINI_MODEL, GROQ_MODEL, ALLOWED_ORIGINS, UPSTREAM_TIMEOUT_MS
 
 import RULEPACK from '../engine/rulepack.js';
 import ENGINE from '../engine/engine.js';
@@ -14,6 +14,10 @@ const MAX_STRING_LEN = 500;
 const MAX_QUOTE_LEN = 600;
 const MAX_LOCATOR_LEN = 120;
 const DEFAULT_GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const DEFAULT_GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+// Room for a full answer in Arabic plus the model's own thinking.
+const GEMINI_MAX_TOKENS = 16000;
 const DEFAULT_TIMEOUT_MS = 25000;
 const DEFAULT_MAX_TOKENS = 5000;
 // Groq logs, 23 to 25 Dec 2026: full answers used about 3100 to 3700 tokens. Less room than this cuts them off.
@@ -41,6 +45,10 @@ const SYSTEM_PROMPT = [
   '11. breachCompensationBasis is "includes-lost-profit" if the client also pays lost profit, opportunity cost or cost of funds. profitDisclosedSeparately is true if the document states both the cost and the profit.',
   '12. The document may be in Arabic. Keep each quote in the original language.'
 ].join('\n');
+
+// Used when a service refuses the strict form. The answer is still checked field by field.
+const PLAIN_FORM = 'Answer with one JSON object only: {"facts":{"<id>":{"value":...,"quote":"...","state":"found|missing|ambiguous"}}}. Include every id below.\n' +
+  RULEPACK.facts.map((f) => f.id + ': ' + (f.type === 'enum' ? 'one of ' + f.values.join(', ') : f.type)).join('\n');
 
 function jsonResponse(body, status) {
   return new Response(JSON.stringify(body), {
@@ -202,82 +210,60 @@ function buildDummyFacts(text) {
   return sanitizeModelFacts(out);
 }
 
-export async function onRequestPost(context) {
-  const req = context && context.request;
-  const env = (context && context.env) || {};
+function setting(value, fallback) {
+  return value == null ? fallback : String(value);
+}
 
-  if (!req || req.method !== 'POST') {
-    return jsonResponse({ error: 'Method not allowed.' }, 405);
-  }
+function positiveInteger(value, fallback) {
+  const number = value == null || value === '' ? fallback : Number(value);
+  return Number.isInteger(number) && number > 0 ? number : fallback;
+}
 
-  // Other websites must not spend this project's AI quota. With no allowlist, a request that
-  // names an origin must come from this same site.
-  const allowedOriginsRaw = typeof env.ALLOWED_ORIGINS === 'string' ? env.ALLOWED_ORIGINS.trim() : '';
-  const origin = req.headers && typeof req.headers.get === 'function' ? (req.headers.get('origin') || '') : '';
-  if (allowedOriginsRaw) {
-    const allowed = allowedOriginsRaw.split(',').map((s) => s.trim()).filter(Boolean);
-    if (!origin || !allowed.includes(origin)) {
-      return jsonResponse({ error: 'Origin not permitted.' }, 403);
-    }
-  } else if (origin && origin !== new URL(req.url).origin) {
-    return jsonResponse({ error: 'Origin not permitted.' }, 403);
-  }
-
-  let rawBody;
-  try {
-    rawBody = await req.text();
-  } catch {
-    return jsonResponse({ error: 'Could not read request body.' }, 400);
-  }
-
-  const bodyBytes = new TextEncoder().encode(rawBody || '').byteLength;
-  if (bodyBytes > MAX_BODY_BYTES) {
-    return jsonResponse({ error: 'Request body exceeds the 200 KB limit.' }, 413);
-  }
-
-  let body;
-  try {
-    body = JSON.parse(rawBody || '{}');
-  } catch {
-    return jsonResponse({ error: 'Invalid JSON request body.' }, 400);
-  }
-
-  const text = body && typeof body.text === 'string' ? body.text : '';
-  const filename = body && typeof body.filename === 'string' ? capStr(body.filename, 200) : 'document';
-  if (!text.trim()) {
-    return jsonResponse({ error: NO_READABLE_TEXT_MESSAGE }, 400);
-  }
-  if (text.length > MAX_TEXT_CHARS) {
-    return jsonResponse({ error: 'Document text exceeds the 60000 character limit.' }, 413);
-  }
-
-  const mode = String(env.RELAY_MODE || '').toLowerCase();
-  const apiKey = env.GROQ_API_KEY || '';
-  const model = env.GROQ_MODEL == null ? 'openai/gpt-oss-120b' : String(env.GROQ_MODEL);
-  const reasoningEffort = env.GROQ_REASONING_EFFORT == null ? 'low' : String(env.GROQ_REASONING_EFFORT);
+function listProviders(env) {
   const temperatureValue = env.GROQ_TEMPERATURE == null || env.GROQ_TEMPERATURE === '' ? 0 : Number(env.GROQ_TEMPERATURE);
-  const temperature = Number.isFinite(temperatureValue) ? temperatureValue : 0;
-  const maxTokensValue = env.GROQ_MAX_TOKENS == null || env.GROQ_MAX_TOKENS === '' ? DEFAULT_MAX_TOKENS : Number(env.GROQ_MAX_TOKENS);
-  const maxTokens = Number.isInteger(maxTokensValue) && maxTokensValue > 0 ? maxTokensValue : DEFAULT_MAX_TOKENS;
-  if (!/^[a-z0-9._\/-]+$/i.test(model) || /^gsk_/i.test(model) || !['none', 'minimal', 'low', 'medium', 'high'].includes(reasoningEffort)) {
-    return jsonResponse({ error: 'Invalid model relay configuration.' }, 500);
-  }
-  const groqUrl = env.GROQ_BASE_URL || DEFAULT_GROQ_URL;
-  const timeoutMs = Number(env.UPSTREAM_TIMEOUT_MS) > 0 ? Number(env.UPSTREAM_TIMEOUT_MS) : DEFAULT_TIMEOUT_MS;
+  const all = [
+    {
+      name: 'gemini',
+      apiKey: String(env.GEMINI_API_KEY || '').trim(),
+      url: env.GEMINI_BASE_URL || DEFAULT_GEMINI_URL,
+      model: setting(env.GEMINI_MODEL, DEFAULT_GEMINI_MODEL),
+      reasoningEffort: setting(env.GEMINI_REASONING_EFFORT, 'low'),
+      temperature: 0,
+      maxTokens: GEMINI_MAX_TOKENS,
+      timeoutMs: 60000
+    },
+    {
+      name: 'groq',
+      apiKey: env.GROQ_API_KEY || '',
+      url: env.GROQ_BASE_URL || DEFAULT_GROQ_URL,
+      model: setting(env.GROQ_MODEL, 'openai/gpt-oss-120b'),
+      reasoningEffort: setting(env.GROQ_REASONING_EFFORT, 'low'),
+      temperature: Number.isFinite(temperatureValue) ? temperatureValue : 0,
+      maxTokens: positiveInteger(env.GROQ_MAX_TOKENS, DEFAULT_MAX_TOKENS),
+      timeoutMs: DEFAULT_TIMEOUT_MS
+    }
+  ].filter((provider) => provider.apiKey);
+  const first = String(env.AI_PROVIDER || '').toLowerCase();
+  return all.sort((a, b) => Number(b.name === first) - Number(a.name === first));
+}
 
-  if (mode === 'dummy' || !apiKey) {
-    const facts = buildDummyFacts(text);
-    return jsonResponse({
-      mode: 'dummy',
-      filename: filename,
-      facts: facts
-    }, 200);
-  }
+function validProvider(provider) {
+  return /^[a-z0-9._\/-]+$/i.test(provider.model) && !/^(gsk_|AIza|AQ\.)/i.test(provider.model) &&
+    ['none', 'minimal', 'low', 'medium', 'high'].includes(provider.reasoningEffort);
+}
 
+// Some services wrap JSON in a code fence, or their error in a list.
+function parseJsonText(content) {
+  return JSON.parse(content.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, ''));
+}
+
+async function askModel(provider, text, filename, env) {
+  const { apiKey, model, maxTokens } = provider;
+  const timeoutMs = Number(env.UPSTREAM_TIMEOUT_MS) > 0 ? Number(env.UPSTREAM_TIMEOUT_MS) : provider.timeoutMs;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-  const send = (tokens) => fetch(groqUrl, {
+  const send = (tokens, plain) => fetch(provider.url, {
     method: 'POST',
     headers: {
       'authorization': 'Bearer ' + apiKey,
@@ -285,17 +271,14 @@ export async function onRequestPost(context) {
     },
     body: JSON.stringify(Object.assign({
       model: model,
-      temperature: temperature,
+      temperature: provider.temperature,
       max_tokens: tokens,
       messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'system', content: plain ? SYSTEM_PROMPT + '\n' + PLAIN_FORM : SYSTEM_PROMPT },
         { role: 'user', content: 'DOCUMENT DATA:\n' + text }
       ],
-      response_format: {
-        type: 'json_schema',
-        json_schema: SCHEMA
-      }
-    }, reasoningEffort.trim() ? { reasoning_effort: reasoningEffort.trim() } : {})),
+      response_format: plain ? { type: 'json_object' } : { type: 'json_schema', json_schema: SCHEMA }
+    }, { reasoning_effort: provider.reasoningEffort })),
     signal: controller.signal
   });
 
@@ -307,6 +290,9 @@ export async function onRequestPost(context) {
       const tooLarge = /Limit (\d+), Requested (\d+)/.exec(await upstream.clone().text());
       const smaller = tooLarge ? maxTokens - (Number(tooLarge[2]) - Number(tooLarge[1])) - SIZE_MARGIN_TOKENS : 0;
       if (smaller >= MIN_MAX_TOKENS && smaller < maxTokens) upstream = await send(smaller);
+    }
+    if (provider.name === 'gemini' && upstream.status === 400 && !/api key/i.test(await upstream.clone().text())) {
+      upstream = await send(maxTokens, true);
     }
   } catch (err) {
     clearTimeout(timer);
@@ -328,6 +314,7 @@ export async function onRequestPost(context) {
     let upstreamBody = {};
     try {
       upstreamBody = await upstream.json();
+      if (Array.isArray(upstreamBody)) upstreamBody = upstreamBody[0] || {};
     } catch {
       upstreamBody = {};
     }
@@ -400,8 +387,10 @@ export async function onRequestPost(context) {
   const content = completion && completion.choices && completion.choices[0] && completion.choices[0].message && completion.choices[0].message.content;
   let parsed;
   try {
-    parsed = typeof content === 'string' ? JSON.parse(content) : content;
+    parsed = typeof content === 'string' ? parseJsonText(content) : content;
   } catch {
+    const recovered = recoverFacts(String(content));
+    if (recovered) return jsonResponse({ mode: 'live', model: model, filename: filename, facts: finishFacts(recovered, text), recovered: true }, 200);
     return jsonResponse({ error: 'Model returned invalid JSON facts.' }, 502);
   }
 
@@ -427,4 +416,72 @@ export async function onRequestPost(context) {
   }
   if (choice && choice.finish_reason !== undefined) result.finish_reason = choice.finish_reason;
   return jsonResponse(result, 200);
+}
+
+export async function onRequestPost(context) {
+  const req = context && context.request;
+  const env = (context && context.env) || {};
+
+  if (!req || req.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed.' }, 405);
+  }
+
+  // Other websites must not spend this project's AI quota. With no allowlist, a request that
+  // names an origin must come from this same site.
+  const allowedOriginsRaw = typeof env.ALLOWED_ORIGINS === 'string' ? env.ALLOWED_ORIGINS.trim() : '';
+  const origin = req.headers && typeof req.headers.get === 'function' ? (req.headers.get('origin') || '') : '';
+  if (allowedOriginsRaw) {
+    const allowed = allowedOriginsRaw.split(',').map((s) => s.trim()).filter(Boolean);
+    if (!origin || !allowed.includes(origin)) {
+      return jsonResponse({ error: 'Origin not permitted.' }, 403);
+    }
+  } else if (origin && origin !== new URL(req.url).origin) {
+    return jsonResponse({ error: 'Origin not permitted.' }, 403);
+  }
+
+  let rawBody;
+  try {
+    rawBody = await req.text();
+  } catch {
+    return jsonResponse({ error: 'Could not read request body.' }, 400);
+  }
+
+  const bodyBytes = new TextEncoder().encode(rawBody || '').byteLength;
+  if (bodyBytes > MAX_BODY_BYTES) {
+    return jsonResponse({ error: 'Request body exceeds the 200 KB limit.' }, 413);
+  }
+
+  let body;
+  try {
+    body = JSON.parse(rawBody || '{}');
+  } catch {
+    return jsonResponse({ error: 'Invalid JSON request body.' }, 400);
+  }
+
+  const text = body && typeof body.text === 'string' ? body.text : '';
+  const filename = body && typeof body.filename === 'string' ? capStr(body.filename, 200) : 'document';
+  if (!text.trim()) {
+    return jsonResponse({ error: NO_READABLE_TEXT_MESSAGE }, 400);
+  }
+  if (text.length > MAX_TEXT_CHARS) {
+    return jsonResponse({ error: 'Document text exceeds the 60000 character limit.' }, 413);
+  }
+
+  const mode = String(env.RELAY_MODE || '').toLowerCase();
+  const providers = mode === 'dummy' ? [] : listProviders(env);
+  if (!providers.length) {
+    return jsonResponse({ mode: 'dummy', filename: filename, facts: buildDummyFacts(text) }, 200);
+  }
+  if (providers.some((provider) => !validProvider(provider))) {
+    return jsonResponse({ error: 'Invalid model relay configuration.' }, 500);
+  }
+
+  // The backup is asked only when the first service fails. If both fail, the first error is shown.
+  let firstFailure = null;
+  for (const provider of providers) {
+    const response = await askModel(provider, text, filename, env);
+    if (response.status === 200) return response;
+    if (!firstFailure) firstFailure = response;
+  }
+  return firstFailure;
 }

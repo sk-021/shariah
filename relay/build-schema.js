@@ -29,12 +29,10 @@ for (const fact of rulepack.facts) {
   properties[fact.id] = {
     type: 'object',
     additionalProperties: false,
-    required: ['value', 'quote', 'locator', 'confidence', 'state'],
+    required: ['value', 'quote', 'state'],
     properties: {
       value: valueSchemaForFact(fact),
       quote: { type: 'string' },
-      locator: { type: 'string' },
-      confidence: { type: 'number' },
       state: { type: 'string', enum: ['found', 'missing', 'ambiguous'] }
     }
   };

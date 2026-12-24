@@ -13,14 +13,17 @@
 
 In the Pages project's **Settings** > **Variables and Secrets**, add these names for both Production and Preview as appropriate:
 
-- `GROQ_API_KEY`
+- `GEMINI_API_KEY` (asked first)
+- `GEMINI_MODEL` (default `gemini-3.5-flash-lite`)
+- `AI_PROVIDER` (`groq` asks Groq first)
+- `GROQ_API_KEY` (backup)
 - `GROQ_MODEL`
 - `RELAY_MODE`
 - `GROQ_BASE_URL`
 - `ALLOWED_ORIGINS`
 - `UPSTREAM_TIMEOUT_MS`
 
-`GROQ_API_KEY` is a secret. The function supports the optional `ALLOWED_ORIGINS` origin allowlist. When set, it accepts requests only when the request's `Origin` matches an entry. When not set, a request that names an `Origin` must come from the same site. Do not commit credentials or `.dev.vars` to the repository.
+`GEMINI_API_KEY` and `GROQ_API_KEY` are secrets. The function supports the optional `ALLOWED_ORIGINS` origin allowlist. When set, it accepts requests only when the request's `Origin` matches an entry. When not set, a request that names an `Origin` must come from the same site. Do not commit credentials or `.dev.vars` to the repository.
 
 After changing variables, redeploy the project so the new deployment receives them.
 

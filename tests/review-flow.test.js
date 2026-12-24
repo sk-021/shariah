@@ -25,7 +25,7 @@ assert.match(review, /Facts confirmed by officer: /);
 assert.match(review, /e\.action === 'upload'/);
 assert.match(review, /factEntry\.state === 'ambiguous'[\s\S]*?AMBIGUOUS_NO_QUOTE_MESSAGE/);
 assert.match(review, /relayError\.upstreamCode = errorData && errorData\.upstreamCode/);
-assert.match(review, /err\.upstreamCode === 'json_validate_failed'[\s\S]*?'The AI returned an unreadable result\. Retry in 90 seconds or use a sample\.'/);
+assert.match(review, /err\.upstreamCode === 'json_validate_failed'[\s\S]*?'The AI returned an unreadable result\. Retry in a minute or use a sample\.'/);
 assert.match(review, /AI service is busy\. Wait 60 seconds and retry\./);
 assert.doesNotMatch(review, /failed_generation/);
 assert.match(review, /Record signed and locked by '\s*\+ state\.officerName \+ ' on '\s*\+ formatLocalTimestamp\(state\.signedAt\)/);

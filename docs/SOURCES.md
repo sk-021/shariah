@@ -62,5 +62,5 @@ Where the Civil Code is looser than SS8 or Decree-Law 50/2022 (court-ordered per
 - The reader has no field for "supplier owns the client".
 - A feasibility fee the client did not request is not checked.
 - Actual collection costs have no field of their own. They show as Needs review.
-- The AI service on its free plan allows 8,000 tokens per request. That fits only a short deal summary of a few pages at most. A full contract needs a paid or private service.
+- Testing uses Gemini on Google's free tier, with Groq as backup. Google may use that text to improve its products, so use test files only. Real contracts need a paid or private service the bank has approved.
 - The rule pack covers UAE law. Another country needs its own rule pack.
