@@ -3076,6 +3076,7 @@
               if (data.recovered) readNotes.push('Part of the AI result was unreadable. ' + foundCount + ' facts were recovered. Check every "Missing evidence" item against the document.');
               if (mismatchCount) readNotes.push(mismatchCount + (mismatchCount === 1 ? ' value does' : ' values do') + ' not match the quote. Look for "Check this" in the list.');
               if (droppedCount) readNotes.push(droppedCount + (droppedCount === 1 ? ' AI answer was' : ' AI answers were') + ' dropped because the quote is not in the document.');
+              if (foundCount && !/murabah|مرابحة|cost[- ]plus/i.test(submittedText)) readNotes.push('This may not be a Murabaha document. The word does not appear in it.');
               if (!foundCount) readNotes.push('No facts were found. Check that this is the right document, or enter facts manually.');
               state.readNotes = readNotes.join(' ');
               showReaderStatus('', false);
@@ -3089,7 +3090,7 @@
               } else if (err && typeof err.status === 'number') {
                 var relayMessage = err.upstreamCode === 'json_validate_failed'
                   ? 'The AI returned an unreadable result. Retry in a minute or use a sample.'
-                  : (err.status === 429
+                  : (err.status === 429 || err.upstreamStatus === 503
                     ? 'AI service is busy. Wait 60 seconds and retry.'
                     : (err.status === 413
                       ? 'This document is too long for the AI service. Upload only the pages with the deal terms, or enter facts manually.'

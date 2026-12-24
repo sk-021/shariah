@@ -126,6 +126,10 @@
     if (!spec || value === null || value === undefined) return '';
     var text = asciiDigits(normalizeText(quote || ''));
     if (!text) return 'No quote to check this value against.';
+    if (spec.id === 'earnestMoneyAtPromise' && value > 0 && /hamish|jiddiy|security (deposit|margin)|هامش/.test(text) &&
+        !/urbun|arbun|earnest|down ?payment|عربون/.test(text)) {
+      return 'The quote is about a security deposit, not earnest money.';
+    }
     if (spec.type === 'number') {
       var numbers = numbersIn(text);
       var money = spec.id !== 'supplierClientOwnershipPct';
@@ -167,6 +171,7 @@
     if (Object.prototype.hasOwnProperty.call(CLEARING_NO, spec.id) && value === CLEARING_NO[spec.id] && !saysNo(text) &&
         !(spec.id === 'supplierRelationToClient' && /\b(independent|unrelated|third[ -]party)\b|مستقل/.test(text)) &&
         !(spec.id === 'saleAutomaticOnPossession' && /\b(requires?|required|until|offer and acceptance)\b/.test(text)) &&
+        !(spec.id === 'boughtFromClientOrAgent' && /from the (dealer|supplier|seller|manufacturer)|من المورد/.test(text)) &&
         !(spec.id === 'indexLinkedAtSale' && /\bfixed\b|ثابت/.test(text))) {
       return 'The quote does not clearly say no.';
     }
@@ -193,9 +198,10 @@
       return false;
     }
     if (normDoc.indexOf(normQuote) !== -1) return true;
-    // PDF lines can break inside a word ("possessio n"). Ignore spacing, but only for longer quotes.
-    var tightQuote = normQuote.replace(/ /g, '');
-    return tightQuote.length >= 20 && normDoc.replace(/ /g, '').indexOf(tightQuote) !== -1;
+    // PDF lines can break inside a word ("possessio n"), and the AI leaves out table marks such as
+    // | and [ ]. Ignore both, but only for longer quotes. Words and numbers must still match.
+    var tightQuote = normQuote.replace(/[ |\[\]]/g, '');
+    return tightQuote.length >= 20 && normDoc.replace(/[ |\[\]]/g, '').indexOf(tightQuote) !== -1;
   }
 
   function hasConfirmedBy(entry) {
