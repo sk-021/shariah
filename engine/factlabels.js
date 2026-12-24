@@ -274,7 +274,7 @@
     unknown: 'Not stated',
     binding: 'Binding',
     'non-binding': 'Non-binding',
-    existed: 'Existed before',
+    existed: 'Existed, now ended',
     live: 'Live at purchase',
     'blood-or-marital': 'Blood or marital relation',
     affiliate: 'Affiliate or group company',

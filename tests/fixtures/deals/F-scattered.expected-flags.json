@@ -5,7 +5,7 @@
     {
       "id": "R1",
       "state": "amber",
-      "reason": "Possession date (2026-02-08) is before bank purchase date (2026-02-10)."
+      "reason": "Possession date (2026-02-08) is before bank purchase date (2026-02-10). Check who held the asset and when ownership passed to the bank."
     },
     {
       "id": "R2",
@@ -15,7 +15,7 @@
     {
       "id": "R3",
       "state": "red",
-      "reason": "Prior client-supplier sale contract status is live. Client accepted a supplier offer prior to bank purchase."
+      "reason": "A client-supplier sale contract on this item is still live. Client accepted a supplier offer before the bank purchase."
     },
     {
       "id": "R10",
@@ -30,12 +30,12 @@
     {
       "id": "R5",
       "state": "green",
-      "reason": "Essential terms of the sale are stated in the promise."
+      "reason": "Essential terms of the sale are stated in the promise. Check they cover the asset, the price or price method, and the period or date."
     },
     {
       "id": "R6",
       "state": "red",
-      "reason": "Breach compensation basis (percentage) goes beyond actual damage."
+      "reason": "Breach compensation is a percentage. Only direct actual damage is allowed."
     },
     {
       "id": "R7",
@@ -45,7 +45,7 @@
     {
       "id": "R8",
       "state": "red",
-      "reason": "Late payment amount goes to added-to-debt. A rescheduling fee is charged."
+      "reason": "Late payment amount is added to the client's debt. A rescheduling fee is charged."
     },
     {
       "id": "R9",

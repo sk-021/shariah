@@ -38,6 +38,7 @@ def main():
                 for scheme in ("light", "dark"):
                     ctx = browser.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme)
                     page = ctx.new_page()
+                    page.add_init_script("window.UPLOAD_COOLDOWN_SECONDS = 0")
                     page.on("dialog", lambda dialog: dialog.accept())
                     external_reqs = []
                     console_errors = []
@@ -53,7 +54,7 @@ def main():
                     page.wait_for_timeout(1500)
                     # Privacy notice check
                     body_txt = page.locator("#step-1").inner_text()
-                    priv_ok = "The text of this file is sent to an external AI service to find facts. Use synthetic documents only." in body_txt
+                    priv_ok = "The document's text will be sent to an external AI service to find facts." in body_txt
                     record("privacy notice visible", width, scheme, priv_ok)
                     page.screenshot(path=str(SHOTS / f"upload-{width}-{scheme}.png"), full_page=False)
 
@@ -64,7 +65,7 @@ def main():
                         page.wait_for_selector("#step-2:not(.hidden)", timeout=10000)
                         if ext == "pdf" and scheme == "light":
                             page.screenshot(path=str(SHOTS / f"facts-loaded-pdf-{width}-{scheme}.png"), full_page=False)
-                        ev = page.evaluate("window.ShariahEngine.evaluate(JSON.parse(localStorage.getItem('shariahos-review-v1')).facts, window.RULEPACK)")
+                        ev = page.evaluate("window.ShariahEngine.evaluate(JSON.parse(localStorage.getItem('shariahos-officer-review-v2')).facts, window.RULEPACK)")
                         flags = {r["id"]: r["flag"] for r in ev["rules"]}
                         ok_flags = all(flags[k] == "green" for k in ["R1","R2","R3","R10","R4","R5","R6","R7","R8","R9"]) and ev["summary"]["itemsToResolve"] == 0
                         sw = page.evaluate("document.documentElement.scrollWidth")
@@ -74,12 +75,12 @@ def main():
                     # Scanned PDF (wait for exact message, avoiding transient "Reading document...")
                     page.click('#stepper button[data-step="1"]')
                     page.set_input_files("#file-upload", str(FIX / "scanned.pdf"))
-                    page.wait_for_function("document.getElementById('reader-status').textContent.includes('Scanned file: text not readable')", timeout=10000)
+                    page.wait_for_function("document.getElementById('reader-status').textContent.includes('No readable text (scanned file?)')", timeout=10000)
                     sc_txt = page.locator("#reader-status").inner_text().strip()
                     fb_vis = page.locator("#reader-fallback").is_visible()
                     if scheme == "light":
                         page.screenshot(path=str(SHOTS / f"error-scanned-{width}-{scheme}.png"), full_page=False)
-                    record("scanned PDF error + fallbacks", width, scheme, "Scanned file: text not readable" in sc_txt and fb_vis, sc_txt)
+                    record("scanned PDF error + fallbacks", width, scheme, "No readable text (scanned file?)" in sc_txt and fb_vis, sc_txt)
 
                     # Unsupported extension (.png)
                     page.set_input_files("#file-upload", {"name": "photo.png", "mimeType": "image/png", "buffer": b"\x89PNG\r\n\x1a\n"})
@@ -106,13 +107,12 @@ def main():
                     page.unroute("**/extract")
                     page.evaluate("delete window.RELAY_TIMEOUT_MS;")
 
-                    # Upload adds exactly 1 audit entry with filename, size, found, dropped
-                    audit_before = page.evaluate("JSON.parse(localStorage.getItem('shariahos-review-v1') || '{}').auditLog?.length || 0")
+                    # Upload starts a fresh log with exactly 1 entry: filename, size, found, dropped
                     page.set_input_files("#file-upload", str(FIX / "clean.txt"))
                     page.wait_for_selector("#step-2:not(.hidden)", timeout=10000)
-                    audit_after = page.evaluate("JSON.parse(localStorage.getItem('shariahos-review-v1')).auditLog")
+                    audit_after = page.evaluate("JSON.parse(localStorage.getItem('shariahos-officer-review-v2')).auditLog")
                     last_ev = audit_after[-1]
-                    audit_ok = (len(audit_after) == audit_before + 1
+                    audit_ok = (len(audit_after) == 1
                                 and last_ev["action"] == "upload"
                                 and "clean.txt" in last_ev["detail"]
                                 and "bytes" in last_ev["detail"]
@@ -124,17 +124,17 @@ def main():
                     page.click('#stepper button[data-step="1"]')
                     page.set_input_files("#file-upload", str(FIX / "fee-free.txt"))
                     page.wait_for_selector("#step-2:not(.hidden)", timeout=10000)
-                    ev_ff = page.evaluate("window.ShariahEngine.evaluate(JSON.parse(localStorage.getItem('shariahos-review-v1')).facts, window.RULEPACK)")
+                    ev_ff = page.evaluate("window.ShariahEngine.evaluate(JSON.parse(localStorage.getItem('shariahos-officer-review-v2')).facts, window.RULEPACK)")
                     r7_flag = {r["id"]: r["flag"] for r in ev_ff["rules"]}["R7"]
                     record("fee-free doc R7 not red", width, scheme, r7_flag != "red", f"R7={r7_flag}")
 
                     # Relay down (via route header)
                     page.route("**/extract", lambda route: route.continue_(headers={**route.request.headers, "x-dev-mode": "down"}))
                     page.set_input_files("#file-upload", str(FIX / "clean.txt"))
-                    page.wait_for_function("document.getElementById('reader-status').textContent.includes('Reader unavailable')", timeout=10000)
+                    page.wait_for_function("document.getElementById('reader-status').textContent.includes('status 503')", timeout=10000)
                     if scheme == "light":
                         page.screenshot(path=str(SHOTS / f"error-down-{width}-{scheme}.png"), full_page=False)
-                    record("relay down shows 'Reader unavailable'", width, scheme, True)
+                    record("relay down shows the status", width, scheme, True)
                     page.unroute("**/extract")
 
                     # Relay badjson
@@ -148,11 +148,10 @@ def main():
 
                     # Relay hostile -> wrong quote dropped, valid quote kept, no flag accepted
                     page.click('#stepper button[data-step="1"]')
-                    audit_before_h = page.evaluate("JSON.parse(localStorage.getItem('shariahos-review-v1') || '{}').auditLog?.length || 0")
                     page.route("**/extract", lambda route: route.continue_(headers={**route.request.headers, "x-dev-mode": "hostile"}))
                     page.set_input_files("#file-upload", str(FIX / "clean.txt"))
-                    page.wait_for_function(f"(JSON.parse(localStorage.getItem('shariahos-review-v1') || '{{}}').auditLog || []).length > {audit_before_h}", timeout=10000)
-                    st = page.evaluate("JSON.parse(localStorage.getItem('shariahos-review-v1'))")
+                    page.wait_for_selector("#step-2:not(.hidden)", timeout=10000)
+                    st = page.evaluate("JSON.parse(localStorage.getItem('shariahos-officer-review-v2'))")
                     hostile_ok = (
                         st["facts"]["dealRef"]["state"] == "missing"
                         and st["facts"]["promiseType"]["state"] == "missing"

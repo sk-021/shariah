@@ -3,3 +3,4 @@ node_modules
 .wrangler
 /tests/browser/out/
 /dist/
+eval-results-*

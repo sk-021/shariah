@@ -3,14 +3,14 @@
 const fs = require('fs');
 const path = require('path');
 
-const srcPath = path.join(__dirname, '..', 'docs', 'rulepack-v1.json');
+const srcPath = path.join(__dirname, '..', 'docs', 'rulepack-v2.json');
 const outPath = path.join(__dirname, 'rulepack.js');
 
 const raw = fs.readFileSync(srcPath, 'utf8');
 const parsed = JSON.parse(raw);
 
 const banner = [
-  '// Generated from docs/rulepack-v1.json by engine/build-rulepack.js.',
+  '// Generated from docs/rulepack-v2.json by engine/build-rulepack.js.',
   '// Do not edit by hand.',
   '(function (root) {',
   '  \'use strict\';',
@@ -28,4 +28,4 @@ const banner = [
 ].join('\n');
 
 fs.writeFileSync(outPath, banner, 'utf8');
-console.log('Generated ' + path.relative(process.cwd(), outPath) + ' from docs/rulepack-v1.json');
+console.log('Generated ' + path.relative(process.cwd(), outPath) + ' from docs/rulepack-v2.json');

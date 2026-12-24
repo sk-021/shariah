@@ -119,7 +119,7 @@ async function main() {
     const dummyResp = await postExtract(PORT, { text: cleanTxtExt.text, filename: 'clean.txt' }, 'dummy');
     const dummyJson = JSON.parse(dummyResp.raw);
     const evClean = engine.evaluate(dummyJson.facts, rulepack);
-    const allGreen = evClean.rules.filter((r) => !['R11', 'R12', 'R13'].includes(r.id)).every((r) => r.flag === 'green');
+    const allGreen = evClean.rules.filter((r) => r.flag !== 'planned').every((r) => r.flag === 'green');
     check('Relay dummy on clean.txt gives R1-R10 green', dummyResp.status === 200 && allGreen, JSON.stringify(evClean.summary));
 
     // Fee-free variant -> no fee facts found

@@ -9,8 +9,8 @@
     },
     {
       "id": "R2",
-      "state": "amber",
-      "reason": "Index is mentioned at promise stage only and not linked at sale; scholar review needed."
+      "state": "green",
+      "reason": "Cost price, profit amount, and sale price are positive and consistent, profit is disclosed separately, and no index is linked at sale. An index is mentioned at the promise stage only, which SS8 4/6 allows."
     },
     {
       "id": "R3",
@@ -25,7 +25,7 @@
     {
       "id": "R4",
       "state": "amber",
-      "reason": "Promise is bilateral with a cancellation option; flagged for scholar review."
+      "reason": "Promise is bilateral with a cancellation option. SS8 2/3/3 allows this. Check the option is real and stated in the document."
     },
     {
       "id": "R5",
@@ -45,7 +45,7 @@
     {
       "id": "R8",
       "state": "amber",
-      "reason": "Charity undertaking is present but charity destination is not stated."
+      "reason": "Charity undertaking is present but charity destination is not stated. Check the amount goes to a charity account and the bank gets no benefit."
     },
     {
       "id": "R9",

@@ -4,13 +4,115 @@
   var DEFAULT_LABELS = {
     green: '[\u2713] Met',
     red: '[!] Issue found',
-    amber: '[~] Needs scholar',
+    amber: '[~] Needs review',
     grey: '[?] Missing evidence',
     planned: 'Planned. Not checked.'
   };
 
+  // Same text, different typing: curly quotes, long dashes, ligatures, soft hyphens and
+  // direction marks must not make a real quote look false.
   function normalizeText(str) {
-    return String(str).replace(/\s+/g, ' ').trim().toLowerCase();
+    var text = String(str);
+    if (typeof text.normalize === 'function') text = text.normalize('NFKC');
+    return text
+      .replace(/[\u00AD\u0640\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g, '')
+      .replace(/[\u2018\u2019\u201A\u2032\u02BC]/g, "'")
+      .replace(/[\u201C\u201D\u201E\u2033]/g, '"')
+      .replace(/[\u2010-\u2015\u2212]/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  function asciiDigits(text) {
+    return String(text)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/\u066C/g, ',')
+      .replace(/\u066B/g, '.');
+  }
+
+  function numbersIn(text) {
+    var out = [];
+    var re = /(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d{1,3}(?: \d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(million|mn|thousand|k\b|%|percent|per cent)?/g;
+    var m;
+    while ((m = re.exec(text))) {
+      var value = Number(m[1].replace(/[, ]/g, ''));
+      var unit = m[2] || '';
+      if (unit === 'million' || unit === 'mn') value *= 1e6;
+      if (unit === 'thousand' || unit === 'k') value *= 1e3;
+      out.push({ value: value, percent: unit === '%' || unit === 'percent' || unit === 'per cent' });
+    }
+    return out;
+  }
+
+  var MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+  function isoDate(y, m, d) {
+    var year = Number(y) < 100 ? 2000 + Number(y) : Number(y);
+    var iso = year + '-' + ('0' + Number(m)).slice(-2) + '-' + ('0' + Number(d)).slice(-2);
+    return parseISODate(iso) === null ? null : iso;
+  }
+
+  function datesIn(text) {
+    var out = [];
+    var m;
+    function add(iso, other) {
+      if (iso) out.push({ iso: iso, other: other && other !== iso ? other : null });
+    }
+    var isoRe = /(\d{4})-(\d{1,2})-(\d{1,2})/g;
+    while ((m = isoRe.exec(text))) add(isoDate(m[1], m[2], m[3]));
+    var rest = text.replace(isoRe, ' ');
+    var dayFirst = /(\d{1,2})(?:st|nd|rd|th)?(?: day of)?[ -]+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?[ -]+(\d{4}|\d{2})\b/g;
+    while ((m = dayFirst.exec(rest))) add(isoDate(m[3], MONTHS.indexOf(m[2]) + 1, m[1]));
+    var monthFirst = /(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})/g;
+    while ((m = monthFirst.exec(rest))) add(isoDate(m[3], MONTHS.indexOf(m[1]) + 1, m[2]));
+    var slash = /(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})\b/g;
+    while ((m = slash.exec(rest))) {
+      var dmy = isoDate(m[3], m[2], m[1]);
+      var mdy = isoDate(m[3], m[1], m[2]);
+      if (dmy) add(dmy, mdy);
+      if (mdy && mdy !== dmy) add(mdy, dmy);
+    }
+    return out;
+  }
+
+  // The quote check proves the words are in the document. This checks that the value is in the
+  // words. Returns '' when it is, or a short reason the officer can act on.
+  function checkValueAgainstQuote(spec, value, quote) {
+    if (!spec || value === null || value === undefined) return '';
+    var text = asciiDigits(normalizeText(quote || ''));
+    if (!text) return 'No quote to check this value against.';
+    if (spec.type === 'number') {
+      var numbers = numbersIn(text);
+      var money = spec.id !== 'supplierClientOwnershipPct';
+      var same = numbers.filter(function (n) { return Math.abs(n.value - value) < 0.005; });
+      if (same.length) {
+        return money && value !== 0 && same.every(function (n) { return n.percent; })
+          ? 'The quote gives a percentage, not an amount.' : '';
+      }
+      if (value === 0 && /\b(no|not|nil|none|zero|without|never|free|waived)\b/.test(text)) return '';
+      return numbers.length ? 'The quote shows a different number.' : 'The quote has no number.';
+    }
+    if (spec.type === 'date') {
+      var dates = datesIn(text);
+      var hit = dates.filter(function (d) { return d.iso === value; });
+      if (hit.length) {
+        return hit.every(function (d) { return d.other; })
+          ? 'The date can be read as ' + hit[0].iso + ' or ' + hit[0].other + '.' : '';
+      }
+      return dates.length ? 'The quote shows a different date.' : 'The quote has no date we can read.';
+    }
+    if (spec.type === 'string') {
+      if (spec.id === 'currency') {
+        var code = String(value).trim().toLowerCase();
+        var names = { aed: /\b(aed|dhs?|dirhams?)\b|\u062F\u0631\u0647\u0645/, usd: /\b(usd|us dollars?)\b|\$/, eur: /\b(eur|euros?)\b|\u20AC/, gbp: /\b(gbp|pounds? sterling)\b|\u00A3/, sar: /\b(sar|saudi riyals?)\b/ };
+        return text.indexOf(code) !== -1 || (names[code] && names[code].test(text)) ? '' : 'The quote does not name this currency.';
+      }
+      var words = asciiDigits(normalizeText(value)).split(/[^a-z0-9\u0600-\u06FF]+/).filter(function (w) { return w.length > 2; });
+      return !words.length || words.some(function (w) { return text.indexOf(w) !== -1; }) ? '' : 'The value does not appear in the quote.';
+    }
+    return text.split(' ').length < 2 ? 'The quote is too short to prove this.' : '';
   }
 
   function verifyQuote(quote, documentText) {
@@ -178,19 +280,19 @@
       if (rule.id === 'R5') {
         return {
           flag: 'amber',
-          reason: reason + ' Downgraded to needs scholar because R5 cannot produce a red flag.'
+          reason: reason + ' Downgraded to needs review because R5 cannot produce a red flag.'
         };
       }
       if (rule.tier !== 'T1' && rule.tier !== 'T2') {
         return {
           flag: 'amber',
-          reason: reason + ' Downgraded to needs scholar because tier ' + rule.tier + ' cannot produce a red flag.'
+          reason: reason + ' Downgraded to needs review because tier ' + rule.tier + ' cannot produce a red flag.'
         };
       }
       if (!redFactIds || !redFactIds.length || !allAvailable(facts, redFactIds)) {
         return {
           flag: 'amber',
-          reason: reason + ' Downgraded to needs scholar because not all facts for the issue are confirmed.'
+          reason: reason + ' Downgraded to needs review because not all facts for the issue are confirmed.'
         };
       }
     }
@@ -235,7 +337,7 @@
     }
 
     var coreIds = ['bankPurchaseDate', 'possessionDate', 'possessionType', 'saleDate'];
-    var amb = anyAmbiguous(facts, pType === 'constructive' ? ids : coreIds);
+    var amb = anyAmbiguous(facts, ids);
     if (amb.length > 0) {
       return {
         flag: 'amber',
@@ -264,7 +366,7 @@
     if (pd < bp) {
       return {
         flag: 'amber',
-        reason: 'Possession date (' + pdRaw + ') is before bank purchase date (' + bpRaw + ').',
+        reason: 'Possession date (' + pdRaw + ') is before bank purchase date (' + bpRaw + '). Check who held the asset and when ownership passed to the bank.',
         usedIds: ids
       };
     }
@@ -277,15 +379,23 @@
       };
     }
 
-    if (pType === 'constructive' && !isNonEmptyString(pEv)) {
+    if (Math.max(bp, pd, sd) - Math.min(bp, pd, sd) > 366 * 86400000) {
       return {
         flag: 'amber',
-        reason: 'Possession type is constructive but possession evidence is missing or unclear.',
+        reason: 'The purchase, possession and sale dates are more than a year apart. Check for a typing error, and who carried the risk in between.',
         usedIds: ids
       };
     }
 
-    if (bp <= pd && pd <= sd && (pType === 'actual' || (pType === 'constructive' && isNonEmptyString(pEv)))) {
+    if (!isNonEmptyString(pEv)) {
+      return {
+        flag: 'amber',
+        reason: 'Possession is stated as ' + pType + ' but no possession document is named.',
+        usedIds: ids
+      };
+    }
+
+    if (bp <= pd && pd <= sd && (pType === 'actual' || pType === 'constructive')) {
       return {
         flag: 'green',
         reason: 'Bank purchase date (' + bpRaw + ') is on or before possession date (' + pdRaw + '), which is on or before sale date (' + sdRaw + '), with ' + pType + ' possession.',
@@ -295,7 +405,7 @@
 
     return {
       flag: 'amber',
-      reason: 'Possession sequence needs scholar review.',
+      reason: 'Possession sequence needs review.',
       usedIds: ids
     };
   }
@@ -322,6 +432,10 @@
         redReasons.push('Sale price (' + sale + ') differs from cost price plus profit (' + (cost + profit) + ').');
         redFacts.push('costPrice', 'profitAmount', 'salePrice');
       }
+    }
+    if (profitDisc === false) {
+      redReasons.push('The contract does not show the profit as its own figure.');
+      redFacts.push('profitDisclosedSeparately');
     }
 
     if (redReasons.length > 0) {
@@ -368,25 +482,18 @@
       };
     }
 
-    if (idxPromise === true && idxSale === false) {
-      return {
-        flag: 'amber',
-        reason: 'Index is mentioned at promise stage only and not linked at sale; scholar review needed.',
-        usedIds: ids
-      };
-    }
-
     if (profitDisc !== true) {
       return {
         flag: 'amber',
-        reason: 'Separate disclosure of profit is unknown or false.',
+        reason: 'Not clear whether the contract shows the profit as its own figure.',
         usedIds: ids
       };
     }
 
     return {
       flag: 'green',
-      reason: 'Cost price, profit amount, and sale price are positive and consistent, profit is disclosed separately, and no index is linked at sale.',
+      reason: 'Cost price, profit amount, and sale price are positive and consistent, profit is disclosed separately, and no index is linked at sale.' +
+        (idxPromise === true ? ' An index is mentioned at the promise stage only, which SS8 4/6 allows.' : ''),
       usedIds: ids
     };
   }
@@ -399,12 +506,12 @@
     var redReasons = [];
     var redFacts = [];
 
-    if (prior === 'existed' || prior === 'live') {
-      redReasons.push('Prior client-supplier sale contract status is ' + prior + '.');
+    if (prior === 'live') {
+      redReasons.push('A client-supplier sale contract on this item is still live.');
       redFacts.push('clientSupplierPriorContract');
     }
     if (accepted === true) {
-      redReasons.push('Client accepted a supplier offer prior to bank purchase.');
+      redReasons.push('Client accepted a supplier offer before the bank purchase.');
       redFacts.push('clientAcceptedSupplierOffer');
     }
 
@@ -443,6 +550,14 @@
       };
     }
 
+    if (prior === 'existed') {
+      return {
+        flag: 'amber',
+        reason: 'A client-supplier sale contract existed before. Check it was genuinely cancelled before the bank bought, not just assigned to the bank.',
+        usedIds: ids
+      };
+    }
+
     if (prior === 'none' && accepted === false) {
       return {
         flag: 'green',
@@ -453,7 +568,7 @@
 
     return {
       flag: 'amber',
-      reason: 'Prior client-supplier relationship needs scholar review.',
+      reason: 'Prior client-supplier relationship needs review.',
       usedIds: ids
     };
   }
@@ -466,6 +581,14 @@
 
     var redReasons = [];
     var redFacts = [];
+
+    if (pct !== undefined && (!isFiniteNumber(pct) || pct < 0 || pct > 100)) {
+      return {
+        flag: 'amber',
+        reason: 'Client ownership in the supplier is not a valid percentage.',
+        usedIds: ids
+      };
+    }
 
     if (fromClient === true) {
       redReasons.push('Asset was purchased from the client or the client agent.');
@@ -503,10 +626,26 @@
       };
     }
 
-    if (rel === 'blood-or-marital' || rel === 'affiliate' || rel === 'unknown') {
+    if (rel === 'blood-or-marital') {
       return {
         flag: 'amber',
-        reason: 'Supplier relationship to client (' + rel + ') needs scholar review to confirm the sale is genuine.',
+        reason: 'Supplier is related to the client by blood or marriage. The bank must check the sale is genuine before the Murabaha sale.',
+        usedIds: ids
+      };
+    }
+
+    if (rel === 'affiliate') {
+      return {
+        flag: 'amber',
+        reason: 'Supplier is an affiliate or group company of the client. Check the sale is genuine and that the supplier does not own more than half of the client.',
+        usedIds: ids
+      };
+    }
+
+    if (rel === 'unknown') {
+      return {
+        flag: 'amber',
+        reason: 'Supplier relationship to the client is not stated. Ask for a declaration of independence.',
         usedIds: ids
       };
     }
@@ -514,7 +653,7 @@
     if (isFiniteNumber(pct) && pct > 0 && pct <= 50) {
       return {
         flag: 'amber',
-        reason: 'Client holds minority ownership in the supplier (' + pct + '%); needs scholar review.',
+        reason: 'Client holds minority ownership in the supplier (' + pct + '%). Check the sale is genuine.',
         usedIds: ids
       };
     }
@@ -529,7 +668,7 @@
 
     return {
       flag: 'amber',
-      reason: 'Supplier independence needs scholar review.',
+      reason: 'Supplier independence needs review.',
       usedIds: ids
     };
   }
@@ -600,7 +739,7 @@
     if (pType === 'bilateral' && hasCancel === true) {
       return {
         flag: 'amber',
-        reason: 'Promise is bilateral with a cancellation option; flagged for scholar review.',
+        reason: 'Promise is bilateral with a cancellation option. SS8 2/3/3 allows this. Check the option is real and stated in the document.',
         usedIds: ids
       };
     }
@@ -613,16 +752,32 @@
       };
     }
 
+    if (pType === 'none' && separate === true && autoSale === false) {
+      return {
+        flag: 'green',
+        reason: 'No promise was given. A promise is optional, and the sale contract is executed separately without automatic transfer.',
+        usedIds: ids
+      };
+    }
+
     return {
       flag: 'amber',
-      reason: 'Promise and sale separation needs scholar review.',
+      reason: 'Promise and sale separation needs review.',
       usedIds: ids
     };
   }
 
   function evalR5(rule, facts) {
-    var ids = ['promiseEssentialTerms'];
+    var ids = ['promiseEssentialTerms', 'promiseType'];
     var entry = getFact(facts, 'promiseEssentialTerms');
+
+    if (getVal(facts, 'promiseType') === 'none') {
+      return {
+        flag: 'green',
+        reason: 'No promise was given, so there are no promise terms to check.',
+        usedIds: ids
+      };
+    }
 
     if (isAmbiguous(entry)) {
       return {
@@ -641,10 +796,18 @@
     }
 
     var val = entry.value;
+    if (isNonEmptyString(val) && !/\d/.test(asciiDigits(val))) {
+      return {
+        flag: 'amber',
+        reason: 'The promise terms show no price or amount. A promise needs the asset, the price or price method, and the period or date.',
+        usedIds: ids
+      };
+    }
+
     if (isNonEmptyString(val)) {
       return {
         flag: 'green',
-        reason: 'Essential terms of the sale are stated in the promise.',
+        reason: 'Essential terms of the sale are stated in the promise. Check they cover the asset, the price or price method, and the period or date.',
         usedIds: ids
       };
     }
@@ -657,16 +820,31 @@
   }
 
   function evalR6(rule, facts) {
-    var ids = ['breachCompensationBasis', 'promiseBinding'];
+    var ids = ['breachCompensationBasis', 'promiseBinding', 'promiseType'];
     var basis = getVal(facts, 'breachCompensationBasis');
     var binding = getVal(facts, 'promiseBinding');
 
     var redBases = ['includes-lost-profit', 'percentage', 'fixed-amount', 'penalty'];
     if (redBases.indexOf(basis) !== -1) {
+      var basisText = {
+        'includes-lost-profit': 'includes lost profit',
+        percentage: 'is a percentage',
+        'fixed-amount': 'is a pre-set amount',
+        penalty: 'is a penalty'
+      };
       return {
         flag: 'red',
-        reason: 'Breach compensation basis (' + basis + ') goes beyond actual damage.',
+        reason: 'Breach compensation ' + basisText[basis] + '. Only direct actual damage is allowed.',
         redFactIds: ['breachCompensationBasis'],
+        usedIds: ids
+      };
+    }
+
+    if (getVal(facts, 'promiseType') === 'none' &&
+        (basis === 'none' || isMissing(getFact(facts, 'breachCompensationBasis')))) {
+      return {
+        flag: 'green',
+        reason: 'No promise was given, so there is no breach compensation to check.',
         usedIds: ids
       };
     }
@@ -719,7 +897,9 @@
       }
       return {
         flag: 'amber',
-        reason: 'No compensation clause with promise binding status ' + binding + '; needs scholar review.',
+        reason: binding === 'binding'
+          ? 'Promise is binding but has no compensation clause. Any claim is limited to direct actual damage. Check no side letter sets an amount.'
+          : 'No compensation clause, and the promise binding status is not stated.',
         usedIds: ids
       };
     }
@@ -753,6 +933,11 @@
     var redReasons = [];
     var redFacts = [];
 
+    var badAmounts = ['commitmentFee', 'facilityFee', 'securityDeposit', 'earnestMoneyAtPromise'].filter(function (id) {
+      var amount = getVal(facts, id);
+      return amount !== undefined && (!isFiniteNumber(amount) || amount < 0);
+    });
+
     if (isFiniteNumber(commitFee) && commitFee > 0) {
       redReasons.push('Commitment fee charged (' + commitFee + ').');
       redFacts.push('commitmentFee');
@@ -779,6 +964,14 @@
       };
     }
 
+    if (badAmounts.length > 0) {
+      return {
+        flag: 'amber',
+        reason: 'Not a valid amount: ' + badAmounts.join(', ') + '.',
+        usedIds: ids
+      };
+    }
+
     var ambCheckIds = ['commitmentFee', 'facilityFee', 'securityDeposit', 'securityDepositRefundable', 'earnestMoneyAtPromise', 'feasibilityFeeRequestedByClient', 'documentCostSplit'];
     if (isFiniteNumber(secDep) && secDep > 0) {
       ambCheckIds.push('promiseBinding');
@@ -792,7 +985,7 @@
       };
     }
 
-    var reqIds = ['commitmentFee', 'facilityFee', 'earnestMoneyAtPromise'];
+    var reqIds = ['commitmentFee', 'facilityFee', 'securityDeposit', 'earnestMoneyAtPromise', 'documentCostSplit'];
     var miss = anyMissing(facts, reqIds);
     if (miss.length > 0) {
       return {
@@ -820,7 +1013,7 @@
       if (secRef === true && binding === 'non-binding') {
         return {
           flag: 'amber',
-          reason: 'Security deposit is held with a non-binding promise; needs scholar review.',
+          reason: 'Security deposit is held with a non-binding promise. SS8 2/5/3 links the deposit to a binding promise.',
           usedIds: ids
         };
       }
@@ -829,7 +1022,9 @@
     if (docSplit === 'all-on-client' || docSplit === 'unknown') {
       return {
         flag: 'amber',
-        reason: 'Document cost allocation (' + docSplit + ') needs scholar review.',
+        reason: docSplit === 'all-on-client'
+          ? 'Client bears all document costs. Check this was agreed and matches the actual work, so it is not a hidden fee.'
+          : 'Document cost split is not stated. Check it matches the actual work.',
         usedIds: ids
       };
     }
@@ -856,7 +1051,9 @@
     var redFacts = [];
 
     if (term === 'added-to-debt' || term === 'bank-income') {
-      redReasons.push('Late payment amount goes to ' + term + '.');
+      redReasons.push(term === 'added-to-debt'
+        ? 'Late payment amount is added to the client\'s debt.'
+        : 'Late payment amount goes to the bank as income.');
       redFacts.push('latePaymentTerm');
     }
     if (resched === true) {
@@ -895,7 +1092,7 @@
     if (term === 'unknown') {
       return {
         flag: 'amber',
-        reason: 'Late payment term is unknown.',
+        reason: 'Late payment term is not clear. Only donation amounts and actual direct collection costs are allowed.',
         usedIds: ids
       };
     }
@@ -910,7 +1107,7 @@
       }
       return {
         flag: 'amber',
-        reason: 'Charity undertaking is present but charity destination is not stated.',
+        reason: 'Charity undertaking is present but charity destination is not stated. Check the amount goes to a charity account and the bank gets no benefit.',
         usedIds: ids
       };
     }
@@ -925,7 +1122,7 @@
 
     return {
       flag: 'amber',
-      reason: 'Late payment and rescheduling terms need scholar review.',
+      reason: 'Late payment and rescheduling terms need review.',
       usedIds: ids
     };
   }
@@ -984,7 +1181,7 @@
 
     return {
       flag: 'amber',
-      reason: 'Sell-back or refinance facts need scholar review.',
+      reason: 'Sell-back or refinance facts need review.',
       usedIds: ids
     };
   }
@@ -1005,7 +1202,10 @@
   var PLANNED_IDS = {
     R11: true,
     R12: true,
-    R13: true
+    R13: true,
+    R14: true,
+    R15: true,
+    R16: true
   };
 
   function evaluate(facts, rulepack) {
@@ -1037,7 +1237,8 @@
           reason: rule.status || 'Planned. Not checked.',
           tier: rule.tier,
           clauses: Array.isArray(rule.ss8) ? rule.ss8.slice() : [],
-          cbuaeReported: rule.cbuaeReported || null,
+          uaeBasis: Array.isArray(rule.uae) ? rule.uae.slice() : [],
+          officerChecks: Array.isArray(rule.officerChecks) ? rule.officerChecks.slice() : [],
           usedFacts: []
         });
         continue;
@@ -1056,7 +1257,8 @@
         reason: finalized.reason,
         tier: rule.tier,
         clauses: Array.isArray(rule.ss8) ? rule.ss8.slice() : [],
-        cbuaeReported: rule.cbuaeReported || null,
+        uaeBasis: Array.isArray(rule.uae) ? rule.uae.slice() : [],
+        officerChecks: Array.isArray(rule.officerChecks) ? rule.officerChecks.slice() : [],
         usedFacts: collectUsedFacts(safeFacts, raw.usedIds || rule.facts || [])
       });
     }
@@ -1070,6 +1272,9 @@
   }
 
   var api = {
+    normalizeText: normalizeText,
+    asciiDigits: asciiDigits,
+    checkValueAgainstQuote: checkValueAgainstQuote,
     verifyQuote: verifyQuote,
     evaluate: evaluate
   };

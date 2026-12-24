@@ -15,7 +15,7 @@ FORBIDDEN_RE = re.compile(r"\b(compliant|non-compliant|halal|haram|approved)\b",
 VALID_LABELS = {
     "[\u2713] Met",
     "[!] Issue found",
-    "[~] Needs scholar",
+    "[~] Needs review",
     "[?] Missing evidence",
     "Planned. Not checked.",
 }
@@ -160,8 +160,8 @@ def main():
         page.reload(wait_until="domcontentloaded")
 
         b1_bad, b2_bad, b3_bad, b4_bad, b5_bad, b6_bad, b7_bad, b8_bad, b9_bad, b10_bad = [], [], [], [], [], [], [], [], [], []
-        TIER_LEGEND = "Source tier: T1 official text, T2 AAOIFI standard, T3 secondary summary, T4 builder inference."
-        PLANNED_LEAK_RE = re.compile(r"24 Dec|Not implemented|Show as listed", re.I)
+        TIER_LEGEND = "T1 is official UAE text. T2 is the AAOIFI standard"
+        PLANNED_LEAK_RE = re.compile(r"for 24 Dec|Not implemented|Show as listed", re.I)
 
         for sk in SAMPLES:
             page.click('#stepper button[data-step="1"]')
@@ -188,7 +188,7 @@ def main():
 
                 if step_num == 3:
                     notice = page.locator("#step-3 .inline-notice").inner_text().strip()
-                    if notice != "Rule pack v1-draft. Official CBUAE text not yet checked.":
+                    if not (notice.startswith("Rule pack v3-draft. Checked on 24 Dec 2026 against Decree-Law 50/2022") and notice.endswith("No scholar or UAE lawyer has reviewed the rules yet.")):
                         b4_bad.append(f"{sk}/s3: notice={notice!r}")
                     if TIER_LEGEND not in sec_text:
                         b9_bad.append(f"{sk}/s3: missing legend")
@@ -205,7 +205,7 @@ def main():
                             f"{c['id']} | flag={c['flag']} | reason={c['reason']} | clauses={c['clauses']} | "
                             f"tier={c['tier']} (title={c['tierTitle']!r}) | quotes={c['quoteCount']} | locators={c['locators']}"
                         )
-                        if c["id"] in ("R11", "R12", "R13"):
+                        if c["id"] in ("R11", "R12", "R13", "R14", "R15", "R16"):
                             if c["flag"] != "Planned. Not checked.":
                                 b3_bad.append(f"{sk}/{c['id']}: {c['flag']!r}")
                         if c["flag"] not in VALID_LABELS:
@@ -219,7 +219,7 @@ def main():
                     dump_lines.append("")
 
                     # B7: Filter buttons counts & itemsToResolve
-                    ev = page.evaluate("window.ShariahEngine.evaluate(JSON.parse(localStorage.getItem('shariahos-review-v1')).facts, window.RULEPACK)")
+                    ev = page.evaluate("window.ShariahEngine.evaluate(JSON.parse(localStorage.getItem('shariahos-officer-review-v2')).facts, window.RULEPACK)")
                     expected_counts = {
                         "all": len(ev["rules"]),
                         "red": ev["summary"]["red"],
@@ -253,12 +253,12 @@ def main():
 
         log_check("B", "1. No raw fact id in any reason", len(b1_bad) == 0, "; ".join(b1_bad[:5]))
         log_check("B", "2. Money >= 1000 has thousands separators", len(b2_bad) == 0, "; ".join(b2_bad[:5]))
-        log_check("B", "3. R11-R13 exact text 'Planned. Not checked.'", len(b3_bad) == 0, "; ".join(b3_bad[:5]))
+        log_check("B", "3. R11-R16 exact text 'Planned. Not checked.'", len(b3_bad) == 0, "; ".join(b3_bad[:5]))
         log_check("B", "4. Exact banner + step 3 rulepack line", len(b4_bad) == 0, "; ".join(b4_bad[:5]))
         log_check("B", "5. No forbidden words", len(b5_bad) == 0, "; ".join(b5_bad[:5]))
         log_check("B", "6. Exact flag labels", len(b6_bad) == 0, "; ".join(b6_bad[:5]))
         log_check("B", "7. Filter button counts & itemsToResolve", len(b7_bad) == 0, "; ".join(b7_bad[:5]))
-        log_check("B", "8. No '24 Dec', 'Not implemented', or 'Show as listed' in steps 3-5", len(b8_bad) == 0, "; ".join(b8_bad[:5]))
+        log_check("B", "8. No 'for 24 Dec', 'Not implemented', or 'Show as listed' in steps 3-5", len(b8_bad) == 0, "; ".join(b8_bad[:5]))
         log_check("B", "9. Tier legend present on step 3 and step 5", len(b9_bad) == 0, "; ".join(b9_bad[:5]))
         log_check("B", "10. Every tier chip has aria-label", len(b10_bad) == 0, "; ".join(b10_bad[:5]))
 
@@ -268,37 +268,37 @@ def main():
         page.select_option("#sample-select", "mixed")
         page.click("#btn-load-sample")
 
-        # C1: Confirm and Sign blocked with empty scholar name
+        # C1: Confirm and Sign blocked with empty officer name
         page.locator('[data-confirm-fact="dealRef"]').click()
         confirm_err = page.locator("#action-error").inner_text().strip()
         page.click('#stepper button[data-step="4"]')
         sign_disabled_empty_name = page.is_disabled("#btn-sign")
         sign_hint_empty = page.locator("#sign-hint").inner_text().strip()
-        log_check("C", "1. Confirm & Sign blocked with empty scholar name",
+        log_check("C", "1. Confirm & Sign blocked with empty officer name",
                   bool(confirm_err) and sign_disabled_empty_name,
                   f"confirmErr={confirm_err!r}, signHint={sign_hint_empty!r}")
 
         # C2: Confirm sets confirmedBy (+1 audit); Edit sets found, empty quote (+1 ISO audit); Decision adds +1 audit
-        page.fill("#scholar-name", "Dr. Amina Yusuf")
+        page.fill("#officer-name", "Dr. Amina Yusuf")
         page.click('#stepper button[data-step="2"]')
-        st_before_confirm = page.evaluate("JSON.parse(localStorage.getItem('shariahos-review-v1'))")
+        st_before_confirm = page.evaluate("JSON.parse(localStorage.getItem('shariahos-officer-review-v2'))")
         confirm_before = len(st_before_confirm["auditLog"])
         page.locator('[data-confirm-fact="dealRef"]').click()
-        st_after_confirm = page.evaluate("JSON.parse(localStorage.getItem('shariahos-review-v1'))")
+        st_after_confirm = page.evaluate("JSON.parse(localStorage.getItem('shariahos-officer-review-v2'))")
         confirmed_by = st_after_confirm["facts"]["dealRef"]["confirmedBy"]
         confirm_delta = len(st_after_confirm["auditLog"]) - confirm_before
         confirm_last = st_after_confirm["auditLog"][-1]
         audit_before = len(st_after_confirm["auditLog"])
         page.fill("#fact-input-supplierName", "Edited Supplier LLC")
         page.locator("#fact-input-supplierName").blur()
-        st_after_edit = page.evaluate("JSON.parse(localStorage.getItem('shariahos-review-v1'))")
+        st_after_edit = page.evaluate("JSON.parse(localStorage.getItem('shariahos-officer-review-v2'))")
         edited = st_after_edit["facts"]["supplierName"]
         edit_delta = len(st_after_edit["auditLog"]) - audit_before
         last_audit = st_after_edit["auditLog"][-1]
         page.click('#stepper button[data-step="4"]')
         dec_before = len(st_after_edit["auditLog"])
-        page.check('input[name="dec-R7"][value="confirm"]')
-        st_after_dec = page.evaluate("JSON.parse(localStorage.getItem('shariahos-review-v1'))")
+        page.check('input[name="dec-R7"][value="refer"]')
+        st_after_dec = page.evaluate("JSON.parse(localStorage.getItem('shariahos-officer-review-v2'))")
         dec_delta = len(st_after_dec["auditLog"]) - dec_before
         dec_last = st_after_dec["auditLog"][-1]
         c2_ok = (confirmed_by == "Dr. Amina Yusuf"
@@ -322,28 +322,31 @@ def main():
         missing_text_ok = "Missing evidence" in page.locator("#facts-container").inner_text()
         log_check("C", "3. Missing facts show 'Missing evidence'", missing_pills > 30 and missing_text_ok, f"missingPills={missing_pills}")
 
-        # C4: Override empty reason inline error + Sign gating
+        # C4: Close needs a reason, only amber can close, Sign gating
         page.click('#stepper button[data-step="1"]')
         page.select_option("#sample-select", "mixed")
         page.click("#btn-load-sample")
         page.click('#stepper button[data-step="4"]')
-        page.check('input[name="dec-R2"][value="override"]')
-        err_loc = page.locator('[data-verdict-rule="R2"] .inline-error')
-        err_ok = err_loc.is_visible() and err_loc.inner_text().strip() == "A written reason is required to override a flag."
+        red_close = page.locator('input[name="dec-R2"][value="close"]').count()
+        page.check('input[name="dec-R7"][value="close"]')
+        err_loc = page.locator('[data-verdict-rule="R7"] .inline-error')
+        err_ok = err_loc.is_visible() and err_loc.inner_text().strip() == "A written reason is required to close a finding. Name the document or ruling." and red_close == 0
         dis1 = page.is_disabled("#btn-sign")
-        page.fill("#dec-reason-R2", "Verified updated invoice matches cost plus profit.")
-        dis2 = page.is_disabled("#btn-sign")  # R7, R8 still missing
-        page.check('input[name="dec-R7"][value="confirm"]')
-        page.check('input[name="dec-R8"][value="discuss"]')
-        dis3 = page.is_disabled("#btn-sign")
-        log_check("C", "4. Override empty reason error & Sign gating", err_ok and dis1 and dis2 and not dis3,
+        page.fill("#dec-reason-R7", "Signed promise letter states it is binding.")
+        dis2 = page.is_disabled("#btn-sign")  # R2, R8 still missing
+        page.check('input[name="dec-R2"][value="return"]')
+        page.check('input[name="dec-R8"][value="refer"]')
+        dis_stage = page.is_disabled("#btn-sign")  # deal stage still missing
+        page.select_option("#deal-stage", "draft")
+        dis3 = page.is_disabled("#btn-sign") or not dis_stage
+        log_check("C", "4. Close needs a reason, red cannot close & Sign gating", err_ok and dis1 and dis2 and not dis3,
                   f"errOk={err_ok}, dis1={dis1}, dis2={dis2}, dis3={dis3}")
 
         # C5: After Sign: controls locked, timestamp and name shown, cannot edit
         page.click("#btn-sign")
-        st_signed = page.evaluate("JSON.parse(localStorage.getItem('shariahos-review-v1'))")
+        st_signed = page.evaluate("JSON.parse(localStorage.getItem('shariahos-officer-review-v2'))")
         locked_banner = page.locator("#locked-banner").inner_text().strip()
-        name_dis = page.is_disabled("#scholar-name")
+        name_dis = page.is_disabled("#officer-name")
         load_dis = page.is_disabled("#btn-load-sample")
         page.click('#stepper button[data-step="2"]')
         fact_dis = page.is_disabled("#fact-input-dealRef")
@@ -351,9 +354,9 @@ def main():
         log_check("C", "5. After Sign: locked, timestamp & name shown", c5_ok,
                   f"banner={locked_banner!r}, nameDis={name_dis}, loadDis={load_dis}, factDis={fact_dis}")
 
-        # C6: Reload restores state from localStorage key shariahos-review-v1
+        # C6: Reload restores state from localStorage key shariahos-officer-review-v2
         page.reload(wait_until="domcontentloaded")
-        restored_name = page.input_value("#scholar-name")
+        restored_name = page.input_value("#officer-name")
         restored_banner = page.locator("#locked-banner").inner_text().strip()
         log_check("C", "6. Reload restores state from localStorage",
                   restored_name == "Dr. Amina Yusuf" and "Dr. Amina Yusuf" in restored_banner,
@@ -366,10 +369,10 @@ def main():
         dl_path = OUT_DIR / "audit-export.json"
         dl_info.value.save_as(str(dl_path))
         exp = json.loads(dl_path.read_text(encoding="utf-8"))
-        req_keys = ["documentName", "scholarName", "signedAt", "rulepackVersion", "facts", "rules", "decisions", "auditLog"]
+        req_keys = ["documentName", "officerName", "outcome", "sources", "signedAt", "rulepackVersion", "facts", "rules", "decisions", "auditLog"]
         miss_keys = [k for k in req_keys if not exp.get(k)]
         log_check("C", "8. JSON export contains all required fields",
-                  len(miss_keys) == 0 and exp["rulepackVersion"] == "v1-draft",
+                  len(miss_keys) == 0 and exp["rulepackVersion"] == "v3-draft",
                   f"missing={miss_keys}, version={exp.get('rulepackVersion')}")
 
         # C9: Print emulation + page.pdf
@@ -414,7 +417,7 @@ def main():
         p_kb.evaluate("localStorage.clear()")
         p_kb.reload(wait_until="domcontentloaded")
         kb_issues = []
-        p_kb.focus("#scholar-name")
+        p_kb.focus("#officer-name")
         p_kb.keyboard.type("Dr. Khalid Noor")
         # Select mixed sample via keyboard
         p_kb.focus("#sample-select")
@@ -431,12 +434,14 @@ def main():
         p_kb.focus('#stepper button[data-step="4"]')
         p_kb.keyboard.press("Enter")
         # Make decisions via keyboard
-        p_kb.focus('input[name="dec-R2"][value="confirm"]')
+        p_kb.focus('input[name="dec-R2"][value="return"]')
         p_kb.keyboard.press("Space")
-        p_kb.focus('input[name="dec-R7"][value="confirm"]')
+        p_kb.focus('input[name="dec-R7"][value="return"]')
         p_kb.keyboard.press("Space")
-        p_kb.focus('input[name="dec-R8"][value="confirm"]')
+        p_kb.focus('input[name="dec-R8"][value="return"]')
         p_kb.keyboard.press("Space")
+        p_kb.focus("#deal-stage")
+        p_kb.keyboard.press("ArrowDown")
         p_kb.focus("#btn-sign")
         if p_kb.is_disabled("#btn-sign"):
             kb_issues.append("btn-sign remained disabled after keyboard decisions")
@@ -458,7 +463,7 @@ def main():
                 pd.reload(wait_until="domcontentloaded")
                 pd.select_option("#sample-select", "mixed")
                 pd.click("#btn-load-sample")
-                pd.fill("#scholar-name", "Dr. Audit Tester")
+                pd.fill("#officer-name", "Dr. Audit Tester")
 
                 for step_num in (1, 2, 3, 4, 5):
                     pd.click(f'#stepper button[data-step="{step_num}"]')

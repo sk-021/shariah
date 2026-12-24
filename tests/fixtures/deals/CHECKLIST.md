@@ -5,7 +5,7 @@ All parties, assets, references, dates, and amounts are invented. Each deal has 
 | Rule | A clean | B mixed | C edge cases | D sparse | Fields where a wrong extraction can change the result |
 |---|---|---|---|---|---|
 | R1 | green | amber | red | grey | bankPurchaseDate, possessionDate, possessionType, possessionEvidence, saleDate |
-| R2 | green | red | amber | grey | costPrice, profitAmount, salePrice, indexLinkedAtSale, indexMentionedAtPromiseOnly, profitDisclosedSeparately |
+| R2 | green | red | green | grey | costPrice, profitAmount, salePrice, indexLinkedAtSale, indexMentionedAtPromiseOnly, profitDisclosedSeparately |
 | R3 | green | red | amber | grey | clientSupplierPriorContract, clientAcceptedSupplierOffer |
 | R10 | green | amber | red | grey | supplierRelationToClient, supplierClientOwnershipPct, boughtFromClientOrAgent |
 | R4 | green | red | amber | grey | promiseType, bilateralHasCancelOption, saleContractSeparate, saleAutomaticOnPossession |

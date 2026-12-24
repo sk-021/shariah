@@ -35,9 +35,40 @@
     return parts.join('\n\n');
   }
 
+  // The first bytes must match the file type, so a renamed file is refused with a clear message.
+  function signatureProblem(ext, buffer) {
+    var head = new Uint8Array(buffer, 0, Math.min(1024, buffer.byteLength));
+    var ascii = '';
+    for (var i = 0; i < head.length; i++) ascii += String.fromCharCode(head[i]);
+    var ok = true;
+    if (ext === '.pdf') ok = ascii.indexOf('%PDF') !== -1;
+    if (ext === '.docx' || ext === '.xlsx') ok = ascii.slice(0, 2) === 'PK';
+    if (ok) return '';
+    return ascii.slice(0, 4) === '\u00D0\u00CF\u0011\u00E0'
+      ? 'This file is password protected or in an old Office format. Save it as a normal ' + ext + ' file.'
+      : 'This is not a real ' + ext + ' file. Check the file and try again.';
+  }
+
+  function listPages(pages) {
+    return pages.length > 8 ? pages.slice(0, 8).join(', ') + ' and ' + (pages.length - 8) + ' more' : pages.join(', ');
+  }
+
+  function decodeText(buffer) {
+    var head = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
+    if (head[0] === 0xFF && head[1] === 0xFE) return new TextDecoder('utf-16le').decode(buffer);
+    if (head[0] === 0xFE && head[1] === 0xFF) return new TextDecoder('utf-16be').decode(buffer);
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+    } catch (err) {
+      return null;
+    }
+  }
+
   function extractTxt(buffer) {
-    var decoder = new TextDecoder('utf-8');
-    var raw = decoder.decode(buffer);
+    var raw = decodeText(buffer);
+    if (raw === null || raw.indexOf('\u0000') !== -1) {
+      return makeError('encoding', 'This text file uses an encoding we cannot read. Save it as UTF-8 and try again.');
+    }
     var lines = raw.split(/\r?\n/);
     var segments = [];
     for (var i = 0; i < lines.length; i++) {
@@ -102,8 +133,18 @@
         if (avg < SCANNED_CHARS_PER_PAGE) {
           return makeError('scanned', 'Scanned file: text not readable');
         }
+        var blank = [];
+        for (var b = 0; b < segments.length; b++) {
+          if (segments[b].text.length < 10) blank.push(b + 1);
+        }
         var text = joinSegments(segments);
-        return { ok: true, text: text, segments: segments, error: null };
+        return {
+          ok: true,
+          text: text,
+          segments: segments,
+          error: null,
+          warnings: blank.length ? ['No readable text on page ' + listPages(blank) + ' of ' + numPages + '. Scanned pages were not read. Check them by eye.'] : []
+        };
       });
     });
   }
@@ -129,7 +170,11 @@
       if (!text) {
         return makeError('empty', 'The Word document contains no readable text.');
       }
-      return { ok: true, text: text, segments: segments, error: null };
+      // Part names are stored as plain text in the zip, so this needs no unzip.
+      var zipNames = new TextDecoder('latin1').decode(buffer);
+      var warnings = /word\/(header|footer)\d*\.xml/.test(zipNames)
+        ? ['Headers and footers in this Word file were not read. Check them by eye.'] : [];
+      return { ok: true, text: text, segments: segments, error: null, warnings: warnings };
     });
   }
 
@@ -145,7 +190,8 @@
       var sheetName = sheetNames[s];
       var ws = wb.Sheets[sheetName];
       if (!ws) continue;
-      var rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+      var rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: true });
+      var firstRow = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']).s.r : 0;
       for (var r = 0; r < rows.length; r++) {
         var row = rows[r];
         if (!Array.isArray(row)) continue;
@@ -156,7 +202,7 @@
         }
         if (cells.length > 0) {
           segments.push({
-            locator: sheetName + '!R' + (r + 1),
+            locator: sheetName + '!R' + (firstRow + r + 1),
             text: cells.join(' | ')
           });
         }
@@ -169,7 +215,9 @@
     return { ok: true, text: text, segments: segments, error: null };
   }
 
-  function normalizeRelayFact(entry, verifyQuote) {
+  // checkValue returns '' when the value is in its own quote, or a short reason when it is not.
+  // A mismatch is never shown as found. The officer sees the value, the quote and the reason.
+  function normalizeRelayFact(entry, verifyQuote, checkValue) {
     if (!entry || typeof entry !== 'object') return null;
     var ambiguousNull = entry.state === 'ambiguous' && (entry.value === null || entry.value === undefined);
     var quote = typeof entry.quote === 'string' ? entry.quote : '';
@@ -184,13 +232,16 @@
       };
     }
     if (entry.state === 'missing' || entry.value === null || entry.value === undefined || !quoteValid) return null;
-    return {
+    var note = typeof checkValue === 'function' ? checkValue(entry.value, quote) : '';
+    var fact = {
       value: entry.value,
       quote: quote,
       locator: typeof entry.locator === 'string' ? entry.locator : '',
       confidence: typeof entry.confidence === 'number' ? entry.confidence : 0,
-      state: entry.state === 'ambiguous' ? 'ambiguous' : 'found'
+      state: entry.state === 'ambiguous' || note ? 'ambiguous' : 'found'
     };
+    if (note) fact.note = note;
+    return fact;
   }
 
   function extract(file, libs) {
@@ -213,12 +264,17 @@
       if (!buffer || buffer.byteLength === 0) {
         return makeError('empty', 'The selected file is empty.');
       }
+      var problem = signatureProblem(ext, buffer);
+      if (problem) return makeError('not_real', problem);
       if (ext === '.txt') return extractTxt(buffer);
       if (ext === '.pdf') return extractPdf(buffer, libs);
       if (ext === '.docx') return extractDocx(buffer, libs);
       if (ext === '.xlsx') return extractXlsx(buffer, libs);
       return makeError('unsupported', 'Unsupported file type. Use .pdf, .docx, .xlsx, or .txt.');
     }).catch(function (err) {
+      if (err && err.name === 'PasswordException') {
+        return makeError('password', 'This PDF is password protected. Remove the password and try again.');
+      }
       return makeError('extract_error', 'Could not read file: ' + String(err && err.message ? err.message : err));
     });
   }

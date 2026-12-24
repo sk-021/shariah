@@ -1,43 +1,36 @@
-# 60-second scholar walkthrough
+# Demo walkthrough for bank Shariah officers
 
-## Walkthrough
+Link: `https://shariah-9xv.pages.dev/review?reader=1`. Use a private window.
 
-1. Open `review.html`. On step `1. Upload`, open `Choose a sample deal`, choose `Mixed issues`, and click `Use sample pack`. The page moves to `2. Facts`.
-2. On `2. Facts`, review the loaded values and their evidence. Click `Next: Findings`.
-3. On `3. Findings`, the summary should read `Items to resolve: 3`, `Red: 1`, `Amber: 2`, `Missing: 0`, `Met: 7`, and `Planned: 3`. The cards should show:
-   - R1, `Own and possess before sale`: `[✓] Met`.
-   - R2, `Price and profit fixed and known at sale`: `[!] Issue found` in red. The reason is `Sale price (895,000) differs from cost price plus profit (880,000).`
-   - R3, `No prior client-supplier sale contract`: `[✓] Met`.
-   - R4, `Promise is separate from the sale and not bilateral-binding`: `[✓] Met`.
-   - R5, `Essential terms of the sale stated in the promise`: `[✓] Met`.
-   - R6, `Breach compensation covers actual damage only`: `[✓] Met`.
-   - R7, `Fees and deposits at the promise stage`: `[~] Needs scholar`.
-   - R8, `Late payment and rescheduling do not increase the debt`: `[~] Needs scholar`.
-   - R9, `No sell-back to the client and no refinance of the same item`: `[✓] Met`.
-   - R10, `Supplier is an independent third party`: `[✓] Met`.
-   - R11, `Agency separation when the client buys as the bank's agent`: `Planned. Not checked.`
-   - R12, `No deferred Murabaha on gold, silver or currencies`: `Planned. Not checked.`
-   - R13, `Cost disclosure and composition`: `Planned. Not checked.`
-4. Click `Next: Verdict`. In the field labelled `Scholar name (required to confirm or sign)`, enter the scholar's name. For each open flag, R2, R7, and R8, choose either `Confirm flag` or `Override` and enter a written reason in `Reason or scholar note`. If you choose `Override`, the written reason is required. Click `Sign record`.
-5. The page moves to `5. Review record`. The signed record shows the flags, decisions, reasons, facts, evidence, and audit log. Click `Download JSON` to export the record. `Print` is also available for a printable copy. To run another review, download first, then click `Start new review`.
+1. Type the officer name. Bank unit and ISSC reference are optional.
+2. Choose `Mixed issues`, click `Use sample pack`.
+3. `2. Facts`: confirm `Cost price`, `Profit amount` and `Sale price` against their quotes. `Confirm found facts` does a whole group.
+4. `3. Findings`: the summary reads `Issue found: 1`, `Needs review: 2`, `Missing: 0`, `Met: 7`, `Planned: 6`.
+   - R2 is `[!] Issue found`: sale price AED 895,000 against cost plus profit of AED 880,000.
+   - R7 is `[~] Needs review`: a refundable deposit, but the promise does not say it is binding.
+   - R8 is `[~] Needs review`: late payment goes to charity, but the charity is not named.
+   - Open `What the sources say` on R2, then `Sources behind these rules` at the bottom.
+5. `4. Actions`:
+   - R2: `Return to business`.
+   - R7: `Close with evidence`, and type the evidence. The reason is required.
+   - R8: `Refer to ISSC`, and type the question.
+   - Point out that R2 has no close button.
+   - `Is the sale contract already signed?`: choose `No, still a draft`. Choosing `Yes` leaves the ISSC as the only route for R2.
+   - Open `Hand checks` and answer one or two. Unanswered ones are listed in the record.
+6. `Sign and lock record`. The outcome starts with `Return to business and refer to ISSC`, then lists what was not done.
+7. `5. Record`: click `Copy note for ISSC` and paste it somewhere visible. Then `Print` or `Download JSON`.
 
-## What the tool is
+## Say
 
-This is a draft readiness check showing proposed flags with source clauses. The scholar's signed decision is the record. The page presents rule results and evidence for review; it does not issue a religious ruling, certify an outcome, or replace the scholar's decision.
+- "The officer checks and routes. The ISSC rules. The tool never does."
+- "Rules cite UAE law in force today, the CBUAE regulation that takes effect in September 2027, and AAOIFI Standard 8."
+- "No scholar or UAE lawyer has reviewed the rules yet."
+- "Synthetic documents only. Uploaded text goes to an external AI service."
 
-## Limits to say out loud
+## Questions to expect
 
-- This uses rule pack `v1-draft`.
-- No Shariah scholar or UAE lawyer has reviewed the rules.
-- Official CBUAE text has not yet been checked.
-- The sample deals are synthetic.
-- Document reading is planned and is not part of this demo.
-- Do not present the screen as a ruling, a certification, an accuracy claim, or a customer-use product.
-
-## Five questions a scholar may ask
-
-1. **What sources sit behind the flags?** The rule pack marks sources as T1 official CBUAE text, T2 AAOIFI Standard No. 8, T3 secondary summaries, or T4 builder inference; T1 has not been obtained.
-2. **Does the document reader decide the result?** No. It returns fact records with quotes, locators, confidence, and state; the page applies the fixed rules, and the scholar makes the signed decision.
-3. **Why is R7 not automatically an issue for a security deposit?** A refundable deposit held against actual damage can be met when the promise is binding, while an unclear binding status is labelled `[~] Needs scholar`.
-4. **What happens if a quote cannot be found in the document?** The quote check drops the value and changes the fact to `Missing evidence`, so the scholar can review or enter it manually.
-5. **Are R11, R12, and R13 checked?** No. They are displayed as `Planned. Not checked.` and are not evaluated in this draft rule pack.
+1. **Does the AI decide?** No. It finds facts with quotes. Fixed code applies the rules.
+2. **What if the AI misses a fact?** It shows as `Missing evidence`. The officer checks the document. If the AI gives a value that is not in its own quote, the fact is marked `Ambiguous` with the reason.
+3. **Can the officer clear a red finding?** No. Correct the fact if it is wrong, return it, or refer it. On a signed deal it can only go to the ISSC.
+4. **Is the signature legal?** No. It is a typed name on a prototype record.
+5. **Which contracts?** Murabaha to the purchase orderer only.

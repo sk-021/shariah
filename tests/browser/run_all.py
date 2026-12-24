@@ -9,11 +9,14 @@ SCRIPTS = [
     REPO / "tests" / "browser" / "test_reader.py",
     REPO / "tests" / "browser" / "check_default_off.py",
     REPO / "tests" / "browser" / "check_fixes.py",
+    REPO / "tests" / "browser" / "test_review.py",
+    REPO / "tests" / "browser" / "test_failures.py",
 ]
-SUMMARY_RE = re.compile(r"(?:AUDIT SUMMARY|READER E2E SUMMARY|DEFAULT OFF SUMMARY|CHECK FIXES SUMMARY):.*")
+SUMMARY_RE = re.compile(r"(?:AUDIT SUMMARY|READER E2E SUMMARY|DEFAULT OFF SUMMARY|CHECK FIXES SUMMARY|FAILURE TESTS SUMMARY|\nSUMMARY):.*")
 
 
 def main():
+    subprocess.run(["node", "scripts/build.js"], cwd=REPO, check=True)  # test_failures.py serves dist/
     failed = False
     for script in SCRIPTS:
         completed = subprocess.run(
