@@ -966,7 +966,7 @@
 
         <div class="upload-card hidden" id="reader-card">
           <h3>Upload a document</h3>
-          <p id="reader-privacy-notice" class="inline-notice hidden">Prototype. Do not upload real customer documents. Use synthetic or redacted files.</p>
+          <p id="reader-privacy-notice" class="inline-notice hidden"><strong>Test files only.</strong> Do not upload real contracts or customer data. The free AI service may keep the text and use it to improve its products.</p>
           <p>The document's text will be sent to an external AI service to find facts.</p>
           <label for="file-upload">Upload a document (.pdf, .docx, .xlsx, .txt)</label>
           <input id="file-upload" type="file" accept=".pdf,.docx,.xlsx,.txt">
@@ -2990,7 +2990,7 @@
               return;
             }
             var relayUrl = window.RELAY_URL || '/extract';
-            var clientTimeout = Number(window.RELAY_TIMEOUT_MS) > 0 ? Number(window.RELAY_TIMEOUT_MS) : 30000;
+            var clientTimeout = Number(window.RELAY_TIMEOUT_MS) > 0 ? Number(window.RELAY_TIMEOUT_MS) : 95000;
             var hasUnsignedWork = state.auditLog.some(function (entry) { return entry.action !== 'review_start'; });
             if (hasUnsignedWork && !window.confirm('Start over? Unsigned edits and decisions will be cleared.')) {
               var cancelledInput = document.getElementById('file-upload');
@@ -3002,7 +3002,7 @@
             var controller = new AbortController();
             var timer = setTimeout(function () { controller.abort(); }, clientTimeout);
 
-            setUploadCooldown(window.UPLOAD_COOLDOWN_SECONDS === undefined ? 90 : window.UPLOAD_COOLDOWN_SECONDS);
+            setUploadCooldown(window.UPLOAD_COOLDOWN_SECONDS === undefined ? 15 : window.UPLOAD_COOLDOWN_SECONDS);
             return fetch(relayUrl, {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
@@ -3071,7 +3071,7 @@
               state.sampleKey = '';
               state.documentName = file.name;
               clearDeal(normalizeFacts(cleanFacts));
-              addAudit('upload', file.name + ' (' + file.size + ' bytes): ' + foundCount + ' facts found, ' + droppedCount + ' dropped by quote check, ' + mismatchCount + ' marked ambiguous by value check' + (data.recovered ? ', partial AI result recovered' : ''));
+              addAudit('upload', file.name + ' (' + file.size + ' bytes): ' + foundCount + ' facts found, ' + droppedCount + ' dropped by quote check, ' + mismatchCount + ' marked ambiguous by value check' + (typeof data.model === 'string' ? ', read by ' + data.model : '') + (data.recovered ? ', partial AI result recovered' : ''));
               if (data.mode === 'dummy') readNotes.push('Test reader. No AI was used. It only knows the sample texts.');
               if (data.recovered) readNotes.push('Part of the AI result was unreadable. ' + foundCount + ' facts were recovered. Check every "Missing evidence" item against the document.');
               if (mismatchCount) readNotes.push(mismatchCount + (mismatchCount === 1 ? ' value does' : ' values do') + ' not match the quote. Look for "Check this" in the list.');
@@ -3088,7 +3088,7 @@
                 showReaderStatus('Reader returned unreadable data. Try again or use a sample.', true);
               } else if (err && typeof err.status === 'number') {
                 var relayMessage = err.upstreamCode === 'json_validate_failed'
-                  ? 'The AI returned an unreadable result. Retry in 90 seconds or use a sample.'
+                  ? 'The AI returned an unreadable result. Retry in a minute or use a sample.'
                   : (err.status === 429
                     ? 'AI service is busy. Wait 60 seconds and retry.'
                     : (err.status === 413

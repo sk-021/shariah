@@ -48,6 +48,45 @@
 
   var MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
+  var ARABIC_MONTHS = ['يناير', 'فبراير', 'مارس', '[أا]بريل', 'مايو', 'يونيو', 'يوليو', '[أا]غسطس', 'سبتمبر', '[أا]كتوبر', 'نوفمبر', 'ديسمبر'];
+
+  // True when the text denies something, in English or Arabic.
+  function saysNo(text) {
+    return /\b(no|not|nil|none|non|zero|without|never|nor|neither|cannot|free|waived)\b|n't\b/.test(text) ||
+      /(^|[^\u0621-\u064A])و?(لا|لم|لن|ليس|ليست|غير|بدون|دون)(?![\u0621-\u064A])/.test(text);
+  }
+
+  // These answers clear a rule, so silence or an unrelated quote must not give them.
+  var CLEARING_NO = {
+    saleAutomaticOnPossession: false, clientAcceptedSupplierOffer: false, boughtFromClientOrAgent: false,
+    indexLinkedAtSale: false, rescheduleFee: false, clientSoldItemToBankThenRepurchased: false,
+    renewalOrRefinanceOfSameItem: false, clientSupplierPriorContract: 'none', supplierRelationToClient: 'none',
+    latePaymentTerm: 'none'
+  };
+
+  var CURRENCY_NAMES = {
+    AED: /\b(aed|dhs?|dirhams?)\b|\u062F\u0631\u0647\u0645|\u062F\u0631\u0627\u0647\u0645/,
+    USD: /\b(usd|us dollars?)\b|\$/,
+    EUR: /\b(eur|euros?)\b|\u20AC/,
+    GBP: /\b(gbp|pounds? sterling)\b|\u00A3/,
+    SAR: /\b(sar|saudi riyals?)\b/
+  };
+
+  // The AI may return "9 March 2026" or "Dhs". The rules need 2026-03-09 and AED.
+  function normalizeFactValue(spec, value) {
+    if (typeof value !== 'string') return value;
+    var text = asciiDigits(normalizeText(value));
+    if (spec.type === 'date' && parseISODate(value) === null) {
+      var dates = datesIn(text);
+      return dates.length ? dates[0].iso : value;
+    }
+    if (spec.id === 'currency') {
+      var codes = Object.keys(CURRENCY_NAMES).filter(function (code) { return CURRENCY_NAMES[code].test(text); });
+      if (codes.length === 1) return codes[0];
+    }
+    return value;
+  }
+
   function isoDate(y, m, d) {
     var year = Number(y) < 100 ? 2000 + Number(y) : Number(y);
     var iso = year + '-' + ('0' + Number(m)).slice(-2) + '-' + ('0' + Number(d)).slice(-2);
@@ -65,6 +104,10 @@
     var rest = text.replace(isoRe, ' ');
     var dayFirst = /(\d{1,2})(?:st|nd|rd|th)?(?: day of)?[ -]+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?[ -]+(\d{4}|\d{2})\b/g;
     while ((m = dayFirst.exec(rest))) add(isoDate(m[3], MONTHS.indexOf(m[2]) + 1, m[1]));
+    ARABIC_MONTHS.forEach(function (name, index) {
+      var arabic = new RegExp('(\\d{1,2}) ' + name + ' (\\d{4})', 'g');
+      while ((m = arabic.exec(rest))) add(isoDate(m[2], index + 1, m[1]));
+    });
     var monthFirst = /(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})/g;
     while ((m = monthFirst.exec(rest))) add(isoDate(m[3], MONTHS.indexOf(m[1]) + 1, m[2]));
     var slash = /(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})\b/g;
@@ -91,7 +134,7 @@
         return money && value !== 0 && same.every(function (n) { return n.percent; })
           ? 'The quote gives a percentage, not an amount.' : '';
       }
-      if (value === 0 && /\b(no|not|nil|none|zero|without|never|free|waived)\b/.test(text)) return '';
+      if (value === 0 && saysNo(text)) return '';
       return numbers.length ? 'The quote shows a different number.' : 'The quote has no number.';
     }
     if (spec.type === 'date') {
@@ -105,9 +148,8 @@
     }
     if (spec.type === 'string') {
       if (spec.id === 'currency') {
-        var code = String(value).trim().toLowerCase();
-        var names = { aed: /\b(aed|dhs?|dirhams?)\b|\u062F\u0631\u0647\u0645/, usd: /\b(usd|us dollars?)\b|\$/, eur: /\b(eur|euros?)\b|\u20AC/, gbp: /\b(gbp|pounds? sterling)\b|\u00A3/, sar: /\b(sar|saudi riyals?)\b/ };
-        return text.indexOf(code) !== -1 || (names[code] && names[code].test(text)) ? '' : 'The quote does not name this currency.';
+        var code = String(value).trim();
+        return text.indexOf(code.toLowerCase()) !== -1 || (CURRENCY_NAMES[code] && CURRENCY_NAMES[code].test(text)) ? '' : 'The quote does not name this currency.';
       }
       // Each number in the value must be in the quote, as many times as it is used.
       var left = numbersIn(text).map(function (n) { return n.value; });
@@ -121,7 +163,21 @@
       var words = asciiDigits(normalizeText(value)).split(/[^a-z0-9\u0600-\u06FF]+/).filter(function (w) { return w.length > 2; });
       return !words.length || words.some(function (w) { return text.indexOf(w) !== -1; }) ? '' : 'The value does not appear in the quote.';
     }
-    return text.split(' ').length < 2 ? 'The quote is too short to prove this.' : '';
+    if (text.split(' ').length < 2) return 'The quote is too short to prove this.';
+    if (Object.prototype.hasOwnProperty.call(CLEARING_NO, spec.id) && value === CLEARING_NO[spec.id] && !saysNo(text) &&
+        !(spec.id === 'supplierRelationToClient' && /\b(independent|unrelated|third[ -]party)\b|مستقل/.test(text)) &&
+        !(spec.id === 'saleAutomaticOnPossession' && /\b(requires?|required|until|offer and acceptance)\b/.test(text)) &&
+        !(spec.id === 'indexLinkedAtSale' && /\bfixed\b|ثابت/.test(text))) {
+      return 'The quote does not clearly say no.';
+    }
+    if (spec.id === 'breachCompensationBasis' && value === 'actual-damage' && !saysNo(text) && !/exclud|only|limited/.test(text) &&
+        /lost profit|loss of profit|lost opportunity|opportunity (cost|loss)|cost of funds|%|per ?cent|الربح الفائت|الفرصة/.test(text)) {
+      return 'The quote mentions more than actual damage.';
+    }
+    if (spec.id === 'profitDisclosedSeparately' && value === false && !saysNo(text) && /profit|ربح/.test(text) && numbersIn(text).length) {
+      return 'The quote states the profit.';
+    }
+    return '';
   }
 
   function verifyQuote(quote, documentText) {
@@ -1286,6 +1342,7 @@
   var api = {
     normalizeText: normalizeText,
     asciiDigits: asciiDigits,
+    normalizeFactValue: normalizeFactValue,
     checkValueAgainstQuote: checkValueAgainstQuote,
     verifyQuote: verifyQuote,
     evaluate: evaluate
