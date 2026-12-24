@@ -16,8 +16,8 @@ const MAX_LOCATOR_LEN = 120;
 const DEFAULT_GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const DEFAULT_TIMEOUT_MS = 25000;
 const DEFAULT_MAX_TOKENS = 5000;
-// A full answer for all facts takes about 3000 tokens.
-const MIN_MAX_TOKENS = 3300;
+// Groq logs, 23 to 25 Dec 2026: full answers used about 3100 to 3700 tokens. Less room than this cuts them off.
+const MIN_MAX_TOKENS = 3700;
 const SIZE_MARGIN_TOKENS = 100;
 
 const FACT_SPECS = {};

@@ -106,6 +106,8 @@ async function tooLarge(limitText) {
 async function relay() {
   assert.deepEqual(await tooLarge('Request too large: Limit 8000, Requested 8080, please'), { status: 200, asked: [5000, 4820] });
   assert.deepEqual(await tooLarge('Request too large: Limit 8000, Requested 12000, please'), { status: 413, asked: [5000] });
+  assert.deepEqual(await tooLarge('Limit 8000, Requested 9200,'), { status: 200, asked: [5000, 3700] });
+  assert.deepEqual(await tooLarge('Limit 8000, Requested 9201,'), { status: 413, asked: [5000] });
   assert.deepEqual(await tooLarge('Request too large'), { status: 413, asked: [5000] });
 
   const mod = await import(pathToFileURL(path.join(__dirname, '..', 'functions', 'extract.js')).href);
