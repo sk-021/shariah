@@ -59,7 +59,55 @@ ok('promiseEssentialTerms', 'two PK-02 units, cost AED 320000, profit AED 32000'
 bad('promiseEssentialTerms', 'two PK-02 units, cost AED 32000, profit AED 32000', 'two PK-02 units, cost AED 3 20000, profit AED 32000');
 bad('promiseEssentialTerms', 'cost AED 32000', 'cost AED 320000');
 
+// Found on the live site, 25 Dec 2026, with a realistic contract and an Arabic one.
+bad('breachCompensationBasis', 'actual-damage', "pays the Bank the shortfall on resale and the Bank's lost profit");
+ok('breachCompensationBasis', 'actual-damage', 'actual loss only, excluding lost profit');
+ok('breachCompensationBasis', 'includes-lost-profit', "the Bank's lost profit");
+bad('clientSupplierPriorContract', 'none', 'The customer owns 60% of the supplier.');
+ok('clientSupplierPriorContract', 'none', 'The Client has never signed any purchase agreement');
+ok('supplierRelationToClient', 'none', 'an unrelated dealer');
+ok('indexLinkedAtSale', false, 'The sale price is fixed.');
+bad('profitDisclosedSeparately', false, 'Profit: Dhs 96,000 (12% flat).');
+ok('commitmentFee', 0, 'لا يتقاضى البنك رسوم ارتباط');
+bad('commitmentFee', 0, 'يتقاضى البنك رسوم ارتباط');
+ok('bankPurchaseDate', '2026-03-08', 'بتاريخ ٨ مارس ٢٠٢٦');
+bad('bankPurchaseDate', '2026-03-09', 'بتاريخ ٨ مارس ٢٠٢٦');
+const norm = (id, value) => engine.normalizeFactValue(spec[id], value);
+assert.equal(norm('saleDate', '9 March 2026'), '2026-03-09');
+assert.equal(norm('saleDate', '3rd March 2026'), '2026-03-03');
+assert.equal(norm('saleDate', '٨ مارس ٢٠٢٦'), '2026-03-08');
+assert.equal(norm('saleDate', '01/02/2026'), '2026-02-01');
+assert.equal(norm('saleDate', 'soon'), 'soon');
+bad('saleDate', '2026-02-01', 'signed on 01/02/2026');
+assert.equal(norm('currency', 'Dhs'), 'AED');
+assert.equal(norm('currency', 'درهم'), 'AED');
+assert.equal(norm('currency', 'BHD'), 'BHD');
+
+async function tooLarge(limitText) {
+  const mod = await import(pathToFileURL(path.join(__dirname, '..', 'functions', 'extract.js')).href);
+  const realFetch = globalThis.fetch;
+  const asked = [];
+  globalThis.fetch = async (_url, options) => {
+    asked.push(JSON.parse(options.body).max_tokens);
+    if (asked.length === 1) return new Response(JSON.stringify({ error: { message: limitText, code: 'rate_limit_exceeded' } }), { status: 413 });
+    return new Response(JSON.stringify({ choices: [{ message: { content: '{"facts":{}}' } }] }), { status: 200 });
+  };
+  try {
+    const response = await mod.onRequestPost({
+      env: { GROQ_API_KEY: 'TEST-KEY-NOT-REAL', RELAY_MODE: 'live' },
+      request: new Request('https://site.example/extract', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"text":"Cost AED 5."}' })
+    });
+    return { status: response.status, asked };
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+
 async function relay() {
+  assert.deepEqual(await tooLarge('Request too large: Limit 8000, Requested 8080, please'), { status: 200, asked: [5000, 4820] });
+  assert.deepEqual(await tooLarge('Request too large: Limit 8000, Requested 12000, please'), { status: 413, asked: [5000] });
+  assert.deepEqual(await tooLarge('Request too large'), { status: 413, asked: [5000] });
+
   const mod = await import(pathToFileURL(path.join(__dirname, '..', 'functions', 'extract.js')).href);
   const realFetch = globalThis.fetch;
   let sent = '';
