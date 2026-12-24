@@ -2937,11 +2937,8 @@
 
         function findSegmentLocator(segments, quote) {
           if (!Array.isArray(segments) || !quote) return '';
-          var normQ = window.ShariahEngine.normalizeText(quote);
-          if (!normQ) return '';
           for (var i = 0; i < segments.length; i++) {
-            var segText = window.ShariahEngine.normalizeText(segments[i].text || '');
-            if (segText && segText.indexOf(normQ) !== -1) {
+            if (window.ShariahEngine.verifyQuote(quote, segments[i].text || '')) {
               return segments[i].locator || '';
             }
           }

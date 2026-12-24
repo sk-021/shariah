@@ -31,6 +31,12 @@ const doc = 'The \u201Cnet\u201D purchase\u00A0cost \u2013 the bank\u2019s o\uFB
 assert.ok(engine.verifyQuote('"net" purchase cost - the bank\'s office - is AED 210,000', doc), 'typing differences must not drop a real quote');
 assert.ok(!engine.verifyQuote('AED 210,001', doc));
 
+// Both seen on the live site with B-mixed.pdf, where lines break inside words and numbers.
+const wrapped = 'after the bank acquires possessio n. two PK-02 units, cost AED 3 20000, profit AED 32000';
+assert.ok(engine.verifyQuote('after the bank acquires possession.', wrapped), 'a line break inside a word must not drop a quote');
+assert.ok(!engine.verifyQuote('after the bank acquired possession.', wrapped));
+assert.ok(!engine.verifyQuote('profitAED', wrapped), 'short quotes keep their spacing');
+
 const spec = Object.fromEntries(rulepack.facts.map((fact) => [fact.id, fact]));
 const ok = (id, value, quote) => assert.equal(engine.checkValueAgainstQuote(spec[id], value, quote), '', id + ' | ' + quote);
 const bad = (id, value, quote) => assert.notEqual(engine.checkValueAgainstQuote(spec[id], value, quote), '', id + ' | ' + quote);
@@ -48,6 +54,10 @@ bad('saleDate', '2026-12-31', 'signed on 13 January 2026');
 bad('currency', 'USD', 'All amounts in AED');
 bad('customerName', 'Acme LLC', 'Buyer: Beta Trading');
 bad('saleContractSeparate', true, 'the');
+
+ok('promiseEssentialTerms', 'two PK-02 units, cost AED 320000, profit AED 32000', 'two PK-02 units, cost AED 320000, profit AED 32000');
+bad('promiseEssentialTerms', 'two PK-02 units, cost AED 32000, profit AED 32000', 'two PK-02 units, cost AED 3 20000, profit AED 32000');
+bad('promiseEssentialTerms', 'cost AED 32000', 'cost AED 320000');
 
 async function relay() {
   const mod = await import(pathToFileURL(path.join(__dirname, '..', 'functions', 'extract.js')).href);

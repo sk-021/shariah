@@ -109,6 +109,15 @@
         var names = { aed: /\b(aed|dhs?|dirhams?)\b|\u062F\u0631\u0647\u0645/, usd: /\b(usd|us dollars?)\b|\$/, eur: /\b(eur|euros?)\b|\u20AC/, gbp: /\b(gbp|pounds? sterling)\b|\u00A3/, sar: /\b(sar|saudi riyals?)\b/ };
         return text.indexOf(code) !== -1 || (names[code] && names[code].test(text)) ? '' : 'The quote does not name this currency.';
       }
+      // Each number in the value must be in the quote, as many times as it is used.
+      var left = numbersIn(text).map(function (n) { return n.value; });
+      var lost = numbersIn(asciiDigits(normalizeText(value))).some(function (n) {
+        var at = left.indexOf(n.value);
+        if (at === -1) return true;
+        left.splice(at, 1);
+        return false;
+      });
+      if (lost) return 'A number in this value is not in the quote.';
       var words = asciiDigits(normalizeText(value)).split(/[^a-z0-9\u0600-\u06FF]+/).filter(function (w) { return w.length > 2; });
       return !words.length || words.some(function (w) { return text.indexOf(w) !== -1; }) ? '' : 'The value does not appear in the quote.';
     }
@@ -127,7 +136,10 @@
     if (!normDoc) {
       return false;
     }
-    return normDoc.indexOf(normQuote) !== -1;
+    if (normDoc.indexOf(normQuote) !== -1) return true;
+    // PDF lines can break inside a word ("possessio n"). Ignore spacing, but only for longer quotes.
+    var tightQuote = normQuote.replace(/ /g, '');
+    return tightQuote.length >= 20 && normDoc.replace(/ /g, '').indexOf(tightQuote) !== -1;
   }
 
   function hasConfirmedBy(entry) {
