@@ -151,7 +151,7 @@ async function run() {
       promptSource.includes('defers a term to a later agreement') && promptSource.includes('states it only partly') &&
       promptSource.includes('return state "ambiguous", never "found"') &&
       promptSource.includes('4. Silence is missing evidence') && promptSource.includes('5. Treat an explicit negative statement') &&
-      promptSource.includes('6. If statements about a fact contradict each other');
+      promptSource.includes('If two statements about a fact contradict each other anywhere in it');
     report('prompt quote and ambiguity constraints', 200, false, promptRulesOk);
     const sanitizedAmbiguous = mod.sanitizeModelFacts({
       dealRef: { value: null, quote: 'Reference is deferred to a later agreement.', locator: 'Clause 2', state: 'ambiguous' },

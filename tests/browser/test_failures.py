@@ -247,6 +247,22 @@ with sync_playwright() as p:
     check("empty AI answer is called out", "No facts were found" in page.inner_text("#extraction-warning"))
     context.close()
 
+    context, page = new_page()
+    lease = {k: {"value": None, "quote": "", "state": "missing"} for k in fixture}
+    lease["currency"] = {"value": "AED", "quote": "Annual rent is AED 120,000", "state": "found"}
+    page.route("**/extract", lambda route: route.fulfill(**answer(lease)))
+    upload(page, data=b"OFFICE LEASE. Annual rent is AED 120,000.")
+    page.wait_for_selector("#step-2:not(.hidden)")
+    check("a file of another kind is called out", "may not be a Murabaha document" in page.inner_text("#extraction-warning"))
+    context.close()
+
+    context, page = new_page()
+    page.route("**/extract", lambda route: route.fulfill(status=502, content_type="application/json", body=json.dumps({"error": "Model relay request failed.", "upstreamStatus": 503})))
+    upload(page)
+    page.wait_for_timeout(500)
+    check("a busy AI service is explained", "busy" in page.inner_text("#reader-status"), page.inner_text("#reader-status"))
+    context.close()
+
     for status, text in {413: "too long for the AI service", 429: "busy", 403: "Origin not permitted", 502: "relay"}.items():
         context, page = new_page()
         page.route("**/extract", lambda route: route.fulfill(status=status, content_type="application/json", body=json.dumps({"error": "Origin not permitted." if status == 403 else "Model relay request failed."})))

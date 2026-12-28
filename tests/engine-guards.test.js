@@ -37,6 +37,10 @@ assert.ok(engine.verifyQuote('after the bank acquires possession.', wrapped), 'a
 assert.ok(!engine.verifyQuote('after the bank acquired possession.', wrapped));
 assert.ok(!engine.verifyQuote('profitAED', wrapped), 'short quotes keep their spacing');
 
+const table = '| [Schedule A.2] | The net purchase cost is AED 210000. |';
+assert.ok(engine.verifyQuote('Schedule A.2 The net purchase cost is AED 210000.', table), 'table marks must not drop a quote');
+assert.ok(!engine.verifyQuote('Schedule A.2 The net purchase cost is AED 210001.', table));
+
 const spec = Object.fromEntries(rulepack.facts.map((fact) => [fact.id, fact]));
 const ok = (id, value, quote) => assert.equal(engine.checkValueAgainstQuote(spec[id], value, quote), '', id + ' | ' + quote);
 const bad = (id, value, quote) => assert.notEqual(engine.checkValueAgainstQuote(spec[id], value, quote), '', id + ' | ' + quote);
@@ -45,6 +49,9 @@ ok('costPrice', 500000, '\u0665\u0660\u0660\u066C\u0660\u0660\u0660 \u062F\u0631
 ok('commitmentFee', 0, 'No commitment fee applies.');
 ok('saleDate', '2026-09-16', 'this 16th day of September 2026');
 ok('saleDate', '2026-10-25', 'signed on 25/10/2026');
+bad('earnestMoneyAtPromise', 40000, 'lodged Dhs 40,000 as hamish jiddiyyah');
+ok('earnestMoneyAtPromise', 40000, 'paid Dhs 40,000 as urbun');
+ok('securityDeposit', 40000, 'lodged Dhs 40,000 as hamish jiddiyyah');
 ok('currency', 'AED', 'All amounts in UAE Dirhams');
 bad('costPrice', 999999, 'The cost is AED 210,000.');
 bad('profitAmount', 10, 'profit of 10% on cost');
@@ -67,6 +74,8 @@ bad('clientSupplierPriorContract', 'none', 'The customer owns 60% of the supplie
 ok('clientSupplierPriorContract', 'none', 'The Client has never signed any purchase agreement');
 ok('supplierRelationToClient', 'none', 'an unrelated dealer');
 ok('indexLinkedAtSale', false, 'The sale price is fixed.');
+ok('boughtFromClientOrAgent', false, 'Bank bought the trucks from the dealer');
+bad('boughtFromClientOrAgent', false, 'Bank bought the trucks');
 bad('profitDisclosedSeparately', false, 'Profit: Dhs 96,000 (12% flat).');
 ok('commitmentFee', 0, 'لا يتقاضى البنك رسوم ارتباط');
 bad('commitmentFee', 0, 'يتقاضى البنك رسوم ارتباط');

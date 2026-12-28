@@ -51,11 +51,16 @@ async function main() {
   assert.equal(r.order, 'groq', 'works with the Groq key alone');
 
   const failure = (status, message) => () => new Response(JSON.stringify([{ error: { code: status, message } }]), { status });
-  for (const status of [429, 500, 503]) {
+  for (const status of [429, 500]) {
     r = await ask(both, [failure(status, 'failed ' + GEMINI), () => good(FACTS)]);
     assert.deepEqual([r.order, r.status], ['gemini groq', 200], 'backup after ' + status);
     assert.equal(r.calls[1].auth, 'Bearer ' + GROQ, 'each service gets only its own key');
   }
+  const quick = { ...both, BUSY_WAIT_MS: '1' };
+  r = await ask(quick, [failure(503, 'overloaded'), () => good(FACTS)]);
+  assert.deepEqual([r.order, r.status], ['gemini gemini', 200], 'a busy moment gets one more try');
+  r = await ask(quick, [failure(503, 'overloaded'), failure(503, 'overloaded'), failure(413, 'too large')]);
+  assert.deepEqual([r.order, r.status, r.body.upstreamStatus], ['gemini gemini groq', 502, 503]);
   r = await ask(both, [() => { throw new Error('network down'); }, () => good(FACTS)]);
   assert.deepEqual([r.order, r.status], ['gemini groq', 200]);
   r = await ask(both, [failure(429, 'quota used'), failure(413, 'too large')]);
